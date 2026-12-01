@@ -158,25 +158,21 @@ const sources = readFileSync(
   join(__dirname, "../app/dictionary-sources.tsx"),
   "utf8",
 );
-assert.match(settings, /offline-regional-ipa-download/);
-assert.match(settings, /offline-regional-ipa-delete/);
-assert.match(settings, /getOfflineRegionalIpaPartsStatus/);
-assert.match(settings, /Đã tải và xác minh · chờ đủ phần/);
-assert.match(settings, /offline-regional-ipa-\$\{id\}-status/);
-assert.match(
-  settings,
-  /label: "Anh-Anh",\s*sourceIds: \["uk", "ukSupplement"\]/,
-  "The single Anh-Anh row downloads both the main and supplemental sources.",
-);
 assert.doesNotMatch(
   settings,
-  /REGIONAL_IPA_DICTIONARY\.ukSupplement\.label/,
-  "The supplemental source is not shown as a separate settings row.",
+  /offline-regional-ipa|deleteOfflineRegionalIpa/,
+  "The completed two-accent data no longer needs a separate IPA installer.",
 );
-assert.match(settings, /handleDownloadRegionalIpaParts\(id, sourceIds\)/);
-assert.match(settings, /deleteOfflineRegionalIpa/);
-assert.match(dictionary, /getRegionalIpaForTerm/);
-assert.match(sources, /sources-regional-ipa/);
+assert.doesNotMatch(
+  dictionary,
+  /getRegionalIpaForTerm|getRegionalIpaForTerms|offline-regional-pronunciations/,
+  "Dictionary lookups use only their verified US and UK rows.",
+);
+assert.doesNotMatch(
+  sources,
+  /sources-regional-ipa|ukSupplement/,
+  "The app no longer presents the unlicensed legacy supplement as active data.",
+);
 
 async function checkOfflineLookupStates() {
   const publicDataAssetUrls = loadTs(
@@ -281,9 +277,6 @@ async function checkOfflineLookupStates() {
   });
 }
 
-checkOfflineLookupStates().then(() => {
-  console.log("PASS: pinned British source rows, exact regional labels, distinct offline lookup states, and attribution.");
-}).catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+console.log(
+  "PASS: regional labels preserve US/UK readings; the active app uses bundled IPA and exposes no separate IPA installer.",
+);

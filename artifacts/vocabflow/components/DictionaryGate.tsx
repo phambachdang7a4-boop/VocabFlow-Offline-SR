@@ -85,12 +85,12 @@ export function DictionaryGate({ stage, error, retry, approveDownload }: { stage
             </Text>
           </View>
           <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: c.mutedForeground }}>
-            Lần đầu cần có mạng và đủ dung lượng trống để nạp {DICTIONARY.wordCount.toLocaleString('vi-VN')} mục từ. Sau đó tra cứu trên máy, không gửi từ bạn tra đi đâu.
+            Lần đầu cần có mạng và đủ dung lượng trống để nạp {DICTIONARY.uniqueTermCount.toLocaleString('vi-VN')} từ/cụm từ. Sau đó tra cứu trên máy, không gửi từ bạn tra đi đâu.
           </Text>
           {needsConsent ? (
             <>
               <Text testID="dictionary-mobile-data-warning" style={{ fontFamily: F.s, fontSize: 14, lineHeight: 21, color: c.foreground }}>
-                Dung lượng tải: 42,2 MiB (khoảng 44,2 MB). Nếu dùng dữ liệu di động 3G/4G/5G, có thể phát sinh cước. Nên chuyển sang Wi-Fi trước khi tải.
+                Dung lượng tải: {(DICTIONARY.bytes / 1048576).toFixed(1)} MiB (khoảng {(DICTIONARY.bytes / 1000000).toFixed(1)} MB). Nếu dùng dữ liệu di động 3G/4G/5G, có thể phát sinh cước. Nên chuyển sang Wi-Fi trước khi tải.
               </Text>
               <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: c.mutedForeground }}>App chỉ tải sau khi bạn đồng ý, kể cả khi không xác định được loại mạng.</Text>
               <Button testID="dictionary-approve-download" label="Đồng ý tải" icon="download" onPress={startDownload} />

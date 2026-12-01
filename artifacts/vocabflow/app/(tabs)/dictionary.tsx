@@ -100,7 +100,7 @@ const GUIDE_PAGES = [
       ['Dữ liệu học', 'Từ đã lưu, cấp ôn, trạng thái đóng băng, thống kê và phần thưởng nằm trong dữ liệu ứng dụng trên máy. Đăng xuất không tự xóa dữ liệu cục bộ.'],
       ['Sao lưu và khôi phục', 'Trong Cài đặt, xuất/chia sẻ tệp JSON để giữ bản sao. Nhập tệp sẽ thay thế dữ liệu học hiện tại; hãy xuất bản sao trước. Tệp sao lưu không gồm từ điển hay audio offline.'],
       ['Đồng bộ tùy chọn', 'Khi đăng nhập và có mạng, sổ từ cùng tiến độ có thể đồng bộ với tài khoản để dùng trên thiết bị khác.'],
-      ['Tài nguyên và đặt lại', 'Cài đặt quản lý tải/xóa từ điển, IPA và audio offline. Đặt lại sẽ xóa dữ liệu trên máy và cloud cùng tài nguyên offline; cần mạng, không thể hoàn tác.'],
+      ['Tài nguyên và đặt lại', 'Cài đặt quản lý tải/xóa từ điển (kèm IPA) và audio offline. Đặt lại sẽ xóa dữ liệu trên máy và cloud cùng tài nguyên offline; cần mạng, không thể hoàn tác.'],
     ],
   },
   {

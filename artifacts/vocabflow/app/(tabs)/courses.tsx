@@ -896,7 +896,7 @@ export default function CoursesScreen() {
           .map((candidate) => candidate.term)
           .join(", ");
         throw new Error(
-          `Chưa tìm thấy IPA cho ${missingIpa.length.toLocaleString("vi-VN")} từ đơn${examples ? ` (ví dụ: ${examples})` : ""}. Chưa có từ nào được nạp; hãy cài dữ liệu từ điển/IPA rồi thử lại.`,
+          `Chưa tìm thấy IPA cho ${missingIpa.length.toLocaleString("vi-VN")} từ đơn${examples ? ` (ví dụ: ${examples})` : ""}. Chưa có từ nào được nạp; hãy cài từ điển offline rồi thử lại.`,
         );
       }
 

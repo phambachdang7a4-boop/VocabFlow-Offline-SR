@@ -25,3 +25,4 @@
 - [Tra cứu CEFR bằng Cambridge](cambridge-cefr-audit.md) — Trang Cambridge bị chặn không xác nhận nhãn; giữ Oxford và để từ chưa xác minh.
 - [Tải gói khóa học offline](offline-course-download.md) — Native dùng khối 4 MiB để giảm lượt mạng; web giữ 1 MiB để hạn chế bộ nhớ tạm.
 - [Tải gói công khai từ R2](cloudflare-r2-downloads.md) — Chỉ bật tải trực tiếp theo nền tảng sau khi xác minh hash; web cần CORS cho Range và header.
+- [Mở rộng WordNet quy mô lớn](wordnet-bulk-enrichment.md) — Dùng SQLite đã cache và kiểm tra từ Việt cả khi cụm không có dấu.

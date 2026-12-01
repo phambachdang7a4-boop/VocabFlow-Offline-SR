@@ -2,7 +2,7 @@
 
 ## Các phần đã hoàn thiện
 
-1. **Kho tham chiếu riêng:** tệp SQLite nguồn đã xác minh có 104.829 mục từ, 158.307 định nghĩa, 175.735 liên kết nghĩa/ví dụ. Dung lượng tải chính xác 44.212.224 byte, khoảng 42,2 MiB. Không tự thêm vào sổ cá nhân.
+1. **Kho tham chiếu riêng:** bản mở rộng có 207.400 từ/cụm từ duy nhất, nghĩa tiếng Việt cho từng mục và IPA Anh-Mỹ/Anh-Anh. Dung lượng và SHA-256 lấy từ manifest, không ghi cứng trong hướng dẫn. Không tự thêm vào Sổ từ.
 2. **Tab Tra Từ:** tìm tiếng Anh theo các chữ cái đầu, không phân biệt chữ hoa/thường; xem IPA, loại từ, nghĩa và ví dụ. Kết quả và các nghĩa chia trang, mỗi trang 30. Ký tự `%`, `_` được coi là ký tự người dùng nhập, không là ký tự đại diện SQL.
 3. **Đưa vào sổ:** bấm **Lưu từ** cạnh nghĩa muốn học để lưu ngay, không qua biểu mẫu xác nhận. Mỗi nghĩa là một mục SRS riêng, học được ngay. Nghĩa đã có mở đúng mục hiện có, không ghi đè hoặc đặt lại tiến độ/đóng băng; các nghĩa khác cùng từ vẫn lưu được.
 4. **Nguồn:** nút thông tin mở phần ghi công và văn bản giấy phép đầy đủ, có sẵn trong app, không cần tải trang web.
@@ -13,12 +13,12 @@
 
 - Mở app qua mã QR dự án như trước, chọn tab **Thư Viện** ở thanh dưới.
 - Nếu đang dùng Chrome Android, tải lại trang để nhận bản mới, sau đó chọn **Thư Viện**; không cần chuyển sang Expo Go hoặc xóa dữ liệu trình duyệt.
-- Tệp tải trực tiếp từ nguồn GitHub công khai, ghim commit và kiểm SHA-256. Không cần đăng nhập cho tệp từ điển; không tải qua API preview riêng tư. Bản mirror App Storage vẫn được giữ cho người phát triển.
-- Trước khi tải, app hỏi **Tải kho từ điển về máy?**, nêu dung lượng **42,2 MiB (khoảng 44,2 MB)** và cảnh báo cước 3G/4G/5G. Chưa nhấn **Đồng ý tải** thì không gửi yêu cầu tải tệp, trên cả Wi-Fi lẫn dữ liệu di động. Chọn **Để sau** để về Sổ từ; vẫn thêm từ và ôn tập bình thường.
-- Lần đầu cần có mạng và đủ dung lượng trống. Chỉ sau khi đồng ý, app mới tải 42,2 MiB và cần thêm dung lượng tạm để xác minh/nhập SQLite, không chỉ đúng 42,2 MiB. Nên có ít nhất vài trăm MB trống.
+- Tệp tải qua điểm cuối công khai của API từ App Storage, theo các đoạn byte; ứng dụng kiểm tra kích thước và SHA-256 trước khi nhập SQLite. Từ tra cứu và dữ liệu cá nhân không gửi lên máy chủ.
+- Trước lần tải đầu, app hỏi **Tải kho từ điển về máy?** và nêu dung lượng lấy từ manifest. Chưa nhấn **Đồng ý tải** thì không gửi yêu cầu tải, trên cả Wi-Fi lẫn dữ liệu di động. Chọn **Để sau** để tiếp tục dùng các phần khác.
+- Chỉ lần tải đầu hoặc khi có phiên bản từ điển mới mới cần mạng. Sau khi cài, mở app và tra cứu dùng bản SQLite lưu trên máy; không tải lại mỗi lần mở. Cần chừa dung lượng tạm để xác minh và nhập SQLite.
 - Sau khi nhấn **Đồng ý tải**, nút phải được thay ngay bằng trạng thái kiểm tra/tải; thao tác không cần chuyển tab rồi quay lại để bắt đầu. Nhấn liên tiếp không tạo nhiều lượt tải.
 - Chờ thông báo tải/kiểm tra biến mất. Nếu mất mạng hoặc tệp thiếu/hỏng, app hiện lỗi và hỏi lại trước lần tải tiếp theo. Chỉ nhấn **Đồng ý tải** khi sẵn sàng; app không ghi nhớ quyền dùng dữ liệu di động cho các lần tải lại. Sổ cá nhân không bị xóa khi tải lỗi.
-- Sau khi xác minh, app hiện **Đã tải xong. Đang nhập từ điển vào SQLite trên máy…**. Bản tải gốc được kiểm SHA-256 trước; bản sao để nhập được chuẩn hóa chế độ nhật ký SQLite, không sửa nội dung từ hay sổ cá nhân.
+- Sau khi xác minh, app hiện **Đã tải xong. Đang nhập từ điển vào SQLite trên máy…**. Bản tải gốc được kiểm SHA-256 trước; dữ liệu đầu vào được chuẩn hóa cho SQLite WASM/native, không sửa Sổ từ hay tiến độ.
 - Nhập một từ tiếng Anh, chẳng hạn từ bạn đang cần học. Tìm theo tiền tố, bấm một kết quả, kiểm tra nghĩa/IPA/ví dụ.
 - Thử một chuỗi không có trong nguồn: app báo không có mục từ, vẫn cho tự ghi từ mới.
 - Thử gõ `sincth`, `recieve` hoặc `langauge` sau khi kho đã nạp: nếu không có kết quả tiền tố, app hiện **Có phải bạn đang tìm từ này?** và gợi ý từ gần đúng (`since`, `receive`, `language`). Chạm gợi ý để sửa ô tìm và mở đúng mục từ; không tự lưu vào sổ.
@@ -41,24 +41,25 @@
 
 - Sau khi đã nạp xong, giữ app đang mở, bật chế độ máy bay rồi tra một từ khác chưa tra trước đó: kết quả vẫn phải có từ SQLite trên máy.
 - Vẫn có thể thêm từ vừa tra vào sổ và ôn khi ngắt mạng.
-- Kết nối lại để tải JavaScript từ máy chủ phát triển nếu Expo Go yêu cầu khi mở lại dự án. Đóng hẳn và mở lại để xác nhận sổ, tiến độ và kho tham chiếu còn trên thiết bị, không tải lại 42,2 MiB.
+- Kết nối lại để tải JavaScript từ máy chủ phát triển nếu Expo Go yêu cầu khi mở lại dự án. Đóng hẳn và mở lại để xác nhận Sổ từ, tiến độ và kho tham chiếu còn trên thiết bị, không tải lại gói từ điển.
 - Expo Go là môi trường phát triển: việc cần kết nối máy chủ để lấy mã JavaScript khác với việc tra cứu cần mạng. Bản phát hành cần kiểm tra riêng trên điện thoại thật với mã app đã đóng gói; không coi kiểm tra trình duyệt là kiểm tra Android thật.
 - Không gỡ app hoặc xóa dữ liệu Expo Go để thử lưu bền vững: thao tác đó có thể xóa SQLite. Chưa có chức năng sao lưu cá nhân.
 
 ## Dữ liệu, giấy phép và phân phối
 
-- Nguồn: https://github.com/skypediacode/english-vietnamese-dictionary
-- Phiên bản được chốt trong `domain/dictionary.ts`; không dùng nhánh `main` thay đổi tự động trong app.
-- Tệp phục vụ qua API được lưu trong **App Storage**, không nằm trong lịch sử Git; bản tải để kiểm tra ở `/generated-artifacts/dictionary/` và bị loại khỏi Git/triển khai.
-- API chỉ tải file công khai một lần, không nhận từ tìm kiếm, sổ cá nhân hoặc tiến độ. Không API tra cứu trả phí, không đăng nhập, không giới hạn số từ.
-- Nội dung từ điển nguồn giữ nguyên; bản trên máy chỉ thêm chỉ mục tìm kiếm và dấu hoàn tất. Cache tham chiếu chỉ đọc sau khởi tạo. Sổ và tiến độ vẫn dùng `vocabflow.db` riêng.
-- Giữ nguyên LICENSE và ATTRIBUTION của Skypedia, cùng snapshot LICENSE upstream MinhQND, trong `assets/dictionary-notices.json`, đọc được ngay trong app.
-- Skypedia công bố CC BY-SA 4.0, có nhắc nguồn OVDP GPLv2. MinhQND có LICENSE MIT nhưng README dẫn CC BY-SA. Đây là điểm cần làm rõ trước khi phân phối thương mại; app không khẳng định các quyền đã được xác minh đầy đủ. Phần dữ liệu phái sinh được phân phối phải tôn trọng điều kiện ghi công/chia sẻ tương tự áp dụng; không suy diễn giấy phép dữ liệu thành kết luận về toàn bộ mã app.
-- Các ví dụ được tạo theo mô tả của nguồn; không bảo đảm mọi câu đều đúng hoặc phù hợp mọi ngữ cảnh.
+- Nguồn nghĩa nền: https://github.com/skypediacode/english-vietnamese-dictionary. Nguồn bổ sung: Open English WordNet 2024, CC BY 4.0; bản dịch tiếng Việt được tạo bằng AI từ gloss, chưa biên tập thủ công từng mục. Không lấy câu ví dụ từ WordNet.
+- Từ điển và IPA US/UK được ghim theo hash trong `domain/dictionary.ts`; không dùng nhánh `main` tự thay đổi.
+- Tệp công khai phục vụ qua API được lưu trong **App Storage**, không nằm trong lịch sử Git; bản tải kiểm tra tại `/generated-artifacts/dictionary/` bị loại khỏi Git/triển khai.
+- API chỉ phục vụ dữ liệu từ điển công khai theo đoạn byte; không nhận truy vấn, Sổ từ hoặc tiến độ. Không cần đăng nhập khi tra cứu, không có tra cứu trực tuyến cho từng từ.
+- Bản offline gồm phiên âm và ghi nhận nguồn theo từng mục. Sổ cá nhân và tiến độ vẫn lưu riêng trong `vocabflow.db`.
+- Giữ nguyên thông báo giấy phép nguồn nền trong `assets/dictionary-notices.json`. Skypedia công bố CC BY-SA 4.0, có nhắc OVDP GPLv2; README MinhQND dẫn CC BY-SA trong khi LICENSE là MIT. IPA-Dict và eSpeak có các tệp dữ liệu GPL/MIT tùy nguồn. Cần rà soát điều kiện phân phối trước khi dùng thương mại; hướng dẫn này không kết luận giấy phép của toàn bộ ứng dụng.
+- Ví dụ hiện có từ nguồn nền được giữ; không nhập ví dụ nguồn từ Open English WordNet.
 
 ## Kiểm tra tự động
 
 ```sh
+node artifacts/vocabflow/scripts/check-wordnet-meaning-validation.mjs
+python artifacts/vocabflow/scripts/build-expanded-dictionary.py
 node artifacts/vocabflow/scripts/prepare-dictionary.cjs
 pnpm --filter @workspace/vocabflow run typecheck
 pnpm --filter @workspace/api-server run typecheck
@@ -74,7 +75,7 @@ TZ=Asia/Ho_Chi_Minh node artifacts/vocabflow/scripts/check-srs.cjs
 
 Kiểm tra dùng dữ liệu tạm, không tạo từ mẫu trong app. Bao gồm không tải trước xác nhận ở cả tra cứu/chi tiết/biểu mẫu, xin phép lại khi tải lỗi; SHA-256/kích thước/schema thật; truy vấn có giới hạn; thoát ký tự SQL; sao chép đúng nghĩa; không lưu trước xác nhận; bảo toàn từ trùng/đóng băng; nhập cache, mở lại cache khi không có mạng không cần xác nhận lại; không xóa sổ cá nhân; cache chỉ đọc.
 
-App Storage đã có bản mirror (không phải đường tải mặc định của app). Nếu cần khôi phục mirror trên môi trường có App Storage đã cấp:
+Sau khi có phê duyệt tải lên và môi trường App Storage đã sẵn sàng, có thể đăng bản mirror công khai:
 
 ```sh
 node artifacts/vocabflow/scripts/prepare-dictionary.cjs --upload

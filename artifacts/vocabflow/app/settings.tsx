@@ -52,17 +52,10 @@ import {
   deleteOfflineDictionary,
   downloadOfflineDictionary,
   getOfflineDictionaryDownloadSnapshot,
-  downloadOfflineRegionalPronunciationPart,
   getOfflineDictionaryStatus,
   openDictionary,
   subscribeToOfflineDictionaryDownload,
 } from "@/data/dictionary";
-import {
-  deleteOfflineRegionalIpa,
-  getOfflineRegionalIpaPartsStatus,
-  getOfflineRegionalIpaStatus,
-  type RegionalIpaSourceId,
-} from "@/data/offline-regional-pronunciations";
 import {
   deleteOfflineAudio,
   downloadOfflineAudio,
@@ -70,7 +63,6 @@ import {
 } from "@/data/offline-audio";
 import { DICTIONARY } from "@/domain/dictionary";
 import { OFFLINE_AUDIO_DICTIONARY } from "@/domain/offline-audio";
-import { REGIONAL_IPA_DICTIONARY } from "@/domain/regional-pronunciations";
 import {
   deleteOfflineCourseData,
   downloadOfflineCourseData,
@@ -115,20 +107,6 @@ export default function SettingsScreen() {
     | "unavailable"
   >("checking");
   const [courseDataBytes, setCourseDataBytes] = React.useState(0);
-  const [regionalIpaStatus, setRegionalIpaStatus] = React.useState<
-    "checking" | "missing" | "installed" | "damaged"
-  >("checking");
-  const [regionalIpaParts, setRegionalIpaParts] = React.useState<
-    Record<
-      RegionalIpaSourceId,
-      "checking" | "missing" | "verified" | "installed"
-    >
-  >({
-    us: "checking",
-    uk: "checking",
-    ukSupplement: "checking",
-  });
-  const [regionalIpaEntryCount, setRegionalIpaEntryCount] = React.useState(0);
   const [offlineAction, setOfflineAction] = React.useState<
     | "dictionary-download"
     | "dictionary-delete"
@@ -136,9 +114,6 @@ export default function SettingsScreen() {
     | "audio-delete"
     | "course-data-download"
     | "course-data-delete"
-    | "regional-ipa-us-download"
-    | "regional-ipa-uk-download"
-    | "regional-ipa-delete"
     | null
   >(null);
   const [offlineStage, setOfflineStage] = React.useState<string | null>(null);
@@ -173,38 +148,20 @@ export default function SettingsScreen() {
     : null;
   const refreshOfflineStatus = React.useCallback(async () => {
     try {
-      const [
-        dictionary,
-        audio,
-        regionalIpa,
-        regionalIpaPartsStatus,
-        courseData,
-      ] =
-        await Promise.all([
-          getOfflineDictionaryStatus(),
-          getOfflineAudioStatus(),
-          getOfflineRegionalIpaStatus(),
-          getOfflineRegionalIpaPartsStatus(),
-          getOfflineCourseDataStatus(),
-        ]);
+      const [dictionary, audio, courseData] = await Promise.all([
+        getOfflineDictionaryStatus(),
+        getOfflineAudioStatus(),
+        getOfflineCourseDataStatus(),
+      ]);
       setDictionaryStatus(dictionary.state);
       setAudioStatus(audio.state);
       setAudioBytes(audio.bytes);
-      setRegionalIpaStatus(regionalIpa.state);
-      setRegionalIpaEntryCount(regionalIpa.entryCount);
-      setRegionalIpaParts(regionalIpaPartsStatus);
       setCourseDataStatus(courseData.state);
       setCourseDataBytes(courseData.bytes);
     } catch {
       setDictionaryStatus("unavailable");
       setAudioStatus("damaged");
       setAudioBytes(0);
-      setRegionalIpaStatus("damaged");
-      setRegionalIpaParts({
-        us: "missing",
-        uk: "missing",
-        ukSupplement: "missing",
-      });
       setCourseDataStatus("damaged");
       setCourseDataBytes(0);
     }
@@ -375,71 +332,8 @@ export default function SettingsScreen() {
     }
   };
 
-  const handleDownloadRegionalIpaParts = async (
-    rowId: "us" | "uk",
-    sourceIds: readonly RegionalIpaSourceId[],
-  ) => {
-    if (offlineBusy || syncBusy) return;
-    setOfflineError(null);
-    setOfflineAction(`regional-ipa-${rowId}-download`);
-    setOfflineStage("Đang chuẩn bị dữ liệu IPA");
-    setOfflineProgress({
-      bytesWritten: 0,
-      totalBytes: sourceIds.reduce(
-        (total, sourceId) => total + REGIONAL_IPA_DICTIONARY[sourceId].bytes,
-        0,
-      ),
-    });
-    try {
-      const selectedTotalBytes = sourceIds.reduce(
-        (total, sourceId) => total + REGIONAL_IPA_DICTIONARY[sourceId].bytes,
-        0,
-      );
-      let bytesBefore = 0;
-      let installedEntryCount: number | undefined;
-      for (const sourceId of sourceIds) {
-        const result = await downloadOfflineRegionalPronunciationPart(
-          sourceId,
-          (stage, bytesWritten) => {
-            setOfflineStage(stage);
-            if (stage.includes("ghép IPA")) {
-              setOfflineProgress({
-                bytesWritten: REGIONAL_IPA_DICTIONARY.sourceBytes,
-                totalBytes: REGIONAL_IPA_DICTIONARY.sourceBytes,
-              });
-            } else {
-              setOfflineProgress({
-                bytesWritten: bytesBefore + bytesWritten,
-                totalBytes: selectedTotalBytes,
-              });
-            }
-          },
-        );
-        if (result.complete) {
-          installedEntryCount = result.entryCount ?? 0;
-          break;
-        }
-        bytesBefore += REGIONAL_IPA_DICTIONARY[sourceId].bytes;
-      }
-      setOfflineStage(
-        installedEntryCount !== undefined
-          ? `Đã cài ${installedEntryCount.toLocaleString("vi-VN")} mục IPA`
-          : "Đã lưu các phần IPA đã kiểm tra",
-      );
-    } catch (cause) {
-      setOfflineError(
-        cause instanceof Error
-          ? cause.message
-          : "Không thể cài dữ liệu IPA offline.",
-      );
-    } finally {
-      setOfflineAction(null);
-      await refreshOfflineStatus();
-    }
-  };
-
   const handleDeleteOfflineResource = async (
-    resource: "dictionary" | "audio" | "regional-ipa" | "course-data",
+    resource: "dictionary" | "audio" | "course-data",
   ) => {
     if (offlineBusy || syncBusy) return;
     setOfflineError(null);
@@ -448,23 +342,18 @@ export default function SettingsScreen() {
         ? "dictionary-delete"
         : resource === "audio"
           ? "audio-delete"
-          : resource === "regional-ipa"
-            ? "regional-ipa-delete"
-            : "course-data-delete",
+          : "course-data-delete",
     );
     setOfflineStage(
       resource === "dictionary"
         ? "Đang xóa từ điển"
         : resource === "audio"
           ? "Đang xóa audio"
-          : resource === "regional-ipa"
-            ? "Đang xóa dữ liệu IPA"
-            : "Đang xóa gói khóa học · tiến độ vẫn được giữ",
+          : "Đang xóa gói khóa học · tiến độ vẫn được giữ",
     );
     try {
       if (resource === "dictionary") await deleteOfflineDictionary();
       else if (resource === "audio") await deleteOfflineAudio();
-      else if (resource === "regional-ipa") await deleteOfflineRegionalIpa();
       else await deleteOfflineCourseData();
     } catch (cause) {
       setOfflineError(
@@ -495,7 +384,6 @@ export default function SettingsScreen() {
     try {
       const clearOfflineResources = async () => {
         await deleteOfflineAudio();
-        await deleteOfflineRegionalIpa();
         await deleteOfflineDictionary();
         await deleteOfflineCourseData();
       };
@@ -1350,7 +1238,7 @@ Nội dung tệp:
           }
           message={
             resetDialog === "cloud"
-              ? "Sẽ xóa vĩnh viễn sổ từ, tiến độ, lịch sử ôn, nhiệm vụ, phần thưởng và dữ liệu học trên thiết bị này cùng tài khoản cloud ở tất cả thiết bị. Từ điển, khóa học, IPA và audio offline cũng bị xóa khỏi thiết bị này. Cần Internet. Nếu máy chủ không xác nhận, dữ liệu trên thiết bị và tài nguyên offline vẫn được giữ nguyên. Không thể hoàn tác."
+              ? "Sẽ xóa vĩnh viễn sổ từ, tiến độ, lịch sử ôn, nhiệm vụ, phần thưởng và dữ liệu học trên thiết bị này cùng tài khoản cloud ở tất cả thiết bị. Từ điển (kèm IPA), khóa học và audio offline cũng bị xóa khỏi thiết bị này. Cần Internet. Nếu máy chủ không xác nhận, dữ liệu trên thiết bị và tài nguyên offline vẫn được giữ nguyên. Không thể hoàn tác."
               : "Sẽ xóa sổ từ, tiến độ, lịch sử ôn, nhiệm vụ, phần thưởng và tài nguyên offline (gồm gói khóa học) chỉ trên thiết bị này. Dữ liệu cloud không bị xóa và có thể đồng bộ lại sau đó. Không thể hoàn tác."
           }
           confirmLabel={
@@ -1374,8 +1262,9 @@ Nội dung tệp:
           DỮ LIỆU HỌC TẬP
         </Text>
         <Text style={[styles.appearanceHint, { color: c.mutedForeground }]}>
-          Từ điển, IPA và audio được tải riêng vào bộ nhớ ứng dụng, không nằm
-          trong APK. Audio chiếm khoảng 307 MB; nên tải bằng Wi-Fi.
+          Từ điển có sẵn IPA Anh-Mỹ và Anh-Anh; từ điển và audio được tải riêng
+          vào bộ nhớ ứng dụng, không nằm trong APK. Audio chiếm khoảng 307 MB;
+          nên tải bằng Wi-Fi.
         </Text>
         <View
           testID="review-word-limit-settings"
@@ -1785,161 +1674,6 @@ Nội dung tệp:
               </Text>
             </View>
           ) : null}
-          <View style={[styles.offlineDivider, { borderColor: c.border }]} />
-          <View style={styles.offlineResource}>
-            <View
-              style={[styles.offlineIcon, { backgroundColor: c.secondary }]}
-            >
-              <Feather name="globe" size={19} color={c.primary} />
-            </View>
-            <View style={styles.offlineResourceText}>
-              <Text style={[styles.appearanceTitle, { color: c.foreground }]}>
-                IPA ngoại tuyến
-              </Text>
-              <Text
-                testID="offline-regional-ipa-status"
-                style={[styles.appearanceDetail, { color: c.mutedForeground }]}
-              >
-                {regionalIpaStatus === "installed"
-                  ? `Đã cài đầy đủ · ${regionalIpaEntryCount.toLocaleString("vi-VN")} mục`
-                  : regionalIpaStatus === "damaged"
-                    ? "Kho IPA lỗi · các phần đã xác minh vẫn được giữ"
-                    : regionalIpaStatus === "checking"
-                      ? "Đang kiểm tra…"
-                      : `Tải riêng từng phần · tổng ${sizeLabel(REGIONAL_IPA_DICTIONARY.sourceBytes)}`}
-              </Text>
-            </View>
-          </View>
-          <Text style={[styles.appearanceDetail, { color: c.mutedForeground }]}>
-            Cần cài từ điển trước. Anh-Anh bao gồm dữ liệu chính và phần bổ sung;
-            kho IPA dùng được sau khi toàn bộ dữ liệu được xác minh và ghép.
-          </Text>
-          {([
-            {
-              id: "us",
-              label: REGIONAL_IPA_DICTIONARY.us.label,
-              sourceIds: ["us"],
-            },
-            {
-              id: "uk",
-              label: "Anh-Anh",
-              sourceIds: ["uk", "ukSupplement"],
-            },
-          ] as const).map(({ id, label, sourceIds }) => {
-            const rowStates = sourceIds.map((sourceId) => regionalIpaParts[sourceId]);
-            const verifiedCount = rowStates.filter(
-              (state) => state === "verified" || state === "installed",
-            ).length;
-            const rowChecking = rowStates.some((state) => state === "checking");
-            const rowHasMissing = rowStates.some((state) => state === "missing");
-            const action = `regional-ipa-${id}-download`;
-            const canRetryAssembly =
-              regionalIpaStatus !== "installed" &&
-              regionalIpaParts.us !== "missing" &&
-              regionalIpaParts.uk !== "missing" &&
-              regionalIpaParts.ukSupplement !== "missing";
-            const rowTotalBytes = sourceIds.reduce(
-              (total, sourceId) =>
-                total + REGIONAL_IPA_DICTIONARY[sourceId].bytes,
-              0,
-            );
-            const partStatus =
-              regionalIpaStatus === "installed"
-                ? "Đã cài"
-                : rowChecking
-                  ? "Đang kiểm tra…"
-                  : verifiedCount > 0
-                    ? id === "uk"
-                      ? verifiedCount === sourceIds.length
-                        ? canRetryAssembly
-                          ? "Đã xác minh đủ 2 phần · chờ ghép"
-                          : "Đã xác minh đủ 2 phần · chờ Anh-Mỹ để ghép"
-                        : `Đã xác minh ${verifiedCount}/2 phần · còn 1 phần`
-                      : canRetryAssembly
-                        ? "Đã xác minh · chờ ghép"
-                        : "Đã tải và xác minh · chờ đủ phần"
-                    : `Chưa tải · ${sizeLabel(rowTotalBytes)}`;
-            const canDownloadRow = rowHasMissing || canRetryAssembly;
-            return (
-              <View
-                key={id}
-                style={[
-                  styles.ipaPartRow,
-                  { borderTopColor: c.border },
-                ]}
-              >
-                <View style={styles.offlineResourceText}>
-                  <Text style={[styles.appearanceTitle, { color: c.foreground }]}>
-                    {label}
-                  </Text>
-                  <Text
-                    testID={`offline-regional-ipa-${id}-status`}
-                    style={[styles.appearanceDetail, { color: c.mutedForeground }]}
-                  >
-                    {partStatus}
-                  </Text>
-                </View>
-                <Button
-                  testID={
-                    id === "us"
-                      ? "offline-regional-ipa-download"
-                      : `offline-regional-ipa-download-${id}`
-                  }
-                  label={
-                    regionalIpaStatus === "installed"
-                      ? "Đã cài"
-                      : canRetryAssembly && !rowHasMissing
-                        ? "Thử ghép"
-                        : rowHasMissing
-                          ? verifiedCount > 0
-                            ? "Tải phần còn lại"
-                            : id === "uk"
-                              ? "Tải Anh-Anh"
-                              : "Tải phần"
-                          : "Đã xác minh"
-                  }
-                  icon={
-                    rowHasMissing
-                      ? "download"
-                      : canRetryAssembly
-                        ? "refresh-cw"
-                        : "check"
-                  }
-                  onPress={() => {
-                    void handleDownloadRegionalIpaParts(id, sourceIds);
-                  }}
-                  loading={offlineAction === action}
-                  disabled={
-                    offlineBusy ||
-                    syncBusy ||
-                    dictionaryStatus !== "installed" ||
-                    !canDownloadRow ||
-                    regionalIpaStatus === "installed" ||
-                    rowChecking
-                  }
-                />
-              </View>
-            );
-          })}
-          <Button
-            testID="offline-regional-ipa-delete"
-            label="Xóa dữ liệu IPA"
-            icon="trash-2"
-            variant="ghost"
-            onPress={() => {
-              void handleDeleteOfflineResource("regional-ipa");
-            }}
-            loading={offlineAction === "regional-ipa-delete"}
-            disabled={
-              offlineBusy ||
-              syncBusy ||
-              (regionalIpaStatus === "missing" &&
-                regionalIpaParts.us === "missing" &&
-                regionalIpaParts.uk === "missing" &&
-                regionalIpaParts.ukSupplement === "missing") ||
-              regionalIpaStatus === "checking"
-            }
-          />
           <View style={[styles.offlineDivider, { borderColor: c.border }]} />
           <View style={styles.offlineResource}>
             <View

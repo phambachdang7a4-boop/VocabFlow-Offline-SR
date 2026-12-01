@@ -15,6 +15,7 @@ import {
   getOfflineCourseDataStatus,
   type OfflineCourseDataDownloadStage,
 } from "@/data/offline-course-data";
+import { DICTIONARY } from "@/domain/dictionary";
 import { OFFLINE_COURSE_DATA } from "@/domain/course-data-package";
 import { useColors } from "@/hooks/useColors";
 import { Button, F } from "./ui";
@@ -35,13 +36,7 @@ const RESOURCE_ROWS = [
     id: "dictionary",
     icon: "book-open" as const,
     title: "Từ điển",
-    detail: "44,2 MB · Cài trong Expo Go trên Android",
-  },
-  {
-    id: "ipa",
-    icon: "mic" as const,
-    title: "IPA ngoại tuyến",
-    detail: "7,9 MB · Cài cùng từ điển trong Expo Go",
+    detail: `Từ điển + IPA Anh-Mỹ/Anh-Anh · ${formatMegabytes(DICTIONARY.bytes)}`,
   },
   {
     id: "audio",

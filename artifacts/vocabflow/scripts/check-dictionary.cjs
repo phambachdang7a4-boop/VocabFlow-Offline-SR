@@ -11,10 +11,10 @@ const sqliteConnection = loadTs(
 const root = mkdtempSync(join(tmpdir(), "vocabflow-dictionary-"));
 const source = resolve(
   __dirname,
-  "../../../generated-artifacts/dictionary/dictionary_en_vi.db",
+  "../../../generated-artifacts/dictionary/vocabflow-dictionary-200k.db",
 );
 const handles = new Set();
-const regionalIpaByTerm = new Map();
+const dictionaryWordCountQueries = [];
 let personal;
 let failNextDictionaryRead = false;
 
@@ -26,6 +26,9 @@ function adapter(filename, readOnly = false) {
     filename,
     execAsync: async (sql) => handle.exec(sql),
     getFirstAsync: async (sql, ...params) => {
+      if (/SELECT COUNT\(\*\) AS count FROM words/i.test(sql)) {
+        dictionaryWordCountQueries.push(filename);
+      }
       if (
         failNextDictionaryRead &&
         filename.includes("vocabflow-dictionary-")
@@ -62,14 +65,10 @@ function adapter(filename, readOnly = false) {
 
 (async () => {
   const domain = loadDictionaryDomain();
-  const publicDataAssetUrls = loadTs(
-    join(__dirname, "../domain/public-data-asset-url.ts"),
-    { "react-native": { Platform: { OS: "android" } } },
-    { process: { env: {} } },
-  );
   const download = loadTs(join(__dirname, "../domain/dictionary-download.ts"), {
     "./dictionary": domain,
-    "./public-data-asset-url": publicDataAssetUrls,
+  }, {
+    process: { env: { EXPO_PUBLIC_DOMAIN: "vocabflow.test" } },
   });
   const importer = loadTs(join(__dirname, "../domain/dictionary-import.ts"));
   const familyExamples = require("../data/basic-family-example-overrides.json");
@@ -103,13 +102,14 @@ function adapter(filename, readOnly = false) {
     spelling.spellingVariants("a".repeat(32)).length <=
       spelling.SPELLING_VARIANT_LIMIT,
   );
-  const publicUrl = `https://raw.githubusercontent.com/skypediacode/english-vietnamese-dictionary/${domain.DICTIONARY.commit}/dictionary_en_vi.db`;
+  const { DICTIONARY, DICTIONARY_PAGE_SIZE } = domain;
+  const publicUrl =
+    `https://unused.invalid/api/dictionary/asset?v=${DICTIONARY.sha256}`;
   assert.equal(
     download.dictionaryDownloadUrl(),
     publicUrl,
-    "Public data must not require preview login or an API domain",
+    "The expanded dictionary is served from App Storage without routing through R2.",
   );
-  const { DICTIONARY, DICTIONARY_PAGE_SIZE } = domain;
   const inflections = loadTs(
     join(__dirname, "../domain/dictionary-inflections.ts"),
   );
@@ -554,6 +554,31 @@ function adapter(filename, readOnly = false) {
   assert.equal(draft.example, sense.example ?? "");
   assert.equal(draft.ipa, domain.formatDictionaryPronunciations(entry.pronunciations));
   assert.ok(draft.note.includes("CC BY-SA"));
+  const wordNetWord = reference
+    .prepare(
+      `SELECT w.id, w.word AS term
+       FROM words AS w
+       JOIN vocabflow_dictionary_provenance AS p ON p.word_id = w.id
+       WHERE p.meaning_source_id LIKE 'oewn-2024-gloss+%'
+       ORDER BY w.word COLLATE NOCASE, w.id
+       LIMIT 1`,
+    )
+    .get();
+  assert.ok(wordNetWord, "The expanded database contains a provenance-tagged WordNet term.");
+  const wordNetEntry = await queries.entryInDictionary(reference, wordNetWord.id);
+  assert.deepEqual(
+    [...new Set(wordNetEntry.pronunciations.map((row) => row.region))].sort(),
+    ["UK", "US"],
+    "Every added term exposes both explicit IPA regions and no unlabeled third row.",
+  );
+  assert.ok(wordNetEntry.sourceNote.includes("Open English WordNet 2024"));
+  const wordNetDraft = await queries.draftInDictionary(
+    reference,
+    wordNetWord.id,
+    wordNetEntry.senses[0].id,
+  );
+  assert.ok(wordNetDraft.note.includes("AI dịch từ gloss"));
+  assert.equal(wordNetDraft.example, "", "WordNet examples are never imported.");
   await assert.rejects(
     queries.draftInDictionary(reference, hello.id, 1),
     /Không tìm thấy/,
@@ -724,16 +749,6 @@ function adapter(filename, readOnly = false) {
           getOfflineCourseBundle: async () => offlineCourseBundle,
         },
         "../domain/course-ids": courseIds,
-        "./offline-regional-pronunciations": {
-          getRegionalIpaForTerm: async () => [],
-          getRegionalIpaForTerms: async (terms) =>
-            new Map(
-              terms
-                .filter((term) => regionalIpaByTerm.has(term))
-                .map((term) => [term, regionalIpaByTerm.get(term)]),
-            ),
-          installOfflineRegionalIpa: async () => ({ entryCount: 0, usCount: 0, ukCount: 0 }),
-        },
         "./dictionary-queries": queries,
         "./sqlite-connection": sqliteConnection,
         "react-native": { Platform: { OS: isWeb ? "web" : "android" } },
@@ -793,17 +808,11 @@ function adapter(filename, readOnly = false) {
     /Cần xác nhận/,
   );
   await assert.rejects(repo.suggestDictionary("helo"), /Cần xác nhận/);
-  regionalIpaByTerm.set("regional-only", [
-    { ipa: "/ˈriːdʒənəl/", region: "BrE" },
-  ]);
-  assert.equal(
-    (await repo.getDictionaryPronunciationsForTerms(["regional-only"])).get(
-      "regional-only",
-    ),
-    "Anh-Anh: /ˈriːdʒənəl/",
-    "Bulk pronunciation lookup can use installed regional IPA without downloading the main dictionary.",
+  await assert.rejects(
+    repo.getDictionaryPronunciationsForTerms(["regional-only"]),
+    /Cần xác nhận/,
+    "Pronunciation lookup must use the bundled dictionary and cannot bypass its download consent.",
   );
-  regionalIpaByTerm.clear();
   assert.equal(
     downloads,
     0,
@@ -996,6 +1005,20 @@ function adapter(filename, readOnly = false) {
   // are still upstream, and its metadata has no example revision column.
   const name = `vocabflow-dictionary-${DICTIONARY.sha256.slice(0, 16)}.db`;
   const cachePath = join(root, name);
+  const initialCountScans = dictionaryWordCountQueries.filter(
+    (path) => path === cachePath,
+  ).length;
+  assert.equal(initialCountScans, 1, "The full word count runs during install.");
+  repo = repository(async () => {
+    throw new Error("Offline: no network allowed");
+  });
+  const cachedReopen = await repo.openDictionary();
+  assert.equal(
+    dictionaryWordCountQueries.filter((path) => path === cachePath).length,
+    initialCountScans,
+    "A later offline open trusts verified metadata instead of rescanning every word.",
+  );
+  await cachedReopen.closeAsync();
   const oldCache = new DatabaseSync(cachePath);
   oldCache.exec(
     "DROP TABLE vocabflow_dictionary_meta; CREATE TABLE vocabflow_dictionary_meta (source_hash TEXT NOT NULL);",
@@ -1031,7 +1054,7 @@ function adapter(filename, readOnly = false) {
   assert.equal(
     downloads,
     expectedDownloadChunks,
-    "Applying local example updates must not download the 44 MB source again",
+    "Applying local example updates must not download the source again",
   );
   for (const update of exampleUpdates.DICTIONARY_EXAMPLE_UPDATES) {
     const stored = await reopened.getFirstAsync(

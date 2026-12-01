@@ -72,12 +72,13 @@ const dictionaryDownload = loadTs(
   join(domainRoot, "dictionary-download.ts"),
   {
     "./dictionary": dictionary,
-    "./public-data-asset-url": cloudflareUrls,
   },
+  { process: { env: { EXPO_PUBLIC_DOMAIN: "vocabflow.test" } } },
 );
 assert.equal(
   dictionaryDownload.dictionaryDownloadUrl(),
-  "https://pub-test.r2.dev/vocabflow/dictionary-2b65bea9577c2a41.db",
+  `https://vocabflow.test/api/dictionary/asset?v=${dictionary.DICTIONARY.sha256}`,
+  "The new dictionary must use its App Storage API route, not R2.",
 );
 
 const audio = loadTs(join(domainRoot, "offline-audio.ts"));
@@ -104,7 +105,6 @@ const migration = readFileSync(
   "utf8",
 );
 for (const key of [
-  dictionary.DICTIONARY.objectKey,
   audio.OFFLINE_AUDIO_DICTIONARY.objectKey,
   courses.OFFLINE_COURSE_DATA.objectKey,
   regionalIpa.REGIONAL_IPA_DICTIONARY.ukSupplement.objectKey,
@@ -121,7 +121,6 @@ assert.match(migration, /X-Amz-Meta-Course-Data-Version/u);
 for (const relativePath of [
   "../data/offline-audio.ts",
   "../data/offline-course-data.ts",
-  "../data/offline-regional-pronunciations.ts",
 ]) {
   assert.match(
     readFileSync(join(__dirname, relativePath), "utf8"),
@@ -129,5 +128,10 @@ for (const relativePath of [
     `${relativePath} must support direct R2 URLs.`,
   );
 }
+assert.doesNotMatch(
+  readFileSync(join(__dirname, "../data/dictionary.ts"), "utf8"),
+  /publicDataAssetUrl|offline-regional-pronunciations/,
+  "Dictionary startup reads bundled IPA from its SQLite file instead of R2.",
+);
 
 console.log("Cloudflare R2 asset routing and migration checks passed.");

@@ -14,8 +14,8 @@ const course = loadTs(join(__dirname, "../domain/idiom-course.ts"), {
 });
 
 assert.equal(data.generatedFrom, "dictionary_en_vi.db");
-assert.equal(data.sourceSha256, dictionary.DICTIONARY.sha256,
-  "Course data must come from the currently pinned offline dictionary.");
+assert.equal(data.sourceSha256, dictionary.BASE_DICTIONARY_SOURCE.sha256,
+  "This course remains generated from the original dictionary source.");
 assert.equal(data.uniqueTerms, Object.keys(data.entries).length);
 assert.equal(data.sourceRows, 1513);
 assert.equal(data.uniqueTerms, 1499,

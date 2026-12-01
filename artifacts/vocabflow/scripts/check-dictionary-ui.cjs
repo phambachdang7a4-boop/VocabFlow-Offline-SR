@@ -11,6 +11,10 @@ const dictionaryEntrySource = readFileSync(join(__dirname, '../components/Dictio
 const dictionaryTabSource = readFileSync(join(__dirname, '../app/(tabs)/dictionary.tsx'), 'utf8');
 const tabLayoutSource = readFileSync(join(__dirname, '../app/(tabs)/_layout.tsx'), 'utf8');
 const dictionarySourcesSource = readFileSync(join(__dirname, '../app/dictionary-sources.tsx'), 'utf8');
+const settingsSource = readFileSync(join(__dirname, '../app/settings.tsx'), 'utf8');
+const savedWordSource = readFileSync(join(__dirname, '../app/word.tsx'), 'utf8');
+const notebookWordSource = readFileSync(join(__dirname, '../components/NotebookWordInfoSheet.tsx'), 'utf8');
+const reviewCardSource = readFileSync(join(__dirname, '../components/ReviewCard.tsx'), 'utf8');
 for (const tab of ['courses', 'index', 'review', 'blank']) {
   const source = readFileSync(join(__dirname, `../app/(tabs)/${tab}.tsx`), 'utf8');
   assert.doesNotMatch(source, /<ScreenHeader\b/, `${tab} no longer renders a redundant page-title banner.`);
@@ -29,8 +33,20 @@ assert.match(tabLayoutSource, /title: "Thư Viện"/,
   'Classic navigation names the dictionary tab Thư Viện.');
 assert.match(dictionarySourcesSource, /Nguồn từ điển/,
   'The full dictionary attribution page remains available in the app.');
-assert.match(dictionaryEntrySource, /entry-regional-ipa-install/,
-  'Dictionary entries link to Settings when the regional IPA pack is missing.');
+assert.doesNotMatch(dictionaryEntrySource, /entry-regional-ipa-install/,
+  'IPA is read directly from the bundled offline dictionary.');
+assert.doesNotMatch(settingsSource, /offline-regional-ipa/,
+  'Settings no longer offers separate IPA downloads or installation status.');
+for (const [name, source] of [
+  ['saved-word details', savedWordSource],
+  ['notebook details', notebookWordSource],
+  ['review results', reviewCardSource],
+]) {
+  assert.doesNotMatch(source, /offline-regional-pronunciations/,
+    `${name} reads pronunciation only from the current offline dictionary.`);
+  assert.doesNotMatch(source, /pronunciationLines\.unspecified/,
+    `${name} displays only IPA rows labeled US and UK.`);
+}
 assert.match(dictionaryEntrySource, /entry-root-shortcut-/,
   'Entries with an explicitly defined inflection expose a root shortcut.');
 for (const [sentence, term, expected] of [
@@ -121,8 +137,8 @@ function mount(file, services, personalWords = [], properties = {}) {
   const routes = [];
   const dependencies = {
     '@/domain/dictionary': dictionaryDomain,
-    '@/data/offline-regional-pronunciations': {
-      getOfflineRegionalIpaStatus: async () => ({ state: 'missing', bytes: 0, entryCount: 0 }),
+    '@/domain/course-ids': {
+      COURSE_DICTIONARY_COURSES: courseDictionaryIndex.courses,
     },
     react: { ...react, default: react }, 'react-native': native, 'react-native-reanimated': reanimated,
     '@expo/vector-icons': { Feather: 'Feather' },
@@ -146,7 +162,7 @@ function mount(file, services, personalWords = [], properties = {}) {
     '@/data/vocabulary': { normalizeTerm },
     '@/data/dictionary-course-index': {
       COURSE_DICTIONARY_COURSES: file.includes('app/(tabs)/dictionary.tsx')
-        ? [{ id: 'ielts-topic', title: 'IELTS' }]
+        ? [{ id: 'ielts-topic-vocabulary-v1', title: 'IELTS' }]
         : courseDictionaryIndex.courses,
     },
     '@/data/dictionary': {
@@ -556,9 +572,6 @@ function mount(file, services, personalWords = [], properties = {}) {
       saveWord: async () => {},
     });
     await view.settle();
-    const courseIndexEntry = courseDictionaryIndex.terms.find(
-      term => term.term.toLowerCase() === taggedEntry.term,
-    );
     const courseId = courseDictionaryIndex.courses.find(
       course => course.title === taggedEntry.courseTags[0],
     ).id;
@@ -573,7 +586,6 @@ function mount(file, services, personalWords = [], properties = {}) {
       params: {
         courseId,
         term: taggedEntry.term,
-        lessonIds: courseIndexEntry.lessonIdsByCourse[courseId].join(','),
       },
     });
   }
@@ -803,11 +815,11 @@ function mount(file, services, personalWords = [], properties = {}) {
   );
   partSearches[1].resolve({ items: [], hasMore: false });
   await partFilterScreen.settle();
-  partFilterScreen.byId('dictionary-course-filter-ielts-topic').props.onPress();
+  partFilterScreen.byId('dictionary-course-filter-ielts-topic-vocabulary-v1').props.onPress();
   await partFilterScreen.settle();
   assert.deepEqual(
     [partSearches[2].offset, partSearches[2].courseId, partSearches[2].partOfSpeech],
-    [0, 'ielts-topic', 'verb'],
+    [0, 'ielts-topic-vocabulary-v1', 'verb'],
     'Course and part-of-speech filters remain active together.',
   );
   partSearches[2].resolve({ items: [], hasMore: false });

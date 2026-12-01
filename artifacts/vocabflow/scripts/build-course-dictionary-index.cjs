@@ -14,7 +14,7 @@ const reviewExcludedTermsPath = join(
 );
 const sourcePath = resolve(
   __dirname,
-  "../../../generated-artifacts/dictionary/dictionary_en_vi.db",
+  "../../../generated-artifacts/dictionary/vocabflow-dictionary-200k.db",
 );
 const modules = new Map();
 

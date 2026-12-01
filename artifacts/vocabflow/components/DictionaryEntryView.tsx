@@ -20,7 +20,6 @@ import {
   getDictionaryEntry,
   getDictionaryInflectionRoots,
 } from "@/data/dictionary";
-import { getOfflineRegionalIpaStatus } from "@/data/offline-regional-pronunciations";
 import {
   dictionaryDraft,
   dictionaryPartOfSpeechLabel,
@@ -91,9 +90,6 @@ export function DictionaryEntryView({
   const [inflectionRoots, setInflectionRoots] = useState<
     { id: number; term: string }[]
   >([]);
-  const [regionalIpaInstalled, setRegionalIpaInstalled] = useState<
-    boolean | null
-  >(null);
   const [senses, setSenses] = useState<DictionarySense[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -153,16 +149,9 @@ export function DictionaryEntryView({
 
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      void getOfflineRegionalIpaStatus().then((status) => {
-        if (active) setRegionalIpaInstalled(status.state === "installed");
-      });
-      // Refresh the entry when returning from Settings after installing the IPA pack.
+      // Refresh the entry after returning to the screen.
       if (hasFocusedOnce.current) setTick((value) => value + 1);
       else hasFocusedOnce.current = true;
-      return () => {
-        active = false;
-      };
     }, []),
   );
 
@@ -547,19 +536,6 @@ export function DictionaryEntryView({
             </View>
           ))
         )}
-        {regionalIpaInstalled === false ? (
-          <Pressable
-            testID="entry-regional-ipa-install"
-            accessibilityRole="button"
-            onPress={() => router.push("/settings")}
-            style={styles.ipaInstallHint}
-          >
-            <Feather name="download" size={14} color={c.dictMuted} />
-            <Text style={[styles.ipaInstallText, { color: c.dictMuted }]}>
-              Tải thêm IPA Anh-Mỹ/Anh-Anh trong Cài đặt
-            </Text>
-          </Pressable>
-        ) : null}
         {otherPronunciations.map((p, i) => (
           <View key={`${p.ipa}-${i}`} style={styles.ipaRow}>
             {p.region ? (

@@ -14,14 +14,75 @@ router.get("/dictionary/asset", async (req, res): Promise<void> => {
   try {
     const file = await findDictionaryAsset();
     const [metadata] = await file.getMetadata();
-    res.set({
+    const totalBytes = Number(metadata.size);
+    const rangeHeader = req.header("range");
+    let start = 0;
+    let end = totalBytes - 1;
+    let status = 200;
+
+    if (!Number.isSafeInteger(totalBytes) || totalBytes < 1) {
+      throw new Error("Dictionary asset has invalid size metadata");
+    }
+    if (rangeHeader) {
+      const match = /^bytes=(\d+)-(\d*)$/.exec(rangeHeader.trim());
+      if (!match) {
+        res
+          .set("Content-Range", `bytes */${totalBytes}`)
+          .set("Accept-Ranges", "bytes")
+          .sendStatus(416);
+        return;
+      }
+      start = Number(match[1]);
+      end = match[2] ? Number(match[2]) : totalBytes - 1;
+      if (
+        !Number.isSafeInteger(start) ||
+        !Number.isSafeInteger(end) ||
+        start < 0 ||
+        start >= totalBytes ||
+        end < start
+      ) {
+        res
+          .set("Content-Range", `bytes */${totalBytes}`)
+          .set("Accept-Ranges", "bytes")
+          .sendStatus(416);
+        return;
+      }
+      end = Math.min(end, totalBytes - 1);
+      status = 206;
+    }
+
+    const assetMetadata = metadata.metadata ?? {};
+    const sha256 = assetMetadata.sha256;
+    const uniqueTerms = assetMetadata.uniqueTerms;
+    if (
+      typeof sha256 !== "string" ||
+      !/^[a-f0-9]{64}$/i.test(sha256) ||
+      typeof uniqueTerms !== "string" ||
+      !/^\d+$/.test(uniqueTerms)
+    ) {
+      throw new Error("Dictionary asset is missing verified metadata");
+    }
+
+    const headers: Record<string, string> = {
       "Content-Type": "application/octet-stream",
-      "Content-Length": String(metadata.size),
+      "Content-Length": String(end - start + 1),
       "Cache-Control": "public, max-age=86400",
       "X-Content-Type-Options": "nosniff",
-      "Content-Disposition": 'attachment; filename="dictionary_en_vi.db"',
-    });
-    const stream = file.createReadStream();
+      "Content-Disposition": 'attachment; filename="vocabflow-dictionary.db"',
+      "Accept-Ranges": "bytes",
+      "Access-Control-Expose-Headers":
+        "Accept-Ranges, Content-Range, Content-Length, X-Dictionary-SHA256, X-Dictionary-Unique-Terms",
+      "X-Dictionary-SHA256": sha256,
+      "X-Dictionary-Unique-Terms": uniqueTerms,
+    };
+    if (status === 206) {
+      headers["Content-Range"] = `bytes ${start}-${end}/${totalBytes}`;
+    }
+    res.status(status).set(headers);
+
+    const stream = file.createReadStream(
+      status === 206 ? { start, end } : undefined,
+    );
     res.on("close", () => {
       if (!res.writableEnded) stream.destroy();
     });

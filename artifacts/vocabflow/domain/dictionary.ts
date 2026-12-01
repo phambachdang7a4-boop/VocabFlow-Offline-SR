@@ -7,11 +7,24 @@ const localAdditionTerms = new Set(
   ),
 );
 
+export const BASE_DICTIONARY_SOURCE = {
+  commit: '388adc0826300912e5b0311c089e0e70494b065f',
+  sha256: '2b65bea9577c2a4149caa90940c806f321d1c6cfac503ed8bbd9f93e43a0033a',
+  bytes: 44212224,
+  wordCount: 104829,
+  uniqueTermCount: 104738,
+  definitionCount: 158307,
+  linkCount: 175735,
+  repository: 'https://github.com/skypediacode/english-vietnamese-dictionary',
+  license: 'CC-BY-SA-4.0',
+} as const;
+
 export const DICTIONARY = {
   commit: '388adc0826300912e5b0311c089e0e70494b065f',
   sha256: '2b65bea9577c2a4149caa90940c806f321d1c6cfac503ed8bbd9f93e43a0033a',
   bytes: 44212224,
   wordCount: 104829,
+  uniqueTermCount: 104738,
   definitionCount: 158307,
   linkCount: 175735,
   objectKey: 'vocabflow/dictionary-2b65bea9577c2a41.db',
@@ -96,6 +109,7 @@ export interface DictionaryEntry {
   id: number;
   term: string;
   pronunciations: DictionaryPronunciation[];
+  sourceNote?: string;
   senses: DictionarySense[];
   hasMore: boolean;
   partsOfSpeech: DictionaryPartOfSpeech[];
@@ -185,7 +199,7 @@ export function exampleSegments(example: string, term: string): { text: string; 
 
 export function dictionaryDraft(
   entry: Pick<DictionaryEntry, 'id' | 'term' | 'pronunciations'> &
-    Partial<Pick<DictionaryEntry, 'courseTags'>>,
+    Partial<Pick<DictionaryEntry, 'courseTags' | 'sourceNote'>>,
   sense: DictionarySense,
 ): WordInput {
   const kind = [
@@ -194,7 +208,7 @@ export function dictionaryDraft(
   ].filter(Boolean).join(' · ');
   const isLocalAddition = localAdditionTerms.has(
     entry.term.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en'),
-  ) || Boolean(entry.courseTags?.length);
+  );
   return {
     term: entry.term,
     dictionaryEntryId: entry.id,
@@ -204,8 +218,22 @@ export function dictionaryDraft(
     example: sense.example ?? '',
     note: isLocalAddition
       ? 'Nguồn: Nội dung bổ sung biên soạn cho VocabFlow.'
-      : `Nguồn: Skypedia / MinhQND, CC BY-SA 4.0. ${DICTIONARY.repository}`,
+      : entry.sourceNote ??
+        `Nguồn: Từ điển offline VocabFlow; xem Nguồn và giấy phép trong app. ${DICTIONARY.repository}`,
   };
+}
+
+export function dictionaryMeaningSourceNote(
+  sourceId: string,
+  license: string,
+): string {
+  if (sourceId.startsWith('oewn-2024-gloss')) {
+    return 'Nguồn nghĩa: Open English WordNet 2024 (CC BY 4.0); bản dịch tiếng Việt do AI dịch từ gloss, không lấy câu ví dụ.';
+  }
+  if (sourceId === 'skypediacode-en-vi-dictionary') {
+    return `Nguồn nghĩa: Skypedia / MinhQND, CC BY-SA 4.0; giấy phép nguồn gốc vẫn cần rà soát. ${DICTIONARY.repository}`;
+  }
+  return `Nguồn nghĩa: ${sourceId} (${license}).`;
 }
 
 /** Source IDs survive edits. Legacy/manual items can only be matched by their

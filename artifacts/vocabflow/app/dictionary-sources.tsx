@@ -1,11 +1,7 @@
 import React from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DICTIONARY } from '@/domain/dictionary';
-import {
-  REGIONAL_IPA_ATTRIBUTION,
-  REGIONAL_IPA_DICTIONARY,
-} from '@/domain/regional-pronunciations';
+import { BASE_DICTIONARY_SOURCE, DICTIONARY } from '@/domain/dictionary';
 import { useColors } from '@/hooks/useColors';
 import { F } from '@/components/ui';
 import notices from '@/assets/dictionary-notices.json';
@@ -36,41 +32,45 @@ export default function DictionarySourcesScreen() {
       <View style={{ gap: 6 }}>
         <Text style={[styles.title, { color: c.foreground }]}>Nguồn từ điển</Text>
         <Text style={[styles.p, { color: c.mutedForeground }]}>
-          Nghĩa tiếng Việt lấy từ Skypedia English–Vietnamese Dictionary; IPA bổ sung từ ipa-dict. Phiên âm Anh-Anh bổ sung được tra cứu bằng Claude trên các mục từ từ điển đã có, vì bản được ghi công chỉ có IPA Mỹ.
+          Kho hiện có {DICTIONARY.uniqueTermCount.toLocaleString('vi-VN')} từ và cụm từ duy nhất, kèm phiên âm Anh-Mỹ và Anh-Anh trong cùng cơ sở dữ liệu offline. Không cần tải riêng gói IPA.
         </Text>
       </View>
       <View style={[styles.block, { backgroundColor: c.secondary, borderColor: c.secondary, borderRadius: c.radius }]}>
-        {row('Kho mã', DICTIONARY.repository)}
-        {row('Phiên bản (commit)', DICTIONARY.commit)}
-        {row('Số mục từ', DICTIONARY.wordCount.toLocaleString('vi-VN'))}
+        {row('Từ/cụm duy nhất', DICTIONARY.uniqueTermCount.toLocaleString('vi-VN'))}
+        {row('Bản ghi từ tiếng Anh', DICTIONARY.wordCount.toLocaleString('vi-VN'))}
+        {row('Mục có IPA Anh-Mỹ', DICTIONARY.uniqueTermCount.toLocaleString('vi-VN'))}
+        {row('Mục có IPA Anh-Anh', DICTIONARY.uniqueTermCount.toLocaleString('vi-VN'))}
         {row('Số nghĩa', DICTIONARY.definitionCount.toLocaleString('vi-VN'))}
+        {row('Dung lượng', `${(DICTIONARY.bytes / 1048576).toFixed(1)} MiB`)}
         {row('SHA-256', DICTIONARY.sha256)}
       </View>
       <View style={[styles.block, { backgroundColor: c.accentSoft, borderColor: c.accentSoft, borderRadius: c.radius }]}>
-        <Text style={[styles.h, { color: c.foreground }]}>Lưu ý về giấy phép</Text>
+        <Text style={[styles.h, { color: c.foreground }]}>Nguồn từ và nghĩa</Text>
         <Text style={[styles.p, { color: c.foreground }]}>
-          Skypedia công bố kho dữ liệu theo CC BY-SA 4.0 và ghi nguồn tham khảo OVDP theo GPLv2. Kho upstream MinhQND có tệp LICENSE ghi MIT trong khi README dẫn CC BY-SA. VocabFlow chưa khẳng định quyền phân phối lại đã được làm rõ hoàn toàn; các văn bản bên dưới được giữ nguyên để đối chiếu.
+          {BASE_DICTIONARY_SOURCE.repository} · commit {BASE_DICTIONARY_SOURCE.commit}. Từ điển gốc công bố theo CC BY-SA 4.0; nguồn có ghi công OVDP theo GPLv2. Tệp LICENSE của bản MinhQND và README không thống nhất, vì vậy giấy phép nguồn gốc vẫn cần được rà soát.
         </Text>
         <Text style={[styles.p, { color: c.foreground }]}>
-          VocabFlow chỉ thêm chỉ mục tìm kiếm và dấu hoàn tất khởi tạo trên máy; nội dung từ điển không bị sửa. Câu ví dụ được tạo tự động theo mô tả của nguồn và có thể chưa chính xác.
+          Bổ sung {(DICTIONARY.uniqueTermCount - BASE_DICTIONARY_SOURCE.uniqueTermCount).toLocaleString('vi-VN')} từ/cụm và gloss từ Open English WordNet 2024, CC BY 4.0: https://github.com/globalwordnet/english-wordnet. Nghĩa tiếng Việt được AI dịch từ gloss; chưa được biên tập thủ công từng mục. Không nhập câu ví dụ từ WordNet.
+        </Text>
+      </View>
+      <View style={[styles.block, { backgroundColor: c.accentSoft, borderColor: c.accentSoft, borderRadius: c.radius }]}>
+        <Text style={[styles.h, { color: c.foreground }]}>Nguồn phiên âm</Text>
+        <Text style={[styles.p, { color: c.foreground }]}>
+          Anh-Mỹ: open-dict-data/ipa-dict, en_US.txt, MIT. Anh-Anh: cùng kho, en_UK.txt, GPL-3.0. Phiên âm còn thiếu được tạo cục bộ bằng eSpeak NG 1.51.1, GPL-3.0-or-later. Mỗi mục chỉ lưu các hàng có nhãn US hoặc UK; không đưa IPA không rõ vùng vào kết quả.
+        </Text>
+        <Text style={[styles.p, { color: c.foreground }]}>
+          Hai vùng phiên âm nằm trong cùng cơ sở dữ liệu SQLite với từ điển; sau lần tải đầu, ứng dụng dùng bản đã lưu trên máy. Nguồn UK cũ được tạo bằng Claude không còn được dùng.
         </Text>
       </View>
       <Block testID="sources-attribution" title="Ghi công (nguyên văn)" body={n.attribution} />
       <Block testID="sources-license" title="Giấy phép (nguyên văn)" body={n.license} />
       <Block testID="sources-upstream-license" title="Tệp LICENSE của MinhQND (nguyên văn)" body={n.upstreamLicense} />
       <View style={[styles.block, { backgroundColor: c.secondary, borderColor: c.border, borderRadius: c.radius }]}>
-        {row('Kho IPA', REGIONAL_IPA_DICTIONARY.repository)}
-        {row('Phiên bản commit', REGIONAL_IPA_DICTIONARY.commit)}
-        {row('IPA Anh-Mỹ', `MIT · SHA-256 ${REGIONAL_IPA_DICTIONARY.us.sha256}`)}
-        {row('IPA Anh-Anh', `GPL-3.0 · SHA-256 ${REGIONAL_IPA_DICTIONARY.uk.sha256}`)}
-        {row('IPA Anh-Anh bổ sung', `${REGIONAL_IPA_DICTIONARY.ukSupplement.entryCount.toLocaleString('vi-VN')} từ · SHA-256 ${REGIONAL_IPA_DICTIONARY.ukSupplement.sha256}`)}
-        {row('Nguồn bổ sung', `${REGIONAL_IPA_DICTIONARY.ukSupplement.source} ${REGIONAL_IPA_DICTIONARY.ukSupplement.license}`)}
+        {row('Kho IPA', 'https://github.com/open-dict-data/ipa-dict')}
+        {row('Commit IPA', '972cd67dd5f96bc5660e28070cde26e3928abcd7')}
+        {row('IPA Anh-Mỹ', 'MIT · SHA-256 2af6f154a5c363275f052d1f85acedef38ed185ca9745aa4314be77f6b70de67')}
+        {row('IPA Anh-Anh', 'GPL-3.0 · SHA-256 221394caef0cf723b4f2df81a98ac33191293257b88aed5b1fb89466d3a0dc77')}
       </View>
-      <Block
-        testID="sources-regional-ipa"
-        title="Ghi công và giấy phép IPA"
-        body={REGIONAL_IPA_ATTRIBUTION}
-      />
     </ScrollView>
   );
 }

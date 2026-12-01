@@ -5,6 +5,12 @@ description: Yêu cầu sản phẩm và cách triển khai do người dùng qu
 
 VocabFlow là app Android học từ vựng tiếng Anh cho người Việt, offline-first; không bắt buộc đăng nhập. Khách dùng SQLite cục bộ, còn đăng nhập là tùy chọn để đồng bộ thiết bị; không gọi API trả phí. SQLite cục bộ là nguồn dữ liệu chính cho từ và tiến độ. Không thêm dữ liệu mẫu hay từ khởi tạo. Giao diện tiếng Việt.
 
+Ưu tiên độ mượt hơn kích thước nhỏ: người dùng chấp nhận app hoặc dữ liệu cài lớn hơn nếu thao tác nhanh hơn. Không bắt buộc Wi‑Fi/dữ liệu di động mỗi lần mở; sau khi dữ liệu đã cài, app phải dùng bản cache cục bộ.
+
+**Why:** Người dùng nêu rõ app có thể nặng hơn để chạy mượt, nhưng không muốn tải lại hoặc cần mạng ở mỗi lần mở.
+
+**How to apply:** Ưu tiên giảm truy vấn lặp và dùng cache offline. Nếu một thay đổi cần tải lần đầu, phải nói rõ dung lượng và điều kiện mạng; không biến nó thành yêu cầu mạng ở các lần mở sau.
+
 Với Mắt Quạ, dán/đọc văn bản và tra từ phải dùng dữ liệu cục bộ, không gọi dịch vụ mạng. Từ được thêm đi qua luồng lưu hiện có như Tra Từ/Khóa học; nếu tài khoản đã đăng nhập và có mạng, đồng bộ tài khoản hiện có vẫn được phép.
 
 **Why:** Người dùng chọn giữ cách lưu và đồng bộ như khi thêm từ trong Tra Từ hoặc Khóa học, sau khi biết rằng lưu trực tuyến có thể kích hoạt đồng bộ cloud.

@@ -11,7 +11,6 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import {
   DICTIONARY,
   formatDictionaryPronunciations,
-  mergeDictionaryPronunciations,
   type DictionaryCourseIndex,
   type DictionaryStage,
   type DictionaryPronunciation,
@@ -32,13 +31,6 @@ import {
 } from "./dictionary-course-index";
 import { getOfflineCourseBundle } from "./offline-course-data";
 import { TOEIC_TOPIC_COURSE_ID } from "../domain/course-ids";
-import {
-  getRegionalIpaForTerm,
-  getRegionalIpaForTerms,
-  installOfflineRegionalIpa,
-  downloadOfflineRegionalIpaPart as downloadRegionalIpaPart,
-  type RegionalIpaSourceId,
-} from "./offline-regional-pronunciations";
 import {
   draftInDictionary,
   entryInDictionary,
@@ -404,7 +396,7 @@ async function initialize(
       });
       deleteCacheOnFailure = false;
     } else if (cached.example_revision !== contentRevision) {
-      // Upgrade an already-downloaded offline copy in place: no second 44 MB download.
+      // Upgrade an already-downloaded offline copy in place without downloading the source again.
       const check = await db.getFirstAsync<{ quick_check: string }>(
         "PRAGMA quick_check",
       );
@@ -428,11 +420,14 @@ async function initialize(
         contentRevision,
         count.count,
       );
-    } else if (cached?.dictionary_word_count) {
-      const count = await db.getFirstAsync<{ count: number }>(
-        "SELECT COUNT(*) AS count FROM words",
-      );
-      if (count?.count !== cached.dictionary_word_count) {
+    } else if (cached) {
+      // The source file hash and row count were verified at install time.
+      // Trust the small metadata row on later opens instead of scanning the
+      // entire words table every time the dictionary is used.
+      if (
+        !Number.isSafeInteger(cached.dictionary_word_count) ||
+        cached.dictionary_word_count < DICTIONARY.wordCount
+      ) {
         deleteCacheOnFailure = allowDownload;
         throw new Error("Số lượng từ điển không khớp phiên bản đã kiểm tra.");
       }
@@ -479,7 +474,7 @@ export function openDictionary(
         /memory access out of bounds|out of memory/i.test(detail)
       ) {
         throw new Error(
-          "SQLite Web không đủ bộ nhớ tạm để nhập kho từ điển 42,2 MiB. Hãy đóng các tab VocabFlow khác rồi tải lại trang; trên Android, có thể dùng Expo Go. Sổ cá nhân không bị thay đổi.",
+          `SQLite Web không đủ bộ nhớ tạm để nhập kho từ điển ${(DICTIONARY.bytes / 1_048_576).toFixed(1)} MiB. Hãy đóng các tab VocabFlow khác rồi tải lại trang; trên Android, có thể dùng Expo Go. Sổ cá nhân không bị thay đổi.`,
         );
       }
       throw new Error(
@@ -495,18 +490,25 @@ export function openDictionary(
   return connection;
 }
 
-async function hasExpectedDictionaryWordCount(
+async function hasExpectedDictionaryMetadata(
   db: SQLiteDatabase,
 ): Promise<boolean> {
-  const [actual, expected] = await Promise.all([
-    db.getFirstAsync<{ count: number }>("SELECT COUNT(*) AS count FROM words"),
-    db.getFirstAsync<{ dictionary_word_count: number }>(
-      "SELECT dictionary_word_count FROM vocabflow_dictionary_meta LIMIT 1",
+  const [metadata, wordsTable] = await Promise.all([
+    db.getFirstAsync<{
+      source_hash: string;
+      dictionary_word_count: number;
+    }>(
+      "SELECT source_hash, dictionary_word_count FROM vocabflow_dictionary_meta LIMIT 1",
+    ),
+    db.getFirstAsync<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'words'",
     ),
   ]);
   return (
-    (actual?.count ?? 0) >= DICTIONARY.wordCount &&
-    actual?.count === expected?.dictionary_word_count
+    Boolean(wordsTable) &&
+    metadata?.source_hash === DICTIONARY.sha256 &&
+    Number.isSafeInteger(metadata.dictionary_word_count) &&
+    metadata.dictionary_word_count >= DICTIONARY.wordCount
   );
 }
 
@@ -528,7 +530,7 @@ export async function getOfflineDictionaryStatus(): Promise<{
 
   try {
     const db = await openDictionary();
-    if (!(await hasExpectedDictionaryWordCount(db)))
+    if (!(await hasExpectedDictionaryMetadata(db)))
       return { state: "damaged", bytes: DICTIONARY.bytes };
     return { state: "installed", bytes: DICTIONARY.bytes };
   } catch (error) {
@@ -618,15 +620,13 @@ export async function getDictionaryPronunciationsForTerms(
     onProgress?.(normalizedTerms.length, normalizedTerms.length);
   }
 
-  const regionalByTerm = await getRegionalIpaForTerms(cleanTerms);
   const results = new Map<string, string>();
   for (const term of cleanTerms) {
     const key = term.normalize("NFKC").toLocaleLowerCase("en");
-    const merged = mergeDictionaryPronunciations(
-      baseByTerm.get(key) ?? [],
-      regionalByTerm.get(key) ?? [],
+    results.set(
+      term,
+      formatDictionaryPronunciations(baseByTerm.get(key) ?? []),
     );
-    results.set(term, formatDictionaryPronunciations(merged));
   }
   return results;
 }
@@ -641,38 +641,13 @@ export async function getDictionaryEntry(
   offset = 0,
   parts: DictionaryPartOfSpeech[] | "first" = [],
 ) {
-  const entry = await entryInDictionary(
-    await openDictionary(),
-    id,
-    offset,
-    parts,
-  );
-  const supplemental = await getRegionalIpaForTerm(entry.term);
-  if (!supplemental.length) return entry;
-  return {
-    ...entry,
-    pronunciations: mergeDictionaryPronunciations(
-      entry.pronunciations,
-      supplemental,
-    ),
-  };
+  return entryInDictionary(await openDictionary(), id, offset, parts);
 }
 
 export async function getDictionaryInflectionRoots(id: number) {
   return inflectionRootsInDictionary(await openDictionary(), id);
 }
 
-export async function installOfflineRegionalPronunciations(
-  onProgress?: (stage: string, bytesWritten: number, totalBytes: number) => void,
-) {
-  return installOfflineRegionalIpa(await openDictionary(), onProgress);
-}
-export async function downloadOfflineRegionalPronunciationPart(
-  id: RegionalIpaSourceId,
-  onProgress?: (stage: string, bytesWritten: number, totalBytes: number) => void,
-) {
-  return downloadRegionalIpaPart(await openDictionary(), id, onProgress);
-}
 export async function getDictionaryDraft(id: number, senseId: number) {
   return draftInDictionary(await openDictionary(), id, senseId);
 }

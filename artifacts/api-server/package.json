@@ -9,6 +9,7 @@
     "upload:audio-dictionary": "node scripts/upload-audio-dictionary.mjs",
     "upload:course-data": "node scripts/upload-course-data.mjs",
     "upload:cloudflare-r2": "node scripts/migrate-public-assets-to-r2.mjs",
+    "check:dictionary-range": "node scripts/check-dictionary-range.cjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

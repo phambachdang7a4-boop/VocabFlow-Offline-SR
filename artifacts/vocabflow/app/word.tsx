@@ -17,10 +17,6 @@ import { DictionaryGate } from '@/components/DictionaryGate';
 import { useSoundEffects } from '@/contexts/SoundEffectsContext';
 import { soundCueFor, withSoundOutcome } from '@/domain/sound-cues';
 import { useSpeechPreferences } from '@/contexts/SpeechPreferencesContext';
-import {
-  getRegionalIpaLookupForTerm,
-  type RegionalIpaLookupResult,
-} from '@/data/offline-regional-pronunciations';
 import type { DictionaryPronunciation } from '@/domain/dictionary';
 import {
   groupReviewPronunciations,
@@ -70,12 +66,7 @@ function SavedWordInfoCard({ word }: { word: VocabularyWord }) {
   const [pronunciationLookup, setPronunciationLookup] = useState<{
     key: string;
     pronunciations: DictionaryPronunciation[];
-    regionalState: RegionalIpaLookupResult['state'] | 'loading' | 'not-needed';
   } | null>(null);
-  const pronunciationState =
-    pronunciationLookup?.key === lookupKey
-      ? pronunciationLookup.regionalState
-      : 'loading';
   const pronunciationLines = groupReviewPronunciations(
     pronunciationLookup?.key === lookupKey
       ? pronunciationLookup.pronunciations
@@ -89,32 +80,11 @@ function SavedWordInfoCard({ word }: { word: VocabularyWord }) {
     let active = true;
     const loadPronunciations = async () => {
       let pronunciations: DictionaryPronunciation[] = [];
-      let dictionaryLookupFailed = false;
       if (word.dictionaryEntryId != null) {
         try {
           pronunciations = (await getDictionaryEntry(word.dictionaryEntryId)).pronunciations;
         } catch {
-          dictionaryLookupFailed = true;
-        }
-      }
-
-      let regionalState: RegionalIpaLookupResult['state'] | 'not-needed' =
-        'not-needed';
-      if (
-        word.dictionaryEntryId == null ||
-        !groupReviewPronunciations(pronunciations, '').uk.length
-      ) {
-        try {
-          const result = await getRegionalIpaLookupForTerm(word.term);
-          regionalState =
-            dictionaryLookupFailed && result.state !== 'found'
-              ? 'failed'
-              : result.state;
-          if (result.state === 'found') {
-            pronunciations = [...pronunciations, ...result.pronunciations];
-          }
-        } catch {
-          regionalState = 'failed';
+          // A saved word remains readable even if the dictionary row is unavailable.
         }
       }
 
@@ -122,7 +92,6 @@ function SavedWordInfoCard({ word }: { word: VocabularyWord }) {
         setPronunciationLookup({
           key: lookupKey,
           pronunciations,
-          regionalState,
         });
       }
     };
@@ -135,17 +104,9 @@ function SavedWordInfoCard({ word }: { word: VocabularyWord }) {
 
   const ukIpa =
     pronunciationLines.uk.join(' · ') ||
-    (pronunciationState === 'loading'
-      ? 'Đang tra cứu IPA Anh-Anh…'
-      : pronunciationState === 'not-found'
-        ? 'Gói đã cài nhưng không có mục Anh-Anh cho từ này'
-        : pronunciationState === 'damaged'
-          ? 'Gói IPA bị lỗi · hãy cài lại trong Cài đặt'
-          : pronunciationState === 'failed'
-            ? 'Tra cứu IPA Anh-Anh thất bại · hãy thử lại'
-            : pronunciationState === 'not-needed'
-              ? 'Chưa có dữ liệu Anh-Anh'
-              : 'Chưa cài gói IPA Anh-Anh · tải gói trong Cài đặt');
+    (pronunciationLookup?.key === lookupKey
+      ? 'Chưa có dữ liệu Anh-Anh'
+      : 'Đang tra cứu IPA Anh-Anh…');
 
   return (
     <View
@@ -265,29 +226,6 @@ function SavedWordInfoCard({ word }: { word: VocabularyWord }) {
               {ukIpa}
             </Text>
           </View>
-          {pronunciationLines.unspecified.length ? (
-            <View style={styles.ipaRow}>
-              <Text
-                style={[
-                  styles.ipaAccent,
-                  { color: c.vocabCardMuted, borderColor: c.vocabCardMuted },
-                ]}
-                accessibilityLabel="Phiên âm chưa xác định vùng"
-              >
-                —
-              </Text>
-              <Text
-                testID="word-info-ipa-unspecified"
-                style={[
-                  styles.infoMuted,
-                  styles.ipaValue,
-                  { color: c.vocabCardMuted },
-                ]}
-              >
-                {pronunciationLines.unspecified.join(' · ')}
-              </Text>
-            </View>
-          ) : null}
         </View>
       </View>
       <View style={styles.infoGroup}>

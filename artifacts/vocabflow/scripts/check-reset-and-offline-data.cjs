@@ -285,9 +285,11 @@ const root = mkdtempSync(join(tmpdir(), "vocabflow-reset-data-"));
     settings,
     /Xóa gói này không xóa tiến độ bài\s*học, từ đã lưu hay lịch ôn/,
   );
-  assert.match(settings, /"offline-regional-ipa-download"/);
-  assert.match(settings, /offline-regional-ipa-download-\$\{id\}/);
-  assert.match(settings, /deleteOfflineRegionalIpa/);
+  assert.doesNotMatch(
+    settings,
+    /offline-regional-ipa-download|deleteOfflineRegionalIpa/,
+    "Regional IPA is included with the dictionary, not installed from Settings.",
+  );
   assert.match(settings, /testID="reset-app-data"/);
   assert.match(settings, /testID="reset-cloud-data"/);
   assert.match(settings, /resetLocalData/);

@@ -13,10 +13,6 @@ import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { VocabularyWord } from "@/data/types";
 import { getDictionaryEntry } from "@/data/dictionary";
-import {
-  getRegionalIpaLookupForTerm,
-  type RegionalIpaLookupResult,
-} from "@/data/offline-regional-pronunciations";
 import type { DictionaryPronunciation } from "@/domain/dictionary";
 import {
   groupReviewPronunciations,
@@ -78,7 +74,6 @@ export function NotebookWordInfoSheet({
   const [pronunciationLookup, setPronunciationLookup] = useState<{
     key: string;
     pronunciations: DictionaryPronunciation[];
-    regionalState: RegionalIpaLookupResult["state"] | "loading" | "not-needed";
   } | null>(null);
 
   useEffect(() => {
@@ -91,34 +86,13 @@ export function NotebookWordInfoSheet({
     const selectedWord = word;
     const loadPronunciations = async () => {
       let pronunciations: DictionaryPronunciation[] = [];
-      let dictionaryLookupFailed = false;
       if (selectedWord.dictionaryEntryId != null) {
         try {
           pronunciations = (
             await getDictionaryEntry(selectedWord.dictionaryEntryId)
           ).pronunciations;
         } catch {
-          dictionaryLookupFailed = true;
-        }
-      }
-
-      let regionalState: RegionalIpaLookupResult["state"] | "not-needed" =
-        "not-needed";
-      if (
-        selectedWord.dictionaryEntryId == null ||
-        !groupReviewPronunciations(pronunciations, "").uk.length
-      ) {
-        try {
-          const result = await getRegionalIpaLookupForTerm(selectedWord.term);
-          regionalState =
-            dictionaryLookupFailed && result.state !== "found"
-              ? "failed"
-              : result.state;
-          if (result.state === "found") {
-            pronunciations = [...pronunciations, ...result.pronunciations];
-          }
-        } catch {
-          regionalState = "failed";
+          // Saved word details stay available if the dictionary row is missing.
         }
       }
 
@@ -126,7 +100,6 @@ export function NotebookWordInfoSheet({
         setPronunciationLookup({
           key: lookupKey,
           pronunciations,
-          regionalState,
         });
       }
     };
@@ -145,23 +118,11 @@ export function NotebookWordInfoSheet({
       : [],
     word.ipa,
   );
-  const pronunciationState =
-    pronunciationLookup?.key === lookupKey
-      ? pronunciationLookup.regionalState
-      : "loading";
   const ukIpa =
     pronunciationLines.uk.join(" · ") ||
-    (pronunciationState === "loading"
-      ? "Đang tra cứu IPA Anh-Anh…"
-      : pronunciationState === "not-found"
-        ? "Gói đã cài nhưng không có mục Anh-Anh cho từ này"
-        : pronunciationState === "damaged"
-          ? "Gói IPA bị lỗi · hãy cài lại trong Cài đặt"
-          : pronunciationState === "failed"
-            ? "Tra cứu IPA Anh-Anh thất bại · hãy thử lại"
-            : pronunciationState === "not-needed"
-              ? "Chưa có dữ liệu Anh-Anh"
-              : "Chưa cài gói IPA Anh-Anh · tải gói trong Cài đặt");
+    (pronunciationLookup?.key === lookupKey
+      ? "Chưa có dữ liệu Anh-Anh"
+      : "Đang tra cứu IPA Anh-Anh…");
   const exampleTranslation = useReviewExampleTranslation(word.example);
   const sheetHeight = Math.min(Math.round(height * 0.66), 620);
   const bottomInset = Math.max(insets.bottom, Platform.OS === "web" ? 34 : 8);
@@ -286,13 +247,6 @@ export function NotebookWordInfoSheet({
                   value={ukIpa}
                   color={c.vocabCardMuted}
                 />
-                {pronunciationLines.unspecified.length ? (
-                  <IpaRow
-                    label="—"
-                    value={pronunciationLines.unspecified.join(" · ")}
-                    color={c.vocabCardMuted}
-                  />
-                ) : null}
               </View>
             </View>
 

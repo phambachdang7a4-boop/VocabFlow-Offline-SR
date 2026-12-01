@@ -20,6 +20,7 @@ const exercises = loadTs(join(__dirname, '../domain/review-exercises.ts'), {
   './conjunction-course': conjunctionCourse,
   './linking-adverb-course': linkingAdverbCourse,
   './sentence-structure-patterns': sentenceStructurePatterns,
+  './review-excluded-course-terms.json': require('../domain/review-excluded-course-terms.json'),
 });
 const reviewResultDetails = loadTs(
   join(__dirname, '../domain/review-result-details.ts'),
@@ -164,14 +165,14 @@ function mount(file, properties = {}, initial = {}) {
     '@/data/dictionary': {
       getDictionaryEntry: async () => initial.dictionaryEntry ?? { pronunciations: [] },
     },
-    '@/data/offline-regional-pronunciations': {
-      getRegionalIpaLookupForTerm: async () => initial.regionalLookup ??
-        (initial.regionalPronunciations
-          ? { state: 'found', pronunciations: initial.regionalPronunciations }
-          : { state: 'not-installed' }),
-    },
     '@/hooks/useColors': { useColors: () => ({ ...palette, radius: 14 }) },
     '@/hooks/useReviewClock': { useReviewClock: () => now },
+    '@/hooks/useReviewExampleTranslation': {
+      useReviewExampleTranslation: example =>
+        example === 'It is important to reciprocate a favor kindly.'
+          ? 'Điều quan trọng là đáp lại một ân huệ một cách tử tế.'
+          : null,
+    },
     '@/domain/srs': srs, '@/domain/review-overview': overview, '@/domain/review-exercises': exercises,
     '@/domain/review-session': reviewSession,
     '@/domain/review-modes': reviewModes,
@@ -673,7 +674,7 @@ async function startReview(screen) {
 
   const makeProps = (item = word) => ({ word: item, exercise: exercises.createReviewExercise(item, 0),
     blocked: false, isLast: false, onCommitted() {}, onBusyChange() {}, onNext() {} });
-  const sentenceWord = { ...word, term: 'test', meaning: 'kiểm thử', example: 'They test it.' };
+  const sentenceWord = { ...word, dictionaryEntryId: 42, term: 'test', meaning: 'kiểm thử', example: 'They test it.' };
   const sentenceWords = [
     sentenceWord,
     { ...word, id: 2, term: 'check' },
@@ -814,10 +815,12 @@ async function startReview(screen) {
     exercise: sentenceExercise,
   }, {
     speechAutoRead: true,
-    regionalPronunciations: [
-      { ipa: '/test-us/', region: 'NAmE' },
-      { ipa: '/test-uk/', region: 'BrE' },
-    ],
+    dictionaryEntry: {
+      pronunciations: [
+        { ipa: '/test-us/', region: 'US' },
+        { ipa: '/test-uk/', region: 'UK' },
+      ],
+    },
     recordReview: async () => {},
     setWordFrozen: async (...args) => { resultFreezeCalls.push(args); },
   });
@@ -889,38 +892,9 @@ async function startReview(screen) {
   assert.ok(sentenceCard.byId('review-result-frozen'));
   sentenceCard.unmount();
 
-  for (const [state, expected] of [
-    ['not-installed', 'Chưa cài gói IPA Anh-Anh · tải gói trong Cài đặt'],
-    ['not-found', 'Gói đã cài nhưng không có mục Anh-Anh cho từ này'],
-    ['damaged', 'Gói IPA bị lỗi · hãy cài lại trong Cài đặt'],
-    ['failed', 'Tra cứu IPA Anh-Anh thất bại · hãy thử lại'],
-  ]) {
-    const missingIpaCard = mount('../components/ReviewCard.tsx', {
-      ...makeProps({ ...word, dictionaryEntryId: null, ipa: '' }),
-    }, {
-      regionalLookup: { state },
-      recordReview: async () => {},
-    });
-    missingIpaCard.byId('review-answer-input').props.onChangeText('test');
-    missingIpaCard.byId('review-check').props.onPress();
-    await missingIpaCard.settle();
-    assert.equal(
-      missingIpaCard.byId('review-result-ipa-uk').props.children.join(''),
-      expected,
-      `Report ${state} distinctly in the UK IPA row.`,
-    );
-    assert.equal(
-      missingIpaCard.byId('review-result-ipa-us').props.children.join(''),
-      'Chưa có dữ liệu',
-      `Do not present a missing ${state} lookup as US IPA.`,
-    );
-    missingIpaCard.unmount();
-  }
-
   const untaggedIpaCard = mount('../components/ReviewCard.tsx', {
     ...makeProps({ ...word, dictionaryEntryId: null, ipa: '/æmbɪɡjuəs/' }),
   }, {
-    regionalLookup: { state: 'not-installed' },
     recordReview: async () => {},
   });
   untaggedIpaCard.byId('review-answer-input').props.onChangeText('test');
@@ -932,9 +906,14 @@ async function startReview(screen) {
     'Do not guess that an old untagged saved IPA is American.',
   );
   assert.equal(
-    untaggedIpaCard.byId('review-result-ipa-unspecified').props.children.join(''),
-    '/æmbɪɡjuəs/',
-    'Show an untagged saved IPA without assigning it to either accent.',
+    untaggedIpaCard.byId('review-result-ipa-uk').props.children.join(''),
+    'Chưa có dữ liệu Anh-Anh',
+    'Do not show an untagged legacy IPA as if it were a verified UK reading.',
+  );
+  assert.equal(
+    untaggedIpaCard.byId('review-result-ipa-unspecified'),
+    undefined,
+    'Show only the two explicitly labeled accents; hide the untagged legacy IPA row.',
   );
   untaggedIpaCard.unmount();
 
