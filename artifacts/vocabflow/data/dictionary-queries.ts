@@ -465,7 +465,7 @@ export async function draftInDictionary(db: SQLiteDatabase, id: number, senseId:
   );
   if (!word || !sense) throw new Error('Không tìm thấy nghĩa đã chọn trong kho tra cứu.');
   const pronunciations = await db.getAllAsync<DictionaryPronunciation>(
-    'SELECT ipa, region FROM pronunciations WHERE word_id = ? ORDER BY id LIMIT 1', id,
+    'SELECT ipa, region FROM pronunciations WHERE word_id = ? ORDER BY id', id,
   );
   const courseTags = (await courseTagsForWordIds(db, [id])).get(id);
   return dictionaryDraft(

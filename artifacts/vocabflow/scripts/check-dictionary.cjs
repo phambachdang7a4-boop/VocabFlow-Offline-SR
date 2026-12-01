@@ -104,7 +104,7 @@ function adapter(filename, readOnly = false) {
   );
   const { DICTIONARY, DICTIONARY_PAGE_SIZE } = domain;
   const publicUrl =
-    `https://unused.invalid/api/dictionary/asset?v=${DICTIONARY.sha256}`;
+    `https://vocabflow.test/api/dictionary/asset?v=${DICTIONARY.sha256}`;
   assert.equal(
     download.dictionaryDownloadUrl(),
     publicUrl,

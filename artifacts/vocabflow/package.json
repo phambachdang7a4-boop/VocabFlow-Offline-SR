@@ -8,6 +8,8 @@
     "build": "node scripts/build.js",
     "serve": "node server/serve.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check:expanded-dictionary-inputs": "node scripts/check-expanded-dictionary-inputs.mjs",
+    "build:expanded-dictionary": "python3 scripts/build-expanded-dictionary.py",
     "check:speech": "node scripts/check-speech.cjs",
     "check:sound-effects": "node scripts/check-sound-effects.cjs",
     "check:tab-music": "node scripts/check-tab-background-music.cjs",

@@ -1,0 +1,139 @@
+{
+  "format": "SQLite",
+  "filename": "vocabflow-dictionary-200k.db",
+  "bytes": 127090688,
+  "sha256": "90c069f0311f2af25982e147fe106be53a53330a36abac57f29142915bbe2c2d",
+  "rawEnglishWordRows": 200385,
+  "uniqueNormalizedTerms": 200294,
+  "definitions": 239255,
+  "wordDefinitionLinks": 272103,
+  "vietnameseMeaningCoverage": 200385,
+  "pronunciationCoverage": {
+    "us": 200385,
+    "uk": 200385
+  },
+  "pronunciationRegions": [
+    "US",
+    "UK"
+  ],
+  "examplesImportedFromWordNet": 0,
+  "existingAndOfflineExamplesPreserved": 175735,
+  "base": {
+    "filename": "dictionary_en_vi.db",
+    "repository": "https://github.com/skypediacode/english-vietnamese-dictionary",
+    "commit": "388adc0826300912e5b0311c089e0e70494b065f",
+    "sha256": "2b65bea9577c2a4149caa90940c806f321d1c6cfac503ed8bbd9f93e43a0033a",
+    "uniqueTerms": 104738,
+    "rawEnglishWordRows": 104829,
+    "definitions": 158307,
+    "wordDefinitionLinks": 175735,
+    "license": "CC-BY-SA-4.0",
+    "attributionNote": "The app retains the original source's attribution/licensing caveat."
+  },
+  "wordNet": {
+    "source": "Open English WordNet",
+    "resource": "oewn:2024",
+    "sourceUrl": "https://github.com/globalwordnet/english-wordnet",
+    "license": "CC-BY-4.0",
+    "sourceFile": "english-wordnet-2024.xml.gz",
+    "sourceBytes": 12912118,
+    "sourceSha256": "e1f633b0a93758cae34ea27c44c4dad310a8af2467b155f99dd6673af697e875",
+    "sourceWordRecords": 161705,
+    "normalizedSourceTerms": 155315,
+    "existingBaseTerms": 104738,
+    "newGlossedTerms": 102662,
+    "combinedUniqueTerms": 207400,
+    "examplesImported": 0,
+    "candidateFile": "oewn-2024-candidates.jsonl",
+    "candidateFileBytes": 15185176,
+    "candidateFileSha256": "eed6fa00b2bfea45bbed1ba2e446cb0b68335d13814b768bec4488085686b342",
+    "includedTranslatedTerms": 95556,
+    "excludedMissingTranslations": 7106,
+    "includedCombinedUniqueTerms": 200294
+  },
+  "meanings": {
+    "providerModel": "gpt-5.6-luna",
+    "termsTranslated": 95556,
+    "pendingTranslationCount": 7106,
+    "method": "AI translation of OEWN glosses; only translated terms included; no examples.",
+    "outputFile": "oewn-2024-meanings-ai.jsonl",
+    "outputBytes": 15342049,
+    "outputSha256": "cdf107f902b1dd44a854e37ae1c581cf890327639a6049124b258a61adb44f66",
+    "usageFile": "oewn-2024-meanings-usage.jsonl",
+    "usageBytes": 70467,
+    "usageSha256": "ac998c9ff78faa90c587526298de555a28afa5e6c775f789ae242d341cb5b6d3",
+    "usage": {
+      "model": "gpt-5.6-luna",
+      "requestCount": 793,
+      "promptTokens": 4407650,
+      "completionTokens": 4156678,
+      "totalTokens": 8564328,
+      "accountingNote": "Counts successful validated responses; rejected outputs and retries may not be represented."
+    }
+  },
+  "ipa": {
+    "termCount": 207400,
+    "coverage": {
+      "us": 207400,
+      "uk": 207400
+    },
+    "sourceTermCounts": {
+      "us": {
+        "base": 2648,
+        "ipa-dict-us": 42828,
+        "espeak-ng": 163578
+      },
+      "uk": {
+        "base": 42688,
+        "ipa-dict-uk": 42989,
+        "espeak-ng": 131069
+      }
+    },
+    "espeakVersion": "eSpeak NG text-to-speech: 1.51.1  Data at: /nix/store/02sy4i533rf5zcqal2yblk6mcyfpdsh8-espeak-ng-1.51.1/share/espeak-ng-data",
+    "sources": [
+      {
+        "id": "skypedia-en-vi-db",
+        "license": "CC-BY-SA-4.0",
+        "note": "Regional IPA values explicitly labeled in the pinned source database."
+      },
+      {
+        "id": "ipa-dict-us",
+        "repository": "https://github.com/open-dict-data/ipa-dict",
+        "commit": "972cd67dd5f96bc5660e28070cde26e3928abcd7",
+        "file": "data/en_US.txt",
+        "sha256": "2af6f154a5c363275f052d1f85acedef38ed185ca9745aa4314be77f6b70de67",
+        "license": "MIT"
+      },
+      {
+        "id": "ipa-dict-uk",
+        "repository": "https://github.com/open-dict-data/ipa-dict",
+        "commit": "972cd67dd5f96bc5660e28070cde26e3928abcd7",
+        "file": "data/en_UK.txt",
+        "sha256": "221394caef0cf723b4f2df81a98ac33191293257b88aed5b1fb89466d3a0dc77",
+        "license": "GPL-3.0"
+      },
+      {
+        "id": "espeak-ng",
+        "method": "local grapheme-to-phoneme fallback",
+        "license": "GPL-3.0-or-later",
+        "note": "Used only when neither the pinned source nor IPA-Dict contains that accent."
+      }
+    ],
+    "examplesImported": 0,
+    "outputFile": "oewn-2024-pronunciations.jsonl",
+    "outputBytes": 30929459,
+    "outputSha256": "dee6eac33458e95cc2dbcf0ba61692d9c9f8b81075e8c92f9c21a17750e937df",
+    "pronunciationVariantRows": {
+      "us": 209127,
+      "uk": 216909
+    }
+  },
+  "databaseSourceTable": "vocabflow_dictionary_provenance",
+  "distribution": {
+    "includedInApk": false,
+    "delivery": "consented App Storage download",
+    "objectKey": "vocabflow/dictionary-90c069f0311f2af2.db",
+    "requiresNetworkForInitialInstall": true,
+    "cachedForOfflineUse": true
+  }
+}

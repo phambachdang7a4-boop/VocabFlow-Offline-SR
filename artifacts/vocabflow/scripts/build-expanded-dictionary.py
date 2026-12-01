@@ -29,12 +29,6 @@ BUNDLE_MANIFEST = ROOT / "artifacts/vocabflow/assets/offline/bundle-manifest.jso
 MIN_UNIQUE_TERMS = 200_001
 BASE_REPOSITORY = "https://github.com/skypediacode/english-vietnamese-dictionary"
 BASE_COMMIT = "388adc0826300912e5b0311c089e0e70494b065f"
-SOURCE_LICENSES = {
-    "base": "CC-BY-SA-4.0",
-    "ipa-dict-us": "MIT",
-    "ipa-dict-uk": "GPL-3.0",
-    "espeak-ng": "GPL-3.0-or-later",
-}
 OEWN_LICENSE = "CC-BY-4.0"
 AI_MODEL = "gpt-5.6-luna"
 
@@ -57,13 +51,6 @@ def read_json_lines(path: Path) -> list[dict]:
         return [json.loads(line) for line in source if line.strip()]
 
 
-def license_for_sources(sources: list[str]) -> str:
-    return "; ".join(
-        f"{source}:{SOURCE_LICENSES[source]}"
-        for source in sources
-    )
-
-
 def load_and_validate_inputs():
     candidate_manifest = json.loads(CANDIDATE_MANIFEST.read_text(encoding="utf-8"))
     if candidate_manifest["candidateFileBytes"] != CANDIDATE_FILE.stat().st_size:
@@ -82,15 +69,15 @@ def load_and_validate_inputs():
     meanings_by_term = {normalize(row["term"]): row for row in meanings}
     if len(meanings_by_term) != len(meanings):
         raise RuntimeError("AI meaning output contains duplicate normalized terms.")
-    if set(meanings_by_term) != set(candidate_by_term):
-        missing = sorted(set(candidate_by_term) - set(meanings_by_term))
-        extra = sorted(set(meanings_by_term) - set(candidate_by_term))
+    unexpected = sorted(set(meanings_by_term) - set(candidate_by_term))
+    if unexpected:
         raise RuntimeError(
-            f"AI meaning coverage mismatch: {len(missing):,} missing, "
-            f"{len(extra):,} unexpected."
+            f"AI meaning output contains {len(unexpected):,} terms outside "
+            "the validated OEWN candidate set."
         )
-    for term, candidate in candidate_by_term.items():
-        output = meanings_by_term[term]
+    missing_meaning_count = len(set(candidate_by_term) - set(meanings_by_term))
+    for term, output in meanings_by_term.items():
+        candidate = candidate_by_term[term]
         expected_pos = {sense["pos"] for sense in candidate["senses"]}
         output_senses = {
             sense["pos"]: sense.get("meaning_vi", "").strip()
@@ -146,6 +133,7 @@ def load_and_validate_inputs():
         usage_summary,
         ipa_manifest,
         ipa_by_term,
+        missing_meaning_count,
     )
 
 
@@ -164,12 +152,14 @@ def main() -> None:
         usage_summary,
         ipa_manifest,
         ipa_by_term,
+        missing_meaning_count,
     ) = load_and_validate_inputs()
     source_archive = DATA_DIR / "sources" / candidate_manifest["sourceFile"]
     if candidate_manifest.get("sourceSha256"):
         ensure_source_hash(source_archive, candidate_manifest, "sourceSha256")
 
-    source_terms = set(candidate_by_term)
+    candidate_terms = set(candidate_by_term)
+    source_terms = set(meanings_by_term)
     ipa_terms = set(ipa_by_term)
     with sqlite3.connect(f"file:{BASE_DB}?mode=ro", uri=True) as base:
         base_terms = {
@@ -188,17 +178,25 @@ def main() -> None:
         base_link_count = base.execute(
             "SELECT COUNT(*) FROM word_definitions"
         ).fetchone()[0]
+    candidate_overlap = candidate_terms & base_terms
+    if candidate_overlap:
+        raise RuntimeError(
+            f"OEWN candidate set contains {len(candidate_overlap):,} base terms."
+        )
+    expected_ipa_terms = base_terms | candidate_terms
+    if ipa_terms != expected_ipa_terms:
+        raise RuntimeError(
+            f"IPA source term set differs from the full dictionary candidates: "
+            f"{len(expected_ipa_terms - ipa_terms):,} missing, "
+            f"{len(ipa_terms - expected_ipa_terms):,} extra."
+        )
     all_terms = base_terms | source_terms
     if len(all_terms) < MIN_UNIQUE_TERMS:
         raise RuntimeError(
             f"Only {len(all_terms):,} normalized unique terms; "
             f"need at least {MIN_UNIQUE_TERMS:,}."
         )
-    if ipa_terms != all_terms:
-        raise RuntimeError(
-            f"IPA term set differs from dictionary terms: "
-            f"{len(all_terms - ipa_terms):,} missing, {len(ipa_terms - all_terms):,} extra."
-        )
+    ipa_by_term = {term: ipa_by_term[term] for term in all_terms}
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_DB.unlink(missing_ok=True)
@@ -279,14 +277,8 @@ def main() -> None:
             CREATE TABLE IF NOT EXISTS vocabflow_dictionary_provenance (
                 word_id INTEGER PRIMARY KEY,
                 term_source_id TEXT NOT NULL,
-                term_license TEXT NOT NULL,
                 meaning_source_id TEXT NOT NULL,
-                meaning_license TEXT NOT NULL,
-                meaning_method TEXT NOT NULL,
-                us_ipa_sources TEXT NOT NULL,
-                us_ipa_licenses TEXT NOT NULL,
-                uk_ipa_sources TEXT NOT NULL,
-                uk_ipa_licenses TEXT NOT NULL
+                meaning_license TEXT NOT NULL
             )
             """
         )
@@ -299,27 +291,13 @@ def main() -> None:
             term_is_new = term in source_terms
             if term_is_new:
                 term_source = "open-english-wordnet-2024"
-                term_license = OEWN_LICENSE
                 meaning_source = f"oewn-2024-gloss+{AI_MODEL}"
-                meaning_license = (
-                    "Source gloss: CC-BY-4.0; Vietnamese translation is AI-generated "
-                    "under the provider's applicable terms."
-                )
-                meaning_method = (
-                    f"Vietnamese translation of WordNet glosses using {AI_MODEL}; "
-                    "no source examples imported."
-                )
+                meaning_license = OEWN_LICENSE
             else:
                 term_source = "skypediacode-en-vi-dictionary"
-                term_license = "CC-BY-SA-4.0; see source-attribution caveat"
                 meaning_source = "skypediacode-en-vi-dictionary"
-                meaning_license = "CC-BY-SA-4.0; see source-attribution caveat"
-                meaning_method = "Existing Vietnamese definitions retained from the pinned base."
+                meaning_license = "CC-BY-SA-4.0"
 
-            us_sources = pronunciation["usSources"]
-            uk_sources = pronunciation["ukSources"]
-            us_licenses = license_for_sources(us_sources)
-            uk_licenses = license_for_sources(uk_sources)
             for word_id in existing_ids[term]:
                 for ipa in pronunciation["us"]:
                     pronunciation_rows.append((word_id, ipa, "US"))
@@ -329,14 +307,8 @@ def main() -> None:
                     (
                         word_id,
                         term_source,
-                        term_license,
                         meaning_source,
                         meaning_license,
-                        meaning_method,
-                        json.dumps(us_sources, ensure_ascii=False),
-                        us_licenses,
-                        json.dumps(uk_sources, ensure_ascii=False),
-                        uk_licenses,
                     )
                 )
 
@@ -347,10 +319,8 @@ def main() -> None:
         db.executemany(
             """
             INSERT INTO vocabflow_dictionary_provenance (
-                word_id, term_source_id, term_license, meaning_source_id,
-                meaning_license, meaning_method, us_ipa_sources, us_ipa_licenses,
-                uk_ipa_sources, uk_ipa_licenses
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                word_id, term_source_id, meaning_source_id, meaning_license
+            ) VALUES (?, ?, ?, ?)
             """,
             provenance_rows,
         )
@@ -360,7 +330,7 @@ def main() -> None:
         )
         db.execute(
             "CREATE INDEX IF NOT EXISTS idx_vocabflow_provenance_source "
-            "ON vocabflow_dictionary_provenance(term_source_id, meaning_source_id)"
+            "ON vocabflow_dictionary_provenance(meaning_source_id)"
         )
         db.commit()
         db.execute("VACUUM")
@@ -457,12 +427,19 @@ def main() -> None:
         },
         "wordNet": {
             **candidate_manifest,
+            "includedTranslatedTerms": len(source_terms),
+            "excludedMissingTranslations": missing_meaning_count,
+            "includedCombinedUniqueTerms": unique_term_count,
             "license": OEWN_LICENSE,
         },
         "meanings": {
             "providerModel": AI_MODEL,
-            "termsTranslated": len(candidate_by_term),
-            "method": "AI translation of OEWN glosses; no examples.",
+            "termsTranslated": len(meanings_by_term),
+            "pendingTranslationCount": missing_meaning_count,
+            "method": (
+                "AI translation of OEWN glosses; only translated terms included; "
+                "no examples."
+            ),
             "outputFile": MEANING_FILE.name,
             "outputBytes": MEANING_FILE.stat().st_size,
             "outputSha256": sha256_file(MEANING_FILE),

@@ -2,6 +2,7 @@
 // Public App Storage upload requires the explicit --upload flag.
 const fs = require('node:fs/promises');
 const { readFileSync } = require('node:fs');
+const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { join, resolve } = require('node:path');
 const { createRequire } = require('node:module');
@@ -103,10 +104,15 @@ function configFromTs(path, dependencies = {}) {
     !Number.isSafeInteger(manifest.wordNet?.sourceWordRecords) ||
     !Number.isSafeInteger(manifest.wordNet?.normalizedSourceTerms) ||
     manifest.wordNet?.existingBaseTerms !== BASE_DICTIONARY_SOURCE.uniqueTermCount ||
-    manifest.wordNet?.newGlossedTerms !== addedTerms ||
-    manifest.wordNet?.combinedUniqueTerms !== DICTIONARY.uniqueTermCount ||
+    manifest.wordNet?.includedTranslatedTerms !== addedTerms ||
+    manifest.wordNet?.excludedMissingTranslations !== manifest.meanings?.pendingTranslationCount ||
+    manifest.wordNet?.includedTranslatedTerms + manifest.wordNet?.excludedMissingTranslations !==
+      manifest.wordNet?.newGlossedTerms ||
+    manifest.wordNet?.includedCombinedUniqueTerms !== DICTIONARY.uniqueTermCount ||
+    manifest.wordNet?.combinedUniqueTerms < DICTIONARY.uniqueTermCount ||
     manifest.meanings?.termsTranslated !== addedTerms ||
-    manifest.meanings?.method !== 'AI translation of OEWN glosses; no examples.' ||
+    manifest.meanings?.method !==
+      'AI translation of OEWN glosses; only translated terms included; no examples.' ||
     manifest.meanings?.outputBytes !== meaningBytes.length ||
     manifest.meanings?.outputSha256 !== meaningSha256 ||
     manifest.meanings?.usageBytes !== usageBytes.length ||
@@ -124,14 +130,27 @@ function configFromTs(path, dependencies = {}) {
     ipaSourceById.get('ipa-dict-us')?.license !== 'MIT' ||
     ipaSourceById.get('ipa-dict-uk')?.license !== 'GPL-3.0' ||
     ipaSourceById.get('espeak-ng')?.license !== 'GPL-3.0-or-later' ||
-    !['us', 'uk'].every((region) =>
-      ['base', 'ipa-dict-us', 'ipa-dict-uk', 'espeak-ng'].every(
-        (source) => Number.isSafeInteger(sourceTermCounts[region]?.[source]),
+    ![
+      ['us', ['base', 'ipa-dict-us', 'espeak-ng']],
+      ['uk', ['base', 'ipa-dict-uk', 'espeak-ng']],
+    ].every(([region, sources]) =>
+      sources.every((source) =>
+        Number.isSafeInteger(sourceTermCounts[region]?.[source]),
       ),
     ) ||
     manifest.ipa?.examplesImported !== 0
   ) {
     throw new Error('Expanded dictionary manifest does not satisfy coverage checks.');
+  }
+  const inputCheck = spawnSync(
+    process.execPath,
+    [join(__dirname, 'check-expanded-dictionary-inputs.mjs')],
+    { encoding: 'utf8' },
+  );
+  if (inputCheck.status !== 0) {
+    throw new Error(
+      `Expanded dictionary meaning validation failed: ${inputCheck.stderr || inputCheck.stdout}`,
+    );
   }
   const database = new DatabaseSync(filename, { readOnly: true });
   try {
