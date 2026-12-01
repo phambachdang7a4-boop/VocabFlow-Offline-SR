@@ -92,6 +92,10 @@ function RootStack() {
       <Stack.Screen name="chest/[chestId]" options={{ title: "Mở rương" }} />
       <Stack.Screen name="word" options={{ title: "Từ vựng" }} />
       <Stack.Screen name="dictionary-entry" options={{ title: "Mục từ" }} />
+      <Stack.Screen
+        name="dictionary-test"
+        options={{ title: "Kiểm tra từ điển" }}
+      />
       <Stack.Screen name="extract" options={{ title: "Mắt Quạ" }} />
       <Stack.Screen
         name="dictionary-sources"

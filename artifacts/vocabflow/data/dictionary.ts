@@ -35,9 +35,12 @@ import {
   draftInDictionary,
   entryInDictionary,
   inflectionRootsInDictionary,
+  randomDictionaryTestTermInDictionary,
   randomUnlearnedInDictionary,
+  searchEnglishDictionaryTestTerms,
   searchInDictionary,
   suggestInDictionary,
+  updateDictionaryTestSenseInDictionary,
 } from "./dictionary-queries";
 import type { DictionaryPartOfSpeech } from "../domain/dictionary";
 import { openDatabaseSafely, storageFailureMessage } from "./sqlite-connection";
@@ -566,6 +569,9 @@ export async function searchDictionary(
 ) {
   return searchInDictionary(await openDictionary(), query, offset, courseId, partOfSpeech);
 }
+export async function searchDictionaryTestTerms(query: string) {
+  return searchEnglishDictionaryTestTerms(await openDictionary(), query);
+}
 export async function suggestDictionary(query: string) {
   return suggestInDictionary(await openDictionary(), query);
 }
@@ -636,6 +642,14 @@ export async function getRandomUnlearnedDictionaryWord(
 ) {
   return randomUnlearnedInDictionary(await openDictionary(), learnedTerms);
 }
+export async function getRandomDictionaryTestTerm(
+  excludedTerms: ReadonlySet<string>,
+) {
+  return randomDictionaryTestTermInDictionary(
+    await openDictionary(),
+    excludedTerms,
+  );
+}
 export async function getDictionaryEntry(
   id: number,
   offset = 0,
@@ -650,4 +664,32 @@ export async function getDictionaryInflectionRoots(id: number) {
 
 export async function getDictionaryDraft(id: number, senseId: number) {
   return draftInDictionary(await openDictionary(), id, senseId);
+}
+
+export async function saveDictionaryTestCorrection(
+  wordId: number,
+  senseId: number,
+  correction: { definition: string; example: string },
+): Promise<void> {
+  const db =
+    Platform.OS === "web"
+      ? await openDictionary()
+      : await openDatabaseAsync(filename, { useNewConnection: true });
+  try {
+    if (Platform.OS === "web") {
+      await db.execAsync("PRAGMA query_only = OFF;");
+    }
+    await updateDictionaryTestSenseInDictionary(
+      db,
+      wordId,
+      senseId,
+      correction,
+    );
+  } finally {
+    if (Platform.OS === "web") {
+      await db.execAsync("PRAGMA query_only = ON;");
+    } else {
+      await db.closeAsync();
+    }
+  }
 }

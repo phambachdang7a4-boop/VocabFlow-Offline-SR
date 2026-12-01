@@ -30,6 +30,7 @@
     "check:course-word-selection": "node scripts/check-course-word-selection.cjs",
     "course:build-dictionary-index": "node scripts/build-course-dictionary-index.cjs",
     "check:course-dictionary-index": "node scripts/check-course-dictionary-index.cjs",
+    "check:dictionary-test": "node scripts/check-dictionary-test-feature.cjs",
     "course:build-package": "node scripts/build-course-data-package.cjs",
     "check:offline-course-data": "node scripts/build-course-data-package.cjs --check && node scripts/check-offline-course-data.cjs",
     "check:review-statistics": "node scripts/check-review-statistics.cjs && node scripts/check-review-sessions.cjs",

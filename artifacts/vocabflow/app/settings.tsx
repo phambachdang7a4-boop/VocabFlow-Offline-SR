@@ -1267,6 +1267,38 @@ Nội dung tệp:
           nên tải bằng Wi-Fi.
         </Text>
         <View
+          style={[
+            styles.reviewLimitCard,
+            {
+              backgroundColor: c.card,
+              borderColor: c.border,
+              borderRadius: c.radius,
+            },
+          ]}
+        >
+          <MaterialSheen radius={c.radius} />
+          <View style={styles.offlineResource}>
+            <View style={[styles.offlineIcon, { backgroundColor: c.secondary }]}>
+              <Feather name="check-square" size={19} color={c.primary} />
+            </View>
+            <View style={styles.offlineResourceText}>
+              <Text style={[styles.appearanceTitle, { color: c.foreground }]}>
+                Kiểm tra từ điển
+              </Text>
+              <Text style={[styles.appearanceDetail, { color: c.mutedForeground }]}>
+                Nghe từ và ví dụ, tìm mục từ, sửa lỗi ngay trên thiết bị.
+              </Text>
+            </View>
+          </View>
+          <Button
+            testID="open-dictionary-test"
+            label="Mở phần kiểm tra"
+            icon="arrow-right"
+            variant="ghost"
+            onPress={() => router.push("/dictionary-test")}
+          />
+        </View>
+        <View
           testID="review-word-limit-settings"
           style={[
             styles.reviewLimitCard,

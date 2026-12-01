@@ -224,3 +224,17 @@ mtime_ms = 1794992115010
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:0b7801c7-40e7-42be-a38b-c7719da0b17c/825ce28f-6f32-47da-af92-194fa623043e/aa579bed-c511-4b5b-9fbb-c2e49366f8be"
 storage_version_token = "1794992402381311"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "Eotek4aB9FxWTogQaBkFC"
+uri = "file://generated-artifacts/dictionary/oewn-pending-claude-translation.xlsx"
+type = "table"
+title = "Từ điển WordNet cần dịch sang tiếng Việt"
+description = "7.106 từ/cụm còn thiếu, 7.190 mục theo từ loại, chia thành 15 lô. Tệp có hướng dẫn dịch và khóa để nhập lại kết quả."
+logical_id = "a823f274-538b-4dc1-8735-ee08f9002531"
+content_hash = "sha256:3c9bb57abc95584cce8b4cace43f84c0e9236c2f14bba8aaa0200a8d88c438f1"
+size = 517794
+mtime_ms = 1796156702588
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:0b7801c7-40e7-42be-a38b-c7719da0b17c/a823f274-538b-4dc1-8735-ee08f9002531/e32132c0-a6aa-4b80-a3a9-6b5eee7e3512"
+storage_version_token = "1796156735573455"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

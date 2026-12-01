@@ -20,7 +20,12 @@ assert.equal(hasVietnameseText("talk proudly", vietnameseWords), false);
 assert.equal(hasVietnameseText("sự khoe khoang", vietnameseWords), true);
 assert.equal(hasVietnameseText("chim Chunga Argentina", vietnameseWords), true);
 assert.equal(hasVietnameseText("sinh con non", vietnameseWords), true);
+assert.equal(hasVietnameseText("bay qua", vietnameseWords), true);
+assert.equal(hasVietnameseText("fly over", vietnameseWords), false);
+assert.equal(hasVietnameseText("bay over", vietnameseWords), false);
+assert.equal(hasVietnameseText("10 gam", vietnameseWords), true);
 assert.equal(hasVietnameseText("con artist", vietnameseWords), false);
+assert.equal(hasVietnameseText("10 game", vietnameseWords), false);
 assert.equal(hasVietnameseText("", vietnameseWords), false);
 
 console.log("PASS: Vietnamese meanings with and without tone marks are accepted; English glosses are rejected.");

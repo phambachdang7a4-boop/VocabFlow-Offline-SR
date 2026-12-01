@@ -3,6 +3,9 @@ import { DatabaseSync } from "node:sqlite";
 const VIETNAMESE_DIACRITICS =
   /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/iu;
 const UNACCENTED_VIETNAMESE_HOMOGRAPHS = new Set(["sinh", "con", "non"]);
+const UNACCENTED_VIETNAMESE_PHRASES = new Set(["bay qua"]);
+const VIETNAMESE_NUMERIC_MEASURE =
+  /^\s*\d+(?:[.,]\d+)?\s*(?:gam|g|kilôgam|kilogram|kg|miligam|mg|mét|cm|mm|km|lít|ml)\s*$/iu;
 
 function normalizeVietnameseToken(value) {
   return value
@@ -61,6 +64,7 @@ export function loadVietnameseWordSet(databasePath, additionalEnglishTerms = [])
 export function hasVietnameseText(value, vietnameseWords) {
   if (typeof value !== "string" || !value.trim()) return false;
   if (VIETNAMESE_DIACRITICS.test(value)) return true;
+  if (VIETNAMESE_NUMERIC_MEASURE.test(value)) return true;
 
   // Some correct Vietnamese phrases have no tone marks or contain source
   // proper names, such as "khoe khoang" or "chim Chunga Argentina". Require
@@ -68,6 +72,7 @@ export function hasVietnameseText(value, vietnameseWords) {
   // headwords are excluded from this vocabulary.
   const tokens = wordsIn(value).map(normalizeVietnameseToken);
   if (!tokens.length) return false;
+  if (UNACCENTED_VIETNAMESE_PHRASES.has(tokens.join(" "))) return true;
   const recognizedTokens = tokens.filter((token) => vietnameseWords.has(token));
   if (recognizedTokens.length >= 2) return true;
   return (

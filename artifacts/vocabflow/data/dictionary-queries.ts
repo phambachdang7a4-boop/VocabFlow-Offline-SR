@@ -122,6 +122,27 @@ export async function searchInDictionary(
   };
 }
 
+export async function searchEnglishDictionaryTestTerms(
+  db: SQLiteDatabase,
+  query: string,
+): Promise<DictionaryMatch[]> {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+  if (trimmed.length > 200) {
+    throw new Error("Từ tìm kiếm tối đa 200 ký tự.");
+  }
+  return db.getAllAsync<DictionaryMatch>(
+    `SELECT w.id, w.word AS term,
+       COALESCE((SELECT d.definition
+         FROM word_definitions wd JOIN definitions d ON d.id = wd.definition_id
+         WHERE wd.word_id = w.id ORDER BY wd.id LIMIT 1), '') AS meaning
+     FROM words w
+     WHERE w.lang_code = 'en' AND w.word LIKE ? ESCAPE '\\'
+     ORDER BY w.word COLLATE NOCASE, w.id LIMIT 8`,
+    `${lookupPrefix(trimmed)}%`,
+  );
+}
+
 // Codes and IDs are trusted constants, never user input. Both filtering and
 // available options share this classification; unknown/empty tags are Others.
 function partSql(definitionAlias: 'd' | 'pos_d' = 'd') {
@@ -302,6 +323,135 @@ export async function randomUnlearnedInDictionary(
     offset = (offset + rows.length) % total;
   }
   return null;
+}
+
+export async function randomDictionaryTestTermInDictionary(
+  db: SQLiteDatabase,
+  excludedTerms: ReadonlySet<string>,
+): Promise<DictionarySuggestion | null> {
+  const maximum = await db.getFirstAsync<{ maxId: number | null }>(
+    "SELECT MAX(id) AS maxId FROM words",
+  );
+  if (!maximum?.maxId) return null;
+
+  const start = 1 + Math.floor(Math.random() * maximum.maxId);
+  const scanRange = async (
+    firstId: number,
+    lastId: number,
+  ): Promise<DictionarySuggestion | null> => {
+    let cursor = firstId;
+    while (cursor <= lastId) {
+      const rows = await db.getAllAsync<DictionarySuggestion>(
+        `SELECT w.id, w.word AS term
+         FROM words w
+         WHERE w.id >= ? AND w.id <= ? AND w.lang_code = 'en'
+           AND EXISTS (SELECT 1 FROM word_definitions wd WHERE wd.word_id = w.id)
+         ORDER BY w.id LIMIT 64`,
+        cursor,
+        lastId,
+      );
+      if (!rows.length) return null;
+      const candidate = rows.find(
+        (row) =>
+          !excludedTerms.has(
+            row.term
+              .normalize("NFKC")
+              .trim()
+              .replace(/\s+/g, " ")
+              .toLocaleLowerCase("en"),
+          ),
+      );
+      if (candidate) return candidate;
+      cursor = rows[rows.length - 1].id + 1;
+    }
+    return null;
+  };
+
+  return (
+    (await scanRange(start, maximum.maxId)) ??
+    (start > 1 ? await scanRange(1, start - 1) : null)
+  );
+}
+
+export async function updateDictionaryTestSenseInDictionary(
+  db: SQLiteDatabase,
+  wordId: number,
+  senseId: number,
+  correction: { definition: string; example: string },
+): Promise<void> {
+  checkId(wordId);
+  checkId(senseId);
+  const definition = correction.definition.trim().replace(/\s+/g, " ");
+  const example = correction.example.trim().replace(/\s+/g, " ");
+  if (!definition) throw new Error("Nghĩa tiếng Việt không được để trống.");
+  if (definition.length > 1_000 || example.length > 3_000) {
+    throw new Error("Nghĩa hoặc ví dụ vượt quá độ dài cho phép.");
+  }
+
+  await db.withTransactionAsync(async () => {
+    const current = await db.getFirstAsync<{
+      definition: string;
+      pos: string | null;
+      subPos: string | null;
+      definitionLang: string | null;
+    }>(
+      `SELECT d.definition, d.pos, d.sub_pos AS subPos,
+              d.definition_lang AS definitionLang
+       FROM word_definitions wd
+       JOIN definitions d ON d.id = wd.definition_id
+       WHERE wd.id = ? AND wd.word_id = ?`,
+      senseId,
+      wordId,
+    );
+    if (!current) throw new Error("Không tìm thấy nghĩa của từ cần sửa.");
+
+    let definitionId: number | null = null;
+    if (definition !== current.definition) {
+      const language = current.definitionLang ?? "vi";
+      await db.runAsync(
+        `INSERT OR IGNORE INTO definitions
+           (definition, pos, sub_pos, definition_lang)
+         VALUES (?, ?, ?, ?)`,
+        definition,
+        current.pos,
+        current.subPos,
+        language,
+      );
+      const matching = await db.getFirstAsync<{ id: number }>(
+        `SELECT id FROM definitions
+         WHERE definition = ? AND pos IS ? AND sub_pos IS ?
+           AND definition_lang IS ?`,
+        definition,
+        current.pos,
+        current.subPos,
+        language,
+      );
+      if (!matching) {
+        throw new Error("Không thể lưu nghĩa mới mà không làm thay đổi mục dùng chung.");
+      }
+      definitionId = matching.id;
+    }
+
+    const result = definitionId === null
+      ? await db.runAsync(
+          "UPDATE word_definitions SET example = ? WHERE id = ? AND word_id = ?",
+          example,
+          senseId,
+          wordId,
+        )
+      : await db.runAsync(
+          `UPDATE word_definitions
+           SET definition_id = ?, example = ?
+           WHERE id = ? AND word_id = ?`,
+          definitionId,
+          example,
+          senseId,
+          wordId,
+        );
+    if (result.changes !== 1) {
+      throw new Error("Không thể cập nhật mục từ điển này.");
+    }
+  });
 }
 
 export async function draftInDictionary(db: SQLiteDatabase, id: number, senseId: number) {
