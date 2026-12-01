@@ -659,16 +659,17 @@ function mount(file, services, personalWords = [], properties = {}) {
   const regional = mount('../components/DictionaryEntryView.tsx', {
     getDictionaryEntry: async () => ({
       ...entry,
+      term: 'bow',
       pronunciations: [
-        { ipa: '/wɜːrk/', region: 'NAmE' },
-        { ipa: '/wɜːk/', region: 'BrE' },
+        { ipa: '/ˈbaʊ/, /ˈboʊ/', region: 'us' },
+        { ipa: '/ˈbəʊ/', region: 'uk' },
       ],
     }),
     saveWord: async () => {},
   });
   await regional.settle();
-  assert.equal(find(header(regional), node => node.props?.testID === 'entry-ipa-us').props.children.join(''), '/wɜːrk/');
-  assert.equal(find(header(regional), node => node.props?.testID === 'entry-ipa-uk').props.children.join(''), '/wɜːk/');
+  assert.equal(find(header(regional), node => node.props?.testID === 'entry-ipa-us').props.children.join(''), '/ˈbaʊ/, /ˈboʊ/');
+  assert.equal(find(header(regional), node => node.props?.testID === 'entry-ipa-uk').props.children.join(''), '/ˈbəʊ/');
   const singleRegional = mount('../components/DictionaryEntryView.tsx', {
     getDictionaryEntry: async () => ({
       ...entry,

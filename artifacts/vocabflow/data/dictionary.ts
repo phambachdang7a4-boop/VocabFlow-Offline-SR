@@ -24,6 +24,7 @@ import {
 import {
   LOCAL_DICTIONARY_ADDITIONS_REVISION,
 } from "../domain/dictionary-local-additions";
+import { curatedRegionalIpaForTerm } from "../domain/regional-pronunciations";
 import { applyLocalDictionaryAdditions } from "./dictionary-local-additions";
 import {
   applyCourseDictionaryIndex,
@@ -619,7 +620,10 @@ export async function getDictionaryPronunciationsForTerms(
     const key = term.normalize("NFKC").toLocaleLowerCase("en");
     const merged = mergeDictionaryPronunciations(
       baseByTerm.get(key) ?? [],
-      regionalByTerm.get(key) ?? [],
+      [
+        ...(regionalByTerm.get(key) ?? []),
+        ...curatedRegionalIpaForTerm(term),
+      ],
     );
     results.set(term, formatDictionaryPronunciations(merged));
   }
@@ -642,7 +646,10 @@ export async function getDictionaryEntry(
     offset,
     parts,
   );
-  const supplemental = await getRegionalIpaForTerm(entry.term);
+  const supplemental = [
+    ...(await getRegionalIpaForTerm(entry.term)),
+    ...curatedRegionalIpaForTerm(entry.term),
+  ];
   if (!supplemental.length) return entry;
   return {
     ...entry,

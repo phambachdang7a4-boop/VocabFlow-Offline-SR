@@ -49,8 +49,25 @@ export interface RegionalIpaRecord extends RegionalIpaSourceEntry {
   region: RegionalIpaAccent;
 }
 
+export const CURATED_REGIONAL_IPA_CORRECTIONS: readonly RegionalIpaRecord[] = [
+  {
+    term: "bow",
+    ipa: "/ˈbəʊ/",
+    region: "uk",
+  },
+];
+
 export function normalizeRegionalIpaTerm(term: string): string {
   return term.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
+}
+
+export function curatedRegionalIpaForTerm(
+  term: string,
+): { ipa: string; region: string }[] {
+  const key = normalizeRegionalIpaTerm(term);
+  return CURATED_REGIONAL_IPA_CORRECTIONS
+    .filter((record) => normalizeRegionalIpaTerm(record.term) === key)
+    .map(({ ipa, region }) => ({ ipa, region }));
 }
 
 /** Parse the pinned IPA-Dict text format and retain alternate readings verbatim. */
@@ -112,6 +129,7 @@ export const REGIONAL_IPA_ATTRIBUTION = [
   "IPA Anh-Mỹ lấy từ open-dict-data/ipa-dict, tệp en_US.txt, phiên bản commit 972cd67dd5f96bc5660e28070cde26e3928abcd7. Dữ liệu dựa trên modified cmudict-ipa; giấy phép MIT, bản quyền Lingliang Zhang.",
   "IPA Anh-Anh lấy từ open-dict-data/ipa-dict, tệp en_UK.txt, cùng phiên bản commit. Dữ liệu dựa trên ipacards và được phân phối theo GPL-3.0; giữ nguyên điều kiện của giấy phép khi phân phối.",
   "IPA Anh-Anh bổ sung dùng các mục từ từ tệp từ điển đã có; phiên âm UK được tra cứu bằng Claude vì bản từ điển được ghi công trước đó chỉ có IPA Mỹ. Đây là mô tả quy trình, không phải giấy phép; chưa có giấy phép riêng được xác nhận cho dữ liệu IPA UK bổ sung.",
+  "Bổ sung phiên âm UK /ˈbəʊ/ cho nghĩa “cái cung” của “bow”, đối chiếu English Wiktionary: https://en.wiktionary.org/wiki/bow (CC BY-SA 4.0).",
   "Nguồn: https://github.com/open-dict-data/ipa-dict/tree/972cd67dd5f96bc5660e28070cde26e3928abcd7",
   "Giấy phép MIT: https://opensource.org/license/mit",
   "Giấy phép GPL-3.0: https://www.gnu.org/licenses/gpl-3.0.html",

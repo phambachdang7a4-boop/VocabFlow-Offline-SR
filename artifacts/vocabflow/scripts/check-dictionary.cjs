@@ -88,6 +88,9 @@ function adapter(filename, readOnly = false) {
     },
   );
   const localAdditionData = loadLocalDictionaryAdditions();
+  const regionalPronunciations = loadTs(
+    join(__dirname, "../domain/regional-pronunciations.ts"),
+  );
   const localAdditions = loadTs(
     join(__dirname, "../data/dictionary-local-additions.ts"),
     { "../domain/dictionary-local-additions": localAdditionData },
@@ -722,6 +725,7 @@ function adapter(filename, readOnly = false) {
         "expo-file-system": fileSystem,
         "@noble/hashes/sha2.js": { sha256 },
         "../domain/dictionary": domain,
+        "../domain/regional-pronunciations": regionalPronunciations,
         "../domain/dictionary-download": download,
         "../domain/dictionary-import": importer,
         "../domain/dictionary-example-updates": exampleUpdates,
@@ -869,6 +873,23 @@ function adapter(filename, readOnly = false) {
   assert.ok(bulkPronunciations.get("hello"));
   assert.ok(bulkPronunciations.get("water"));
   assert.deepEqual(pronunciationProgress.at(-1), { completed: 2, total: 2 });
+  const bowRow = await loaded.getFirstAsync(
+    "SELECT id FROM words WHERE lang_code = 'en' AND LOWER(word) = 'bow' LIMIT 1",
+  );
+  assert.ok(bowRow, "The bundled dictionary contains the bow headword.");
+  const bowEntry = await repo.getDictionaryEntry(bowRow.id);
+  assert.ok(
+    bowEntry.pronunciations.some(
+      (item) => item.region === "uk" && item.ipa === "/ˈbəʊ/",
+    ),
+    "The missing British reading for bow is supplied to the offline entry.",
+  );
+  const bowBulk = await repo.getDictionaryPronunciationsForTerms(["bow"]);
+  assert.match(
+    bowBulk.get("bow") ?? "",
+    /Anh-Anh: \/ˈbəʊ\//,
+    "Bulk pronunciation lookups also include the corrected British reading.",
+  );
   for (const update of exampleUpdates.DICTIONARY_EXAMPLE_UPDATES) {
     const stored = await loaded.getFirstAsync(
       "SELECT example FROM word_definitions WHERE id = ? AND word_id = ?",

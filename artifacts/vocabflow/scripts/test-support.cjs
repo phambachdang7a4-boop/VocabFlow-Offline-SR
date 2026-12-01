@@ -72,8 +72,12 @@ function loadLocalDictionaryAdditions() {
 
 function loadDictionaryDomain() {
   const localAdditions = loadLocalDictionaryAdditions();
+  const regionalPronunciations = loadTs(
+    join(__dirname, "../domain/regional-pronunciations.ts"),
+  );
   return loadTs(join(__dirname, "../domain/dictionary.ts"), {
     "./dictionary-local-additions": localAdditions,
+    "./regional-pronunciations": regionalPronunciations,
   });
 }
 
