@@ -11,6 +11,12 @@ VocabFlow là app Android học từ vựng tiếng Anh cho người Việt, off
 
 **How to apply:** Ưu tiên giảm truy vấn lặp và dùng cache offline. Nếu một thay đổi cần tải lần đầu, phải nói rõ dung lượng và điều kiện mạng; không biến nó thành yêu cầu mạng ở các lần mở sau.
 
+Phần kiểm chất lượng từ điển làm theo lô 100 từ duy nhất; từ mở qua tìm kiếm cũng tính vào lô. Tiến độ và bản sửa lưu cục bộ để tiếp tục sau khi đóng app. Nút “Trích xuất sửa lỗi” tạo một tệp tổng hợp qua nhiều lô nhưng không xóa dữ liệu đã ghi.
+
+**Why:** Người dùng muốn gửi lại một tệp hotfix có thể gom nhiều từ và nhiều lần sửa, thay vì gửi từng lỗi riêng.
+
+**How to apply:** Giữ lô hiện tại và mọi bản sửa trên thiết bị; chỉ bắt đầu lô mới sau khi lô trước hoàn tất. Tệp xuất cần có danh sách từ đã kiểm, bản sửa nghĩa/ví dụ và báo lỗi audio; không gửi dữ liệu ra mạng tự động.
+
 Với Mắt Quạ, dán/đọc văn bản và tra từ phải dùng dữ liệu cục bộ, không gọi dịch vụ mạng. Từ được thêm đi qua luồng lưu hiện có như Tra Từ/Khóa học; nếu tài khoản đã đăng nhập và có mạng, đồng bộ tài khoản hiện có vẫn được phép.
 
 **Why:** Người dùng chọn giữ cách lưu và đồng bộ như khi thêm từ trong Tra Từ hoặc Khóa học, sau khi biết rằng lưu trực tuyến có thể kích hoạt đồng bộ cloud.

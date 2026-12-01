@@ -21,10 +21,16 @@ import {
   searchDictionaryTestTerms,
 } from "@/data/dictionary";
 import {
+  addDictionaryTestBatchTerm,
+  DICTIONARY_TEST_BATCH_SIZE,
+  getDictionaryTestBatchProgress,
   getDictionaryTestCorrectionCount,
+  markDictionaryTestBatchTermReviewed,
   recordDictionaryTestAudioIssue,
   saveDictionaryTestCorrection as saveCorrectionFile,
+  startDictionaryTestBatch,
   shareDictionaryTestCorrections,
+  type DictionaryTestBatchProgress,
 } from "@/data/dictionary-test-corrections";
 import {
   dictionaryPartOfSpeechLabel,
@@ -65,12 +71,9 @@ export default function DictionaryTestScreen() {
   const [sense, setSense] = React.useState<DictionarySense | null>(null);
   const [meaning, setMeaning] = React.useState("");
   const [example, setExample] = React.useState("");
-  const [seenTerms, setSeenTerms] = React.useState<Set<string>>(
-    () => new Set(),
-  );
-  const seenTermsRef = React.useRef<Set<string>>(new Set());
   const originalSense = React.useRef<OriginalSense | null>(null);
   const requestId = React.useRef(0);
+  const loadingRef = React.useRef(false);
   const [loading, setLoading] = React.useState(false);
   const [loadingMoreSenses, setLoadingMoreSenses] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
@@ -82,6 +85,8 @@ export default function DictionaryTestScreen() {
   const [searching, setSearching] = React.useState(false);
   const [searchError, setSearchError] = React.useState<string | null>(null);
   const [correctionCount, setCorrectionCount] = React.useState(0);
+  const [batchProgress, setBatchProgress] =
+    React.useState<DictionaryTestBatchProgress | null>(null);
   const [audioIssueReported, setAudioIssueReported] = React.useState(false);
   const [audioIssueBusy, setAudioIssueBusy] = React.useState(false);
   const [exampleSpeaking, setExampleSpeaking] = React.useState(false);
@@ -102,7 +107,13 @@ export default function DictionaryTestScreen() {
   }, []);
 
   const openEntry = React.useCallback(
-    async (wordId: number, markAsSeen = true) => {
+    async (
+      wordId: number,
+      trackInBatch = false,
+      requireBatchSlot = false,
+    ) => {
+      if (loadingRef.current) return;
+      loadingRef.current = true;
       const request = ++requestId.current;
       setLoading(true);
       setError(null);
@@ -114,37 +125,96 @@ export default function DictionaryTestScreen() {
           setError("Mục từ này chưa có nghĩa để kiểm tra.");
           return;
         }
-        setCurrentEntry(next);
-        if (markAsSeen) {
-          const nextSeen = new Set(seenTermsRef.current);
-          nextSeen.add(normalizedTerm(next.term));
-          seenTermsRef.current = nextSeen;
-          setSeenTerms(nextSeen);
+        if (trackInBatch) {
+          const update = await addDictionaryTestBatchTerm({
+            wordId: next.id,
+            term: next.term,
+          });
+          if (request !== requestId.current) return;
+          setBatchProgress(update.progress);
+          if (update.capacityReached && requireBatchSlot) {
+            setError(
+              `Lô đã đủ ${DICTIONARY_TEST_BATCH_SIZE} từ. Hoàn tất từ đang mở trước khi thêm từ tìm kiếm.`,
+            );
+            return;
+          }
         }
+        setCurrentEntry(next);
       } catch (cause) {
         if (request === requestId.current) {
           setError(userFacingDictionaryError(cause, "Không thể mở mục từ điển."));
         }
       } finally {
-        if (request === requestId.current) setLoading(false);
+        if (request === requestId.current) {
+          loadingRef.current = false;
+          setLoading(false);
+        }
       }
     },
     [setCurrentEntry],
   );
 
   const loadNextRandom = React.useCallback(async () => {
-    if (loading) return;
+    if (loadingRef.current) return;
+    loadingRef.current = true;
     const request = ++requestId.current;
     setLoading(true);
     setError(null);
     setNotice(null);
     try {
-      const candidate = await getRandomDictionaryTestTerm(seenTermsRef.current);
+      let progress = await getDictionaryTestBatchProgress();
+      if (!progress.batch) {
+        progress = await startDictionaryTestBatch();
+      }
+      const currentTerm = entry
+        ? progress.batch?.terms.find(
+            (item) =>
+              item.wordId === entry.id &&
+              !item.reviewedAt &&
+              normalizedTerm(item.term) === normalizedTerm(entry.term),
+          )
+        : undefined;
+      if (currentTerm) {
+        progress = await markDictionaryTestBatchTermReviewed(currentTerm.wordId);
+      }
+      if (request !== requestId.current) return;
+      setBatchProgress(progress);
+      if (progress.isComplete) {
+        setNotice(
+          `Hoàn tất lô ${DICTIONARY_TEST_BATCH_SIZE} từ. Bạn có thể trích xuất tệp sửa lỗi để gửi hotfix.`,
+        );
+        return;
+      }
+      const pending = progress.batch?.terms.find((item) => !item.reviewedAt);
+      if (pending) {
+        const next = await getDictionaryEntry(pending.wordId, 0, []);
+        if (request !== requestId.current) return;
+        if (!next.senses.length) {
+          setError("Mục từ này chưa có nghĩa để kiểm tra.");
+          return;
+        }
+        setCurrentEntry(next);
+        return;
+      }
+      const excludedTerms = new Set(
+        (progress.batch?.terms ?? []).map((item) => normalizedTerm(item.term)),
+      );
+      const candidate = await getRandomDictionaryTestTerm(excludedTerms);
       if (request !== requestId.current) return;
       if (!candidate) {
-        setEntry(null);
-        setSense(null);
         setError("Đã kiểm tra hết các từ có thể chọn trong kho hiện tại.");
+        return;
+      }
+      const update = await addDictionaryTestBatchTerm({
+        wordId: candidate.id,
+        term: candidate.term,
+      });
+      if (request !== requestId.current) return;
+      setBatchProgress(update.progress);
+      if (update.capacityReached) {
+        setError(
+          `Lô đã đủ ${DICTIONARY_TEST_BATCH_SIZE} từ. Hoàn tất từ đang mở để kết thúc lô.`,
+        );
         return;
       }
       const next = await getDictionaryEntry(candidate.id, 0, []);
@@ -154,24 +224,89 @@ export default function DictionaryTestScreen() {
         return;
       }
       setCurrentEntry(next);
-      const nextSeen = new Set(seenTermsRef.current);
-      nextSeen.add(normalizedTerm(next.term));
-      seenTermsRef.current = nextSeen;
-      setSeenTerms(nextSeen);
     } catch (cause) {
       if (request === requestId.current) {
         setError(userFacingDictionaryError(cause, "Không thể lấy từ tiếp theo."));
       }
     } finally {
-      if (request === requestId.current) setLoading(false);
+      if (request === requestId.current) {
+        loadingRef.current = false;
+        setLoading(false);
+      }
     }
-  }, [loading, setCurrentEntry]);
+  }, [entry, setCurrentEntry]);
+
+  const startNextBatch = React.useCallback(async () => {
+    if (loadingRef.current || !batchProgress?.isComplete) return;
+    loadingRef.current = true;
+    const request = ++requestId.current;
+    setLoading(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const progress = await startDictionaryTestBatch();
+      if (request !== requestId.current) return;
+      setBatchProgress(progress);
+      const candidate = await getRandomDictionaryTestTerm(new Set());
+      if (request !== requestId.current) return;
+      if (!candidate) {
+        setError("Không còn từ mới để bắt đầu lô tiếp theo.");
+        return;
+      }
+      const update = await addDictionaryTestBatchTerm({
+        wordId: candidate.id,
+        term: candidate.term,
+      });
+      if (request !== requestId.current) return;
+      setBatchProgress(update.progress);
+      const next = await getDictionaryEntry(candidate.id, 0, []);
+      if (request !== requestId.current) return;
+      if (!next.senses.length) {
+        setError("Mục từ ngẫu nhiên chưa có nghĩa để kiểm tra.");
+        return;
+      }
+      setCurrentEntry(next);
+    } catch (cause) {
+      if (request === requestId.current) {
+        setError(
+          userFacingDictionaryError(cause, "Không thể bắt đầu lô kiểm từ mới."),
+        );
+      }
+    } finally {
+      if (request === requestId.current) {
+        loadingRef.current = false;
+        setLoading(false);
+      }
+    }
+  }, [batchProgress?.isComplete, setCurrentEntry]);
+
+  const resumeBatch = React.useCallback(async () => {
+    try {
+      const progress = await getDictionaryTestBatchProgress();
+      setBatchProgress(progress);
+      const resumeTerm = progress.isComplete
+        ? progress.batch?.terms[progress.batch.terms.length - 1]
+        : progress.batch?.terms.find((item) => !item.reviewedAt);
+      if (resumeTerm) {
+        await openEntry(resumeTerm.wordId);
+      } else {
+        await loadNextRandom();
+      }
+    } catch (cause) {
+      setError(
+        userFacingDictionaryError(
+          cause,
+          "Không thể khôi phục lô kiểm từ đã lưu.",
+        ),
+      );
+    }
+  }, [loadNextRandom, openEntry]);
 
   React.useEffect(() => {
     void getDictionaryTestCorrectionCount()
       .then(setCorrectionCount)
       .catch(() => setCorrectionCount(0));
-    void loadNextRandom();
+    void resumeBatch();
     return () => {
       requestId.current += 1;
       void speech.stopSpeaking();
@@ -421,8 +556,10 @@ export default function DictionaryTestScreen() {
             Rà từ điển offline
           </Text>
           <Text style={[styles.description, { color: c.mutedForeground }]}>
-            Sửa nghĩa hoặc ví dụ sẽ cập nhật riêng mục này trên thiết bị. Lỗi
-            audio được ghi nhận vào tệp để kiểm tra sau.
+            Kiểm tra theo lô 100 từ duy nhất. Tiến độ lưu trên máy; từ mở qua
+            tìm kiếm cũng được tính vào lô. Bấm mũi tên tiếp theo để xác nhận
+            đã kiểm tra từ hiện tại. Bản sửa và lỗi audio được giữ để xuất tệp
+            hotfix tổng hợp.
           </Text>
         </View>
 
@@ -485,27 +622,30 @@ export default function DictionaryTestScreen() {
           ) : searchResults.length ? (
             <View style={styles.results}>
               {searchResults.slice(0, 8).map((result) => {
-                const alreadySeen = seenTerms.has(normalizedTerm(result.term));
+                const checkedInBatch = batchProgress?.batch?.terms.find(
+                  (item) =>
+                    normalizedTerm(item.term) === normalizedTerm(result.term),
+                );
                 return (
                   <Pressable
                     key={result.id}
                     testID={`dictionary-test-result-${result.id}`}
                     accessibilityRole="button"
                     accessibilityState={{
-                      disabled: alreadySeen || loading || hasUnsavedChanges,
+                      disabled: loading || hasUnsavedChanges,
                     }}
                     onPress={() => {
-                      if (!alreadySeen && !loading && !hasUnsavedChanges) {
-                        void openEntry(result.id);
+                      if (!loading && !hasUnsavedChanges) {
+                        void openEntry(result.id, true, true);
                       }
                     }}
-                    disabled={alreadySeen || loading || hasUnsavedChanges}
+                    disabled={loading || hasUnsavedChanges}
                     style={({ pressed }) => [
                       styles.result,
                       {
                         backgroundColor: c.secondary,
                         borderColor: c.border,
-                        opacity: alreadySeen ? 0.5 : pressed ? 0.72 : 1,
+                        opacity: pressed ? 0.72 : 1,
                       },
                     ]}
                   >
@@ -527,7 +667,11 @@ export default function DictionaryTestScreen() {
                       </Text>
                     </View>
                     <Text style={[styles.resultState, { color: c.primary }]}>
-                      {alreadySeen ? "Đã xem" : "Mở"}
+                      {checkedInBatch?.reviewedAt
+                        ? "Đã kiểm tra"
+                        : checkedInBatch
+                          ? "Trong lô"
+                          : "Mở"}
                     </Text>
                   </Pressable>
                 );
@@ -560,16 +704,48 @@ export default function DictionaryTestScreen() {
                 {entry?.term ?? (loading ? "Đang chọn từ…" : "Chưa có từ")}
               </Text>
               <Text style={[styles.counter, { color: c.mutedForeground }]}>
-                Đã kiểm tra {seenTerms.size.toLocaleString("vi-VN")} từ ·{" "}
+                Lô này: {batchProgress?.reviewedCount ?? 0}/
+                {DICTIONARY_TEST_BATCH_SIZE} từ ·{" "}
                 {correctionCount.toLocaleString("vi-VN")} mục đã ghi nhận
               </Text>
+              <View
+                accessible
+                accessibilityRole="progressbar"
+                accessibilityLabel={`Đã kiểm tra ${batchProgress?.reviewedCount ?? 0} trên ${DICTIONARY_TEST_BATCH_SIZE} từ`}
+                accessibilityValue={{
+                  min: 0,
+                  max: DICTIONARY_TEST_BATCH_SIZE,
+                  now: batchProgress?.reviewedCount ?? 0,
+                }}
+                style={[styles.batchTrack, { backgroundColor: c.secondary }]}
+              >
+                <View
+                  style={[
+                    styles.batchFill,
+                    {
+                      backgroundColor: c.primary,
+                      width: `${Math.min(
+                        100,
+                        ((batchProgress?.reviewedCount ?? 0) /
+                          DICTIONARY_TEST_BATCH_SIZE) *
+                          100,
+                      )}%`,
+                    },
+                  ]}
+                />
+              </View>
             </View>
             <Pressable
               testID="dictionary-test-next"
               accessibilityRole="button"
-              accessibilityLabel="Chọn từ ngẫu nhiên tiếp theo"
+              accessibilityLabel="Đánh dấu đã kiểm tra và tiếp tục"
               onPress={() => void loadNextRandom()}
-              disabled={loading || saving || hasUnsavedChanges}
+              disabled={
+                loading ||
+                saving ||
+                hasUnsavedChanges ||
+                Boolean(batchProgress?.isComplete)
+              }
               style={({ pressed }) => [
                 styles.nextIcon,
                 {
@@ -593,6 +769,39 @@ export default function DictionaryTestScreen() {
           ) : null}
 
           {error ? <ErrorBanner message={error} /> : null}
+          {batchProgress?.isComplete ? (
+            <View
+              testID="dictionary-test-batch-complete"
+              style={[
+                styles.batchComplete,
+                {
+                  backgroundColor: c.secondary,
+                  borderColor: c.border,
+                },
+              ]}
+            >
+              <View style={styles.batchCompleteHeading}>
+                <Feather name="check-circle" size={19} color={c.successText} />
+                <Text
+                  style={[styles.batchCompleteTitle, { color: c.foreground }]}
+                >
+                  Đã hoàn thành lô 100 từ
+                </Text>
+              </View>
+              <Text style={[styles.help, { color: c.mutedForeground }]}>
+                Tiến độ và các bản sửa đã được lưu. Xuất tệp sửa lỗi để gửi lên
+                đây; sau đó bạn có thể bắt đầu lô tiếp theo.
+              </Text>
+              <Button
+                testID="dictionary-test-start-next-batch"
+                label="Bắt đầu lô 100 từ tiếp theo"
+                icon="arrow-right"
+                onPress={() => void startNextBatch()}
+                loading={loading}
+                disabled={saving || hasUnsavedChanges}
+              />
+            </View>
+          ) : null}
           {notice ? (
             <Text
               testID="dictionary-test-notice"
@@ -818,12 +1027,16 @@ export default function DictionaryTestScreen() {
 
           <Button
             testID="dictionary-test-share-corrections"
-            label={`Chia sẻ tệp sửa · ${correctionCount}`}
-            icon="share-2"
+            label={`Trích xuất sửa lỗi · ${correctionCount}`}
+            icon="download"
             variant="ghost"
             onPress={() => void shareCorrections()}
             loading={sharing}
-            disabled={correctionCount === 0 || saving || audioIssueBusy}
+            disabled={
+              (!correctionCount && !batchProgress?.selectedCount) ||
+              saving ||
+              audioIssueBusy
+            }
           />
         </View>
       </KeyboardAwareScrollViewCompat>
@@ -871,6 +1084,16 @@ const styles = StyleSheet.create({
   wordHeadingText: { flex: 1, gap: 3 },
   word: { fontFamily: F.b, fontSize: 25 },
   counter: { fontFamily: F.r, fontSize: 12 },
+  batchTrack: { height: 6, borderRadius: 999, overflow: "hidden" },
+  batchFill: { height: "100%", borderRadius: 999 },
+  batchComplete: {
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 12,
+    gap: 9,
+  },
+  batchCompleteHeading: { flexDirection: "row", alignItems: "center", gap: 8 },
+  batchCompleteTitle: { fontFamily: F.b, fontSize: 15 },
   nextIcon: {
     width: 42,
     height: 42,
