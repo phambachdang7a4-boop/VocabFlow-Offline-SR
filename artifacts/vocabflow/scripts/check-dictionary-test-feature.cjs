@@ -248,6 +248,7 @@ const db = {
   assert.equal(hotfix.batches.length, 2);
   assert.equal(hotfix.batches[0].terms.length, 100);
   assert.equal(hotfix.batches[1].terms[0].term, "second batch term");
+  assert.equal(hotfix.batches[1].completedAt, undefined);
   assert.equal(hotfix.corrections[0].correctedMeaning, "quả táo ăn được");
   assert.equal(hotfix.corrections[0].audioIssueCount, 1);
   URL.createObjectURL = originalCreateObjectURL;

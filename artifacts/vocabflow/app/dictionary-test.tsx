@@ -1038,6 +1038,9 @@ export default function DictionaryTestScreen() {
               audioIssueBusy
             }
           />
+          <Text style={[styles.help, { color: c.mutedForeground }]}>
+            Có thể trích xuất bất cứ lúc nào, kể cả khi lô chưa đủ 100 từ.
+          </Text>
         </View>
       </KeyboardAwareScrollViewCompat>
     </>
