@@ -9,6 +9,7 @@ import { Platform } from "react-native";
 import {
   OFFLINE_AUDIO_CHUNK_BYTES,
   OFFLINE_AUDIO_DICTIONARY,
+  isValidOggOpusAudio,
   offlineAudioResumeOffset,
 } from "../domain/offline-audio";
 import { publicDataAssetUrl } from "../domain/public-data-asset-url";
@@ -130,12 +131,24 @@ async function openAudioDatabase(): Promise<SQLiteDatabase> {
   if (!databaseConnection) {
     databaseConnection = openDatabaseAsync(OFFLINE_AUDIO_DICTIONARY.filename)
       .then(async (db) => {
+        const formatVersion = await db.getFirstAsync<{ value: string }>(
+          "SELECT value FROM audio_dictionary_meta WHERE key = 'format_version'",
+        );
         const entryCount = await db.getFirstAsync<{ value: string }>(
           "SELECT value FROM audio_dictionary_meta WHERE key = 'entry_count'",
         );
-        if (Number(entryCount?.value) !== OFFLINE_AUDIO_DICTIONARY.entryCount) {
+        const encoding = await db.getFirstAsync<{ value: string }>(
+          "SELECT value FROM audio_dictionary_meta WHERE key = 'encoding'",
+        );
+        if (
+          Number(formatVersion?.value) !== 1 ||
+          Number(entryCount?.value) !== OFFLINE_AUDIO_DICTIONARY.entryCount ||
+          encoding?.value !== "opus"
+        ) {
           await db.closeAsync();
-          throw new Error("Kho audio offline bị lỗi. Hãy xóa và tải lại.");
+          throw new Error(
+            "Kho audio offline không đúng định dạng. Hãy xóa và tải lại.",
+          );
         }
         await db.execAsync("PRAGMA query_only = ON;");
         return db;
@@ -292,6 +305,7 @@ export function stopOfflineAudioPlayback(): void {
 
 export async function playOfflineDictionaryAudio(
   entryId: number,
+  onPlaybackError?: () => void,
 ): Promise<boolean> {
   if (!Number.isSafeInteger(entryId) || entryId <= 0 || Platform.OS === "web")
     return false;
@@ -304,7 +318,8 @@ export async function playOfflineDictionaryAudio(
     );
     if (
       request !== playbackGeneration ||
-      !(row?.audio_opus instanceof Uint8Array)
+      !(row?.audio_opus instanceof Uint8Array) ||
+      !isValidOggOpusAudio(row.audio_opus)
     )
       return false;
 
@@ -328,7 +343,15 @@ export async function playOfflineDictionaryAudio(
     activePlayer = player;
     activeAudioFile = audioFile;
     player.addListener("playbackStatusUpdate", (status) => {
-      if ((status.didJustFinish || status.error) && activePlayer === player) {
+      if (status.error && activePlayer === player) {
+        activePlayer = null;
+        activeAudioFile = null;
+        player.remove();
+        if (audioFile.exists) audioFile.delete();
+        onPlaybackError?.();
+        return;
+      }
+      if (status.didJustFinish && activePlayer === player) {
         activePlayer = null;
         activeAudioFile = null;
         player.remove();

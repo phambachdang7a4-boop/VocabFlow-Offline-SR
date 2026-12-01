@@ -42,6 +42,13 @@ function showSpeechError() {
   );
 }
 
+function showOfflineAudioError() {
+  Alert.alert(
+    "Không phát được audio offline",
+    "Từ này chưa có bản ghi hoặc tệp audio bị lỗi. TTS Android sẽ không được dùng làm dự phòng.",
+  );
+}
+
 export async function stopSpeaking(): Promise<void> {
   activeRequest += 1;
   stopOfflineAudioPlayback();
@@ -65,12 +72,25 @@ export async function speakWord(
     stopOfflineAudioPlayback();
     await Speech.stop();
     if (request !== activeRequest) return;
+
+    if (!slowRead && Platform.OS === "android") {
+      const played =
+        dictionaryEntryId != null &&
+        (await playOfflineDictionaryAudio(dictionaryEntryId, () => {
+          if (request === activeRequest) showOfflineAudioError();
+        }));
+      if (request !== activeRequest || played) return;
+      showOfflineAudioError();
+      return;
+    }
+
     if (
       dictionaryEntryId &&
       !slowRead &&
       (await playOfflineDictionaryAudio(dictionaryEntryId))
-    )
+    ) {
       return;
+    }
     if (request !== activeRequest) return;
 
     const voices = await Speech.getAvailableVoicesAsync();

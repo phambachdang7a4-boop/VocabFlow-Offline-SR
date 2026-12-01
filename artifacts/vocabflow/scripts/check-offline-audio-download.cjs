@@ -128,8 +128,12 @@ const downloadModule = loadTs(join(__dirname, "../data/offline-audio.ts"), {
   "expo-sqlite": {
     deleteDatabaseAsync: async (filename) =>
       fs.rmSync(path.join(root, "SQLite", filename), { force: true }),
-    openDatabaseAsync: async () => ({
-      getFirstAsync: async () => ({ value: String(metadata.entryCount) }),
+      openDatabaseAsync: async () => ({
+        getFirstAsync: async (sql) => {
+          if (sql.includes("format_version")) return { value: "1" };
+          if (sql.includes("encoding")) return { value: "opus" };
+          return { value: String(metadata.entryCount) };
+        },
       execAsync: async () => {},
       closeAsync: async () => {},
       getAllAsync: async () => [],
@@ -179,6 +183,33 @@ function response(start, end, status = 206) {
     domain.offlineAudioResumeOffset(totalBytes + 1, totalBytes),
     0,
     "An oversized partial file is discarded rather than trusted.",
+  );
+
+  const validOpusBlob = new Uint8Array(96);
+  validOpusBlob.set([0x4f, 0x67, 0x67, 0x53], 0);
+  validOpusBlob[5] = 0x02;
+  validOpusBlob[26] = 1;
+  validOpusBlob[27] = 19;
+  validOpusBlob.set(
+    [0x4f, 0x70, 0x75, 0x73, 0x48, 0x65, 0x61, 0x64],
+    28,
+  );
+  assert.equal(
+    domain.isValidOggOpusAudio(validOpusBlob),
+    true,
+    "Only Ogg containers that identify an Opus stream are playable.",
+  );
+  assert.equal(
+    domain.isValidOggOpusAudio(validOpusBlob.subarray(0, 40)),
+    false,
+    "Truncated audio blobs are rejected.",
+  );
+  const wrongCodecBlob = new Uint8Array(validOpusBlob);
+  wrongCodecBlob.set([0x4d, 0x50, 0x33], 28);
+  assert.equal(
+    domain.isValidOggOpusAudio(wrongCodecBlob),
+    false,
+    "A different codec is not passed to the Opus player.",
   );
 
   const requestedRanges = [];
