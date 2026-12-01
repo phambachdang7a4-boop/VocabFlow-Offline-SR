@@ -1,5 +1,6 @@
 import { Alert, Linking, Platform } from "react-native";
 import * as Speech from "expo-speech";
+import { nativeSpeech } from "@/modules/vocabflow-native-speech/src";
 import {
   playOfflineDictionaryAudio,
   stopOfflineAudioPlayback,
@@ -46,6 +47,11 @@ export async function stopSpeaking(): Promise<void> {
   activeRequest += 1;
   stopOfflineAudioPlayback();
   try {
+    await nativeSpeech?.stop();
+  } catch {
+    // Navigation cleanup should never cause an app error.
+  }
+  try {
     await Speech.stop();
   } catch {
     // Navigation cleanup should never cause an app error.
@@ -63,8 +69,22 @@ export async function speakWord(
 
   try {
     stopOfflineAudioPlayback();
+    await nativeSpeech?.stop();
     await Speech.stop();
     if (request !== activeRequest) return;
+
+    if (nativeSpeech) {
+      try {
+        const completed = await nativeSpeech.speak(
+          text,
+          slowRead ? 0.75 : 0.9,
+        );
+        if (completed || request !== activeRequest) return;
+      } catch {
+        if (request !== activeRequest) return;
+      }
+    }
+
     if (
       dictionaryEntryId &&
       !slowRead &&

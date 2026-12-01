@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "runtime": {
+    "name": "sherpa-onnx",
+    "version": "2.0.3",
+    "license": "Apache-2.0",
+    "sourceUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar",
+    "sourceSha256": "4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50",
+    "armOnlyAarSha256": "849edd1439d180a77c2f3125d80021e580ea47d807ece4232719d9a0a3958b1c",
+    "includedAbis": ["arm64-v8a", "armeabi-v7a"]
+  },
+  "voice": {
+    "name": "LJSpeech",
+    "modelId": "vits-piper-en_US-ljspeech-medium-int8",
+    "language": "en-US",
+    "speaker": "female",
+    "license": "Public domain",
+    "sourceUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium-int8.tar.bz2",
+    "sourceArchiveSha256": "24dc3bd77dd48c291e52c297878d3437c9492f245d823d7f6a06c4bbb67f4b6b",
+    "files": {
+      "en_US-ljspeech-medium.onnx": "206a8403baad4df7642156918a6ebe205798290d82f24d0d0119d7afa8a2738e",
+      "tokens.txt": "ef3a7e4a8d1af0c9d4dc45aaae1a6242ebe24a7ed6f3d025a49eb29682784c6d",
+      "lexicon-en-us.txt": "0ecf3be082ce3840d8b5cd29d349c6ed8dea5d53f6ef62baabd75c0c62aba597"
+    }
+  },
+  "pronunciationOverrides": {
+    "bow": {
+      "meaning": "cái cung",
+      "ipa": "baʊ",
+      "phonemes": "bˈ a ʊ"
+    }
+  }
+}

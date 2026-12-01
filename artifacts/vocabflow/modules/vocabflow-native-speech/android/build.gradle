@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'org.jetbrains.kotlin.android'
+}
+
+group = 'com.vocabflow.speech'
+version = '1.0.0'
+
+android {
+  namespace 'com.vocabflow.speech'
+  compileSdkVersion rootProject.ext.compileSdkVersion
+
+  defaultConfig {
+    minSdkVersion rootProject.ext.minSdkVersion
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+}
+
+dependencies {
+  implementation project(':expo-modules-core')
+  implementation files('libs/sherpa-onnx-arm-only.aar')
+}

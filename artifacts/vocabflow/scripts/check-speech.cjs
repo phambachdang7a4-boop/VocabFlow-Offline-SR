@@ -32,12 +32,13 @@ const speechModule = {
 };
 const alerts = [];
 const intents = [];
-const speech = loadTs(join(__dirname, "../domain/speech.ts"), {
+const speechDependencies = (nativeSpeech = null) => ({
   "expo-speech": speechModule,
   "@/data/offline-audio": {
     playOfflineDictionaryAudio: async () => false,
     stopOfflineAudioPlayback: () => {},
   },
+  "@/modules/vocabflow-native-speech/src": { nativeSpeech },
   "react-native": {
     Alert: { alert: (...args) => alerts.push(args) },
     Linking: {
@@ -51,6 +52,10 @@ const speech = loadTs(join(__dirname, "../domain/speech.ts"), {
     Platform: { OS: "android" },
   },
 });
+const speech = loadTs(
+  join(__dirname, "../domain/speech.ts"),
+  speechDependencies(),
+);
 
 const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
 
@@ -124,6 +129,62 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
     "stop",
     "Leaving a screen stops any active utterance",
   );
+
+  const nativeCalls = [];
+  const nativeSpeech = {
+    async stop() {
+      nativeCalls.push(["stop"]);
+    },
+    async speak(text, rate) {
+      nativeCalls.push(["speak", text, rate]);
+      return true;
+    },
+  };
+  const nativeOnlySpeech = loadTs(
+    join(__dirname, "../domain/speech.ts"),
+    speechDependencies(nativeSpeech),
+  );
+  const callsBeforeNativeSpeech = calls.length;
+  await nativeOnlySpeech.speakWord(" bow ", false, 152262);
+  assert.deepEqual(nativeCalls, [
+    ["stop"],
+    ["speak", "bow", 0.9],
+  ]);
+  assert.equal(
+    calls.length,
+    callsBeforeNativeSpeech + 1,
+    "Native model speaks without routing through system TTS",
+  );
+  assert.equal(
+    calls.at(-1)[0],
+    "stop",
+    "Native speech still stops any previous system utterance",
+  );
+  await nativeOnlySpeech.stopSpeaking();
+  assert.equal(nativeCalls.at(-1)[0], "stop");
+
+  const fallbackCalls = [];
+  const failingNativeSpeech = {
+    async stop() {},
+    async speak(text, rate) {
+      fallbackCalls.push([text, rate]);
+      throw new Error("native TTS unavailable");
+    },
+  };
+  voices = [{ language: "en-US", identifier: "english", name: "English" }];
+  const fallbackWithNativeSpeech = loadTs(
+    join(__dirname, "../domain/speech.ts"),
+    speechDependencies(failingNativeSpeech),
+  );
+  const callsBeforeNativeFallback = calls.length;
+  await fallbackWithNativeSpeech.speakWord("fallback");
+  assert.deepEqual(fallbackCalls, [["fallback", 0.9]]);
+  assert.equal(
+    calls.length,
+    callsBeforeNativeFallback + 3,
+    "Failed native inference falls back to the installed Android voice",
+  );
+  assert.equal(calls.at(-1)[0], "speak");
 
   const settings = source("app/settings.tsx");
   assert.match(settings, /Tự phát âm khi hiện từ mới/);

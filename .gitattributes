@@ -1,1 +1,3 @@
 artifacts/vocabflow/assets/offline/vocabflow-dictionary.db filter=lfs diff=lfs merge=lfs -text
+artifacts/vocabflow/modules/vocabflow-native-speech/android/libs/sherpa-onnx-arm-only.aar filter=lfs diff=lfs merge=lfs -text
+artifacts/vocabflow/modules/vocabflow-native-speech/android/src/main/assets/tts/ljspeech/en_US-ljspeech-medium.onnx filter=lfs diff=lfs merge=lfs -text

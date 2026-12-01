@@ -10,6 +10,7 @@
     "serve": "node server/serve.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check:speech": "node scripts/check-speech.cjs",
+    "check:native-speech": "node scripts/check-native-speech.cjs",
     "check:sound-effects": "node scripts/check-sound-effects.cjs",
     "check:tab-music": "node scripts/check-tab-background-music.cjs",
     "check:pan-loading": "node scripts/check-pan-loading.cjs",
