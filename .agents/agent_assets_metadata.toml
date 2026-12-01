@@ -238,3 +238,17 @@ mtime_ms = 1796156702588
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:0b7801c7-40e7-42be-a38b-c7719da0b17c/a823f274-538b-4dc1-8735-ee08f9002531/e32132c0-a6aa-4b80-a3a9-6b5eee7e3512"
 storage_version_token = "1796156735573455"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "qL1NgURTNlPyfNkmmSEp3"
+uri = "file://generated-artifacts/audio/ordinary-diagnostic.opus"
+type = "unspecified"
+title = "Audio offline của Ordinary"
+description = "Bản ghi Opus được app phát cho mục từ Ordinary trong Tra từ."
+logical_id = "baba57c9-ae69-41d7-a4db-758deb0c0d19"
+content_hash = "sha256:4aecd66a51ecb656c62e8853f533cb02adb7fa92e7ae5423c2fefadf9f001816"
+size = 3134
+mtime_ms = 1796162944801
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:0b7801c7-40e7-42be-a38b-c7719da0b17c/baba57c9-ae69-41d7-a4db-758deb0c0d19/d847b280-2803-4481-92b2-2056f8059366"
+storage_version_token = "1796162954654479"
+content_type = "application/octet-stream"
