@@ -224,3 +224,31 @@ mtime_ms = 1794992115010
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:0b7801c7-40e7-42be-a38b-c7719da0b17c/825ce28f-6f32-47da-af92-194fa623043e/aa579bed-c511-4b5b-9fbb-c2e49366f8be"
 storage_version_token = "1794992402381311"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "oFp8isxnQcn7G_ZviKmH1"
+uri = "file://generated-artifacts/audio/current-bow.wav"
+type = "audio"
+title = "Audio bow hiện tại"
+description = "Đây là clip trong gói audio ngoại tuyến hiện có của VocabFlow."
+logical_id = "c80c9d9b-5c0f-49af-b685-06b25b1290be"
+content_hash = "sha256:dd3c4a7ab2a04cde8ce519aebe19417fddb65f6e1be740325f1d0c977f2c4d58"
+size = 49122
+mtime_ms = 1796120363837
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:0b7801c7-40e7-42be-a38b-c7719da0b17c/c80c9d9b-5c0f-49af-b685-06b25b1290be/9ca6a5dd-61be-4f76-b5a6-012cf2ea22c5"
+storage_version_token = "1796120399039610"
+content_type = "audio/wav"
+
+[[outputs]]
+id = "wZobkj3u1mMyfxxKkOQIM"
+uri = "file://generated-artifacts/audio/voice-auditions/ljspeech/voice-audition.wav"
+type = "audio"
+title = "Mẫu giọng neural nữ Mỹ LJSpeech"
+description = "Mẫu thử ngoại tuyến gồm frustration và bow; phonemizer en-US đọc bow là /boʊ/."
+logical_id = "0ec30cd2-7896-495e-9254-d73a72e4eb94"
+content_hash = "sha256:f206cedeeaa7a5d0c90c8abb1ed7894257839de9709a0cf9d13cea26590d69e2"
+size = 222252
+mtime_ms = 1796120361873
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:0b7801c7-40e7-42be-a38b-c7719da0b17c/0ec30cd2-7896-495e-9254-d73a72e4eb94/f535ba60-d0e1-40ed-89ff-33ef899a205f"
+storage_version_token = "1796120400290274"
+content_type = "audio/wav"
