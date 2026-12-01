@@ -327,7 +327,7 @@ export async function playOfflineDictionaryAudio(
     const directory = new Directory(Paths.cache, "vocabflow-pronunciation");
     if (!directory.exists)
       directory.create({ intermediates: true, idempotent: true });
-    const audioFile = new File(directory, `${entryId}.opus`);
+    const audioFile = new File(directory, `${entryId}.ogg`);
     if (audioFile.exists) audioFile.delete();
     audioFile.create({ intermediates: true, overwrite: true });
     await audioFile.write(row.audio_opus);

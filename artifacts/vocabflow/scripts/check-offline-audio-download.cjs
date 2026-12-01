@@ -19,6 +19,17 @@ const metadata = {
   filename: "audio-resume-test.db",
   sha256: crypto.createHash("sha256").update(source).digest("hex"),
 };
+const validOpusBlob = new Uint8Array(96);
+validOpusBlob.set([0x4f, 0x67, 0x67, 0x53], 0);
+validOpusBlob[5] = 0x02;
+validOpusBlob[26] = 1;
+validOpusBlob[27] = 19;
+validOpusBlob.set(
+  [0x4f, 0x70, 0x75, 0x73, 0x48, 0x65, 0x61, 0x64],
+  28,
+);
+let audioBlob = validOpusBlob;
+const createdPlayers = [];
 const domainForTest = {
   ...domain,
   OFFLINE_AUDIO_DICTIONARY: metadata,
@@ -89,6 +100,12 @@ class TestFile {
   async move(destination) {
     fs.renameSync(this.path, destination.path);
   }
+  get uri() {
+    return `file://${this.path}`;
+  }
+  async write(bytes) {
+    fs.writeFileSync(this.path, Buffer.from(bytes));
+  }
 }
 
 class TestFileHandle {
@@ -123,8 +140,25 @@ const Paths = {
   document: root,
   cache: path.join(root, "cache"),
 };
+function createAudioPlayer(source) {
+  const player = {
+    source,
+    statusListener: null,
+    addListener(_event, listener) {
+      this.statusListener = listener;
+      return { remove: () => {} };
+    },
+    play() {},
+    pause() {},
+    remove() {
+      this.removed = true;
+    },
+  };
+  createdPlayers.push(player);
+  return player;
+}
 const downloadModule = loadTs(join(__dirname, "../data/offline-audio.ts"), {
-  "expo-audio": { createAudioPlayer: () => { throw new Error("unused"); } },
+  "expo-audio": { createAudioPlayer },
   "expo-sqlite": {
     deleteDatabaseAsync: async (filename) =>
       fs.rmSync(path.join(root, "SQLite", filename), { force: true }),
@@ -132,6 +166,8 @@ const downloadModule = loadTs(join(__dirname, "../data/offline-audio.ts"), {
         getFirstAsync: async (sql) => {
           if (sql.includes("format_version")) return { value: "1" };
           if (sql.includes("encoding")) return { value: "opus" };
+          if (sql.includes("audio_dictionary WHERE"))
+            return { audio_opus: audioBlob };
           return { value: String(metadata.entryCount) };
         },
       execAsync: async () => {},
@@ -185,15 +221,6 @@ function response(start, end, status = 206) {
     "An oversized partial file is discarded rather than trusted.",
   );
 
-  const validOpusBlob = new Uint8Array(96);
-  validOpusBlob.set([0x4f, 0x67, 0x67, 0x53], 0);
-  validOpusBlob[5] = 0x02;
-  validOpusBlob[26] = 1;
-  validOpusBlob[27] = 19;
-  validOpusBlob.set(
-    [0x4f, 0x70, 0x75, 0x73, 0x48, 0x65, 0x61, 0x64],
-    28,
-  );
   assert.equal(
     domain.isValidOggOpusAudio(validOpusBlob),
     true,
@@ -321,6 +348,32 @@ function response(start, end, status = 206) {
     state: "installed",
     bytes: totalBytes,
   });
+  let latePlaybackErrors = 0;
+  assert.equal(
+    await downloadModule.playOfflineDictionaryAudio(153214, () => {
+      latePlaybackErrors += 1;
+    }),
+    true,
+  );
+  const ordinaryPlayer = createdPlayers.at(-1);
+  assert.match(ordinaryPlayer.source.uri, /\.ogg$/);
+  assert.deepEqual(
+    fs.readFileSync(new URL(ordinaryPlayer.source.uri)),
+    Buffer.from(validOpusBlob),
+    "Playback writes the verified Opus bytes unchanged to an Ogg-named file.",
+  );
+  ordinaryPlayer.statusListener({ error: "decoder error" });
+  assert.equal(latePlaybackErrors, 1, "Asynchronous decoder errors are surfaced.");
+  assert.equal(ordinaryPlayer.removed, true);
+
+  audioBlob = new Uint8Array(96);
+  const playersBeforeInvalidAudio = createdPlayers.length;
+  assert.equal(
+    await downloadModule.playOfflineDictionaryAudio(153214),
+    false,
+    "Malformed audio data is rejected before reaching the player.",
+  );
+  assert.equal(createdPlayers.length, playersBeforeInvalidAudio);
 
   const originalSetTimeout = global.setTimeout;
   global.setTimeout = (callback, delay, ...args) =>
