@@ -590,40 +590,30 @@ export async function getDictionaryPronunciationsForTerms(
   ];
   if (!cleanTerms.length) return new Map();
   const baseByTerm = new Map<string, DictionaryPronunciation[]>();
-  let db: SQLiteDatabase | null = null;
+  const db = await openDictionary();
 
-  try {
-    db = await openDictionary();
-  } catch (failure) {
-    if (!(failure instanceof DictionaryDownloadConsentRequired)) throw failure;
-  }
-
-  if (db) {
-    for (let start = 0; start < normalizedTerms.length; start += 180) {
-      const batch = normalizedTerms.slice(start, start + 180);
-      const rows = await db.getAllAsync<{
-        term: string;
-        ipa: string;
-        region: string | null;
-      }>(
-        `SELECT w.word AS term, p.ipa, p.region
-         FROM words w
-         JOIN pronunciations p ON p.word_id = w.id
-         WHERE w.lang_code = 'en'
-           AND w.word COLLATE NOCASE IN (${batch.map(() => "?").join(",")})
-         ORDER BY w.word COLLATE NOCASE, w.id, p.id`,
-        ...batch,
-      );
-      for (const row of rows) {
-        const key = row.term.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
-        const existing = baseByTerm.get(key) ?? [];
-        existing.push({ ipa: row.ipa, region: row.region });
-        baseByTerm.set(key, existing);
-      }
-      onProgress?.(start + batch.length, normalizedTerms.length);
+  for (let start = 0; start < normalizedTerms.length; start += 180) {
+    const batch = normalizedTerms.slice(start, start + 180);
+    const rows = await db.getAllAsync<{
+      term: string;
+      ipa: string;
+      region: string | null;
+    }>(
+      `SELECT w.word AS term, p.ipa, p.region
+       FROM words w
+       JOIN pronunciations p ON p.word_id = w.id
+       WHERE w.lang_code = 'en'
+         AND w.word COLLATE NOCASE IN (${batch.map(() => "?").join(",")})
+       ORDER BY w.word COLLATE NOCASE, w.id, p.id`,
+      ...batch,
+    );
+    for (const row of rows) {
+      const key = row.term.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
+      const existing = baseByTerm.get(key) ?? [];
+      existing.push({ ipa: row.ipa, region: row.region });
+      baseByTerm.set(key, existing);
     }
-  } else {
-    onProgress?.(normalizedTerms.length, normalizedTerms.length);
+    onProgress?.(start + batch.length, normalizedTerms.length);
   }
 
   const results = new Map<string, string>();

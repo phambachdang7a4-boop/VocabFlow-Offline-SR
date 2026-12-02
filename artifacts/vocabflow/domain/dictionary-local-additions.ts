@@ -100,6 +100,7 @@ const LOCAL_DICTIONARY_ADDITION_ENTRIES: LocalDictionaryAddition[] = [
     exampleTranslation: "Hãy lưu số khẩn cấp vào điện thoại phòng khi bạn cần trợ giúp.",
     pos: "conj",
     subPos: "subordinating",
+    allowAdditionalSenses: true,
   },
   {
     term: "now that",
@@ -362,7 +363,9 @@ const LOCAL_DICTIONARY_ADDITION_ENTRIES: LocalDictionaryAddition[] = [
 ];
 
 export const LOCAL_DICTIONARY_ADDITIONS =
-  LOCAL_DICTIONARY_ADDITION_ENTRIES.filter((entry) => entry.pos === "conj");
+  LOCAL_DICTIONARY_ADDITION_ENTRIES.filter((entry) => entry.pos === "conj").map(
+    (entry) => ({ ...entry, allowAdditionalSenses: true }),
+  );
 
 // These curated definitions intentionally supplement existing upstream headwords.
 export const LINKING_ADVERB_DICTIONARY_ADDITIONS =
@@ -379,6 +382,7 @@ export const LOCAL_DICTIONARY_WORD_ADDITIONS: LocalDictionaryAddition[] = [
     exampleTranslation: "Đàn chim đã bay về phương nam để tránh mùa đông.",
     pos: "v",
     subPos: null,
+    allowAdditionalSenses: true,
   },
 ];
 

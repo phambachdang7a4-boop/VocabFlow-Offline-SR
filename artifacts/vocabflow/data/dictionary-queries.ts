@@ -457,7 +457,20 @@ export async function updateDictionaryTestSenseInDictionary(
 export async function draftInDictionary(db: SQLiteDatabase, id: number, senseId: number) {
   checkId(id);
   checkId(senseId);
-  const word = await db.getFirstAsync<{ id: number; term: string }>('SELECT id, word AS term FROM words WHERE id = ?', id);
+  const word = await db.getFirstAsync<{
+    id: number;
+    term: string;
+    meaningSourceId: string | null;
+    meaningLicense: string | null;
+  }>(
+    `SELECT w.id, w.word AS term,
+            p.meaning_source_id AS meaningSourceId,
+            p.meaning_license AS meaningLicense
+     FROM words AS w
+     LEFT JOIN vocabflow_dictionary_provenance AS p ON p.word_id = w.id
+     WHERE w.id = ?`,
+    id,
+  );
   const sense = await db.getFirstAsync<DictionarySense>(
     `SELECT wd.id, d.definition, d.pos, d.sub_pos AS subPos, wd.example
      FROM word_definitions wd JOIN definitions d ON d.id = wd.definition_id
@@ -468,8 +481,20 @@ export async function draftInDictionary(db: SQLiteDatabase, id: number, senseId:
     'SELECT ipa, region FROM pronunciations WHERE word_id = ? ORDER BY id', id,
   );
   const courseTags = (await courseTagsForWordIds(db, [id])).get(id);
+  const sourceNote =
+    word.meaningSourceId && word.meaningLicense
+      ? dictionaryMeaningSourceNote(
+          word.meaningSourceId,
+          word.meaningLicense,
+        )
+      : undefined;
   return dictionaryDraft(
-    { ...word, pronunciations, ...(courseTags?.length ? { courseTags } : {}) },
+    {
+      ...word,
+      pronunciations,
+      ...(sourceNote ? { sourceNote } : {}),
+      ...(courseTags?.length ? { courseTags } : {}),
+    },
     sense,
   );
 }

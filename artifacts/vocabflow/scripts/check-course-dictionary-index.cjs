@@ -66,8 +66,8 @@ function normalizeTerm(term) {
   assert.equal(index.terms.length, 13_417);
   assert.equal(
     index.terms.filter((term) => term.senses?.length).length,
-    2_450,
-    "Every source-missing course term includes a learner-facing meaning.",
+    2_362,
+    "Course meanings already available in the expanded dictionary are not duplicated.",
   );
   for (const term of index.terms) {
     for (const courseId of term.courseIds) {
@@ -149,6 +149,11 @@ function normalizeTerm(term) {
       word_id INTEGER NOT NULL,
       ipa TEXT NOT NULL,
       region TEXT
+    );
+    CREATE TABLE vocabflow_dictionary_provenance (
+      word_id INTEGER PRIMARY KEY,
+      meaning_source_id TEXT,
+      meaning_license TEXT
     );
   `);
 
