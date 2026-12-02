@@ -473,9 +473,6 @@ importers:
       expo-sqlite:
         specifier: ~58.0.16
         version: 58.0.16(expo@58.0.24)(react-native@0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
-      react-native-sherpa-onnx:
-        specifier: 0.4.4
-        version: 0.4.4(@dr.pogodin/react-native-fs@2.41.0(react-native@0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       uisfx:
         specifier: ^0.4.0
         version: 0.4.0
@@ -5045,14 +5042,6 @@ packages:
   react-native-screens@4.30.1:
     resolution: {integrity: sha512-wLzZSQpvMx3FxIlDnb6raDJjsv2x45tFLGFz8RFUvxHzsKU9dWOkZYv9fy2siWtFf3eWGcRh66hL+o+dHhRJLQ==}
     peerDependencies:
-      react: '*'
-      react-native: '*'
-
-  react-native-sherpa-onnx@0.4.4:
-    resolution: {integrity: sha512-HTfEO1qCjt7Xc3NekkXsMr7PkyuVo9e5cmnpJTSaljJl+bwyFps98ZO871HTTJawsFvI7EfFfd4s3wZPbTedgQ==}
-    peerDependencies:
-      '@dr.pogodin/react-native-fs': '*'
-      '@kesha-antonov/react-native-background-downloader': ^4.5.4
       react: '*'
       react-native: '*'
 
@@ -11054,13 +11043,6 @@ snapshots:
       react-freeze: 1.0.4(react@19.3.0)
       react-native: 0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0)
       warn-once: 0.1.1
-
-  react-native-sherpa-onnx@0.4.4(@dr.pogodin/react-native-fs@2.41.0(react-native@0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0):
-    dependencies:
-      '@dr.pogodin/react-native-fs': 2.41.0(react-native@0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
-      buffer: 6.0.3
-      react: 19.3.0
-      react-native: 0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0)
 
   react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0):
     dependencies:

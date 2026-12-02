@@ -2,7 +2,7 @@
   "expo": {
     "name": "VocabFlow",
     "slug": "vocabflow",
-    "version": "1.14",
+    "version": "1.15",
     "orientation": "portrait",
     "icon": "./assets/images/corvi-app-icon.png",
     "scheme": "vocabflow",
@@ -16,7 +16,7 @@
       "supportsTablet": false
     },
     "android": {
-      "versionCode": 22,
+      "versionCode": 23,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/corvi-app-icon.png",
         "backgroundColor": "#1E2130"

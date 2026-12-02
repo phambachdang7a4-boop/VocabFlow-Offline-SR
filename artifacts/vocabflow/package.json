@@ -11,7 +11,7 @@
     "check:expanded-dictionary-inputs": "node scripts/check-expanded-dictionary-inputs.mjs",
     "check:embedded-dictionary": "node scripts/check-embedded-dictionary.cjs",
     "build:expanded-dictionary": "python3 scripts/build-expanded-dictionary.py",
-    "check:speech": "node scripts/check-speech.cjs && python3 scripts/build-sherpa-uk-lexicon.py --check && node scripts/check-neural-voices.cjs",
+    "check:speech": "node scripts/check-speech.cjs && node scripts/check-diagnostic-no-neural.cjs",
     "check:bundled-course-data": "node scripts/check-bundled-course-data.cjs",
     "check:dictionary-pronunciation-corrections": "node scripts/check-dictionary-pronunciation-corrections.cjs",
     "build:sherpa-uk-lexicon": "python3 scripts/build-sherpa-uk-lexicon.py",
@@ -120,7 +120,6 @@
     "expo-sharing": "~58.0.23",
     "expo-speech": "~58.0.4",
     "expo-sqlite": "~58.0.16",
-    "react-native-sherpa-onnx": "0.4.4",
     "uisfx": "^0.4.0"
   }
 }

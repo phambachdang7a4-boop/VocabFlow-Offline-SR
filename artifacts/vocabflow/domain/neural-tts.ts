@@ -1,14 +1,15 @@
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import { Directory, File, Paths } from "expo-file-system";
 import { Platform } from "react-native";
-import type { TtsEngine } from "react-native-sherpa-onnx/tts";
+type TtsEngine = {
+  destroy(): Promise<void>;
+  generateSpeech(
+    text: string,
+    options: { speed: number },
+  ): Promise<{ samples: number[]; sampleRate: number }>;
+};
 
 export type NeuralVoice = "us" | "uk";
-
-const VOICE_ASSET_PATH: Record<NeuralVoice, string> = {
-  us: "models/vits-piper-en-us-kristin",
-  uk: "models/vits-piper-en-gb-northern-male",
-};
 
 let engine: TtsEngine | null = null;
 let engineVoice: NeuralVoice | null = null;
@@ -42,27 +43,8 @@ function enqueue<T>(work: () => Promise<T>): Promise<T> {
   return task;
 }
 
-async function loadEngine(voice: NeuralVoice): Promise<TtsEngine> {
-  if (engine && engineVoice === voice) return engine;
-
-  if (engine) {
-    await engine.destroy();
-    engine = null;
-    engineVoice = null;
-  }
-
-  // Keep the native module out of web runtime evaluation. The APK contains it;
-  // browser preview never attempts to load an Android TurboModule.
-  const { createTTS } = await import("react-native-sherpa-onnx/tts");
-  const loaded = await createTTS({
-    modelPath: { type: "asset", path: VOICE_ASSET_PATH[voice] },
-    modelType: "vits",
-    provider: "cpu",
-    numThreads: 2,
-  });
-  engine = loaded;
-  engineVoice = voice;
-  return loaded;
+async function loadEngine(_voice: NeuralVoice): Promise<TtsEngine> {
+  throw new Error("Neural TTS is disabled in this diagnostic APK.");
 }
 
 function createWav(samples: number[], sampleRate: number): Uint8Array {
