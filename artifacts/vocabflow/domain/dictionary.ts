@@ -117,6 +117,45 @@ export interface DictionaryEntry {
 }
 export interface DictionaryMatches { items: DictionaryMatch[]; hasMore: boolean }
 
+const IPA_VOWELS = new Set(
+  Array.from("iɪeɛæaɑɒɔoʊuʌəɜɐɘɵœɶɯɨʉɤɚɝyø"),
+);
+
+function pronunciationSyllableNuclei(ipa: string): number {
+  let count = 0;
+  let insideNucleus = false;
+  for (const character of ipa.replace(/[ˈˌ]/g, "")) {
+    if (IPA_VOWELS.has(character)) {
+      if (!insideNucleus) count += 1;
+      insideNucleus = true;
+    } else if (character === "\u0329") {
+      if (!insideNucleus) count += 1;
+      insideNucleus = true;
+    } else if (
+      character === "ː" ||
+      (character >= "\u0300" && character <= "\u036f")
+    ) {
+      continue;
+    } else {
+      insideNucleus = false;
+    }
+  }
+  return count;
+}
+
+function pronunciationDisplayKey(
+  ipa: string,
+  region: PronunciationAccent | null,
+): string {
+  const normalized = ipa.trim();
+  if (region !== "uk") return normalized;
+
+  const rhoticEquivalent = normalized.replace(/ɹ/g, "r");
+  return pronunciationSyllableNuclei(rhoticEquivalent) === 1
+    ? rhoticEquivalent.replace(/[ˈˌ]/g, "")
+    : rhoticEquivalent;
+}
+
 export function lookupPrefix(value: string): string {
   return value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en')
     .replace(/[\\%_]/g, '\\$&');
@@ -129,14 +168,20 @@ export function validDictionaryId(id: number): boolean {
 export function formatDictionaryPronunciations(
   pronunciations: DictionaryPronunciation[],
 ): string {
-  const unique = (region: PronunciationAccent | null) => [
-    ...new Set(
-      pronunciations
-        .filter((item) => pronunciationAccent(item.region) === region)
-        .map((item) => item.ipa.trim())
-        .filter(Boolean),
-    ),
-  ];
+  const unique = (region: PronunciationAccent | null) => {
+    const seen = new Set<string>();
+    const values: string[] = [];
+    for (const item of pronunciations) {
+      if (pronunciationAccent(item.region) !== region) continue;
+      const ipa = item.ipa.trim();
+      if (!ipa) continue;
+      const key = pronunciationDisplayKey(ipa, region);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      values.push(ipa);
+    }
+    return values;
+  };
   const us = unique("us");
   const uk = unique("uk");
   const others = pronunciations

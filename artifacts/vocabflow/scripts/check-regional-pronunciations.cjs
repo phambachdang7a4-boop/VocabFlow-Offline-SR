@@ -133,6 +133,46 @@ assert.equal(
 );
 assert.equal(
   dictionaryDomain.formatDictionaryPronunciations([
+    { ipa: "/reɪs/", region: "UK" },
+    { ipa: "/ɹˈeɪs/", region: "BrE" },
+  ]),
+  "Anh-Anh: /reɪs/",
+  "Equivalent UK spellings and redundant monosyllabic stress marks display once.",
+);
+assert.equal(
+  dictionaryDomain.formatDictionaryPronunciations([
+    { ipa: "/ˈeəɹɪŋ/", region: "UK" },
+    { ipa: "/ˈeərɪŋ/", region: "BrE" },
+  ]),
+  "Anh-Anh: /ˈeəɹɪŋ/",
+  "UK /r/ and /ɹ/ notation differences do not create duplicate readings.",
+);
+assert.equal(
+  dictionaryDomain.formatDictionaryPronunciations([
+    { ipa: "/ˌækrəˈbætɪkli/", region: "UK" },
+    { ipa: "/ˌækɹəbˈætɪkli/", region: "BrE" },
+  ]),
+  "Anh-Anh: /ˌækrəˈbætɪkli/ · /ˌækɹəbˈætɪkli/",
+  "Multisyllabic stress variants remain visible for review.",
+);
+assert.equal(
+  dictionaryDomain.formatDictionaryPronunciations([
+    { ipa: "/ˈbʌtn̩/", region: "UK" },
+    { ipa: "/bʌtn̩/", region: "BrE" },
+  ]),
+  "Anh-Anh: /ˈbʌtn̩/ · /bʌtn̩/",
+  "Syllabic consonants count as nuclei, so multisyllabic stress readings remain distinct.",
+);
+assert.equal(
+  dictionaryDomain.formatDictionaryPronunciations([
+    { ipa: "/eɪkt/", region: "US" },
+    { ipa: "/ˈeɪkt/", region: "US" },
+  ]),
+  "Anh-Mỹ: /eɪkt/ · /ˈeɪkt/",
+  "The UK-only equivalence rule does not alter US readings.",
+);
+assert.equal(
+  dictionaryDomain.formatDictionaryPronunciations([
     { ipa: "/teɪk/", region: null },
   ]),
   "/teɪk/",
