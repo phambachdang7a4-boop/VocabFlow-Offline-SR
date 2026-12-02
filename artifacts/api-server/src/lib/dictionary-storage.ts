@@ -17,7 +17,7 @@ export const objectStorageClient = new Storage({
   projectId: "",
 });
 
-export const DICTIONARY_OBJECT_KEY = "vocabflow/dictionary-90c069f0311f2af2.db";
+export const DICTIONARY_OBJECT_KEY = "vocabflow/dictionary-d929267024136f76.db";
 export const AUDIO_DICTIONARY_OBJECT_KEY =
   "vocabflow/audio-dictionary-b3821cbbe15ee0e4.db";
 export const UK_IPA_OBJECT_KEY =

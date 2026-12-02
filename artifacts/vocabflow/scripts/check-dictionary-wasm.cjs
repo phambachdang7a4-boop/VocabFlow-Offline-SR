@@ -123,7 +123,10 @@ const { loadTs, loadDictionaryDomain } = require('./test-support.cjs');
     assert.deepEqual(
       await rows(
         expandedSource,
-        "SELECT COUNT(*) FROM vocabflow_dictionary_provenance WHERE meaning_source_id LIKE 'oewn-2024-gloss+%'",
+        `SELECT COUNT(*)
+         FROM vocabflow_dictionary_provenance AS p
+         JOIN vocabflow_dictionary_sources AS s ON s.source_id = p.source_id
+         WHERE s.meaning_source_id LIKE 'oewn-2024-gloss+%'`,
       ),
       [[DICTIONARY.uniqueTermCount - BASE_DICTIONARY.uniqueTermCount]],
     );

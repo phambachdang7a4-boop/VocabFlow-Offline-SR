@@ -81,6 +81,11 @@ function configFromTs(path, dependencies = {}) {
   if (
     manifest.bytes !== bytes.length ||
     manifest.sha256 !== sha256 ||
+    manifest.databaseSourceTable !== 'vocabflow_dictionary_sources' ||
+    manifest.databaseProvenanceTable !== 'vocabflow_dictionary_provenance' ||
+    manifest.storageOptimization?.provenance !==
+      'normalized source catalog with integer references' ||
+    manifest.storageOptimization?.unusedSourceIndex !== 'omitted' ||
     manifest.rawEnglishWordRows !== DICTIONARY.wordCount ||
     manifest.uniqueNormalizedTerms !== DICTIONARY.uniqueTermCount ||
     manifest.uniqueNormalizedTerms < 200001 ||
@@ -163,7 +168,30 @@ function configFromTs(path, dependencies = {}) {
         "SELECT COUNT(*) AS count FROM pronunciations WHERE region IS NULL OR region NOT IN ('US', 'UK')",
       )
       .get().count;
-    if (integrity.quick_check !== 'ok' || wordCount !== DICTIONARY.wordCount || untaggedIpa !== 0) {
+    const provenanceCount = database
+      .prepare(
+        `SELECT COUNT(*) AS count
+         FROM vocabflow_dictionary_provenance AS p
+         JOIN vocabflow_dictionary_sources AS s ON s.source_id = p.source_id`,
+      )
+      .get().count;
+    const provenanceSourceCount = database
+      .prepare("SELECT COUNT(*) AS count FROM vocabflow_dictionary_sources")
+      .get().count;
+    const sourceIndexCount = database
+      .prepare(
+        `SELECT COUNT(*) AS count FROM sqlite_master
+         WHERE type = 'index' AND name = 'idx_vocabflow_provenance_source'`,
+      )
+      .get().count;
+    if (
+      integrity.quick_check !== 'ok' ||
+      wordCount !== DICTIONARY.wordCount ||
+      untaggedIpa !== 0 ||
+      provenanceCount !== DICTIONARY.wordCount ||
+      provenanceSourceCount !== 2 ||
+      sourceIndexCount !== 0
+    ) {
       throw new Error('Expanded dictionary failed SQLite integrity or IPA-label checks.');
     }
   } finally {

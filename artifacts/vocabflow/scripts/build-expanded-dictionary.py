@@ -272,20 +272,30 @@ def main() -> None:
                     )
 
         db.execute("DELETE FROM pronunciations")
+        db.execute("DROP TABLE IF EXISTS vocabflow_dictionary_provenance")
+        db.execute("DROP TABLE IF EXISTS vocabflow_dictionary_sources")
         db.execute(
             """
-            CREATE TABLE IF NOT EXISTS vocabflow_dictionary_provenance (
-                word_id INTEGER PRIMARY KEY,
+            CREATE TABLE vocabflow_dictionary_sources (
+                source_id INTEGER PRIMARY KEY,
                 term_source_id TEXT NOT NULL,
                 meaning_source_id TEXT NOT NULL,
                 meaning_license TEXT NOT NULL
             )
             """
         )
-        db.execute("DELETE FROM vocabflow_dictionary_provenance")
+        db.execute(
+            """
+            CREATE TABLE vocabflow_dictionary_provenance (
+                word_id INTEGER PRIMARY KEY,
+                source_id INTEGER NOT NULL
+            )
+            """
+        )
 
         pronunciation_rows = []
         provenance_rows = []
+        source_records = {}
         for term in sorted(all_terms):
             pronunciation = ipa_by_term[term]
             term_is_new = term in source_terms
@@ -298,39 +308,42 @@ def main() -> None:
                 meaning_source = "skypediacode-en-vi-dictionary"
                 meaning_license = "CC-BY-SA-4.0"
 
+            source_record = (term_source, meaning_source, meaning_license)
+            source_records[source_record] = None
             for word_id in existing_ids[term]:
                 for ipa in pronunciation["us"]:
                     pronunciation_rows.append((word_id, ipa, "US"))
                 for ipa in pronunciation["uk"]:
                     pronunciation_rows.append((word_id, ipa, "UK"))
-                provenance_rows.append(
-                    (
-                        word_id,
-                        term_source,
-                        meaning_source,
-                        meaning_license,
-                    )
-                )
+                provenance_rows.append((word_id, source_record))
+
+        source_ids = {
+            record: index
+            for index, record in enumerate(sorted(source_records), start=1)
+        }
+        db.executemany(
+            """
+            INSERT INTO vocabflow_dictionary_sources (
+                source_id, term_source_id, meaning_source_id, meaning_license
+            ) VALUES (?, ?, ?, ?)
+            """,
+            [(source_ids[record], *record) for record in sorted(source_records)],
+        )
+        provenance_rows = [
+            (word_id, source_ids[record]) for word_id, record in provenance_rows
+        ]
 
         db.executemany(
             "INSERT INTO pronunciations (word_id, ipa, region) VALUES (?, ?, ?)",
             pronunciation_rows,
         )
         db.executemany(
-            """
-            INSERT INTO vocabflow_dictionary_provenance (
-                word_id, term_source_id, meaning_source_id, meaning_license
-            ) VALUES (?, ?, ?, ?)
-            """,
+            "INSERT INTO vocabflow_dictionary_provenance (word_id, source_id) VALUES (?, ?)",
             provenance_rows,
         )
         db.execute(
             "CREATE INDEX IF NOT EXISTS idx_vocabflow_words_nocase "
             "ON words(word COLLATE NOCASE, id)"
-        )
-        db.execute(
-            "CREATE INDEX IF NOT EXISTS idx_vocabflow_provenance_source "
-            "ON vocabflow_dictionary_provenance(meaning_source_id)"
         )
         db.commit()
         db.execute("VACUUM")
@@ -449,7 +462,12 @@ def main() -> None:
             "usage": usage_summary,
         },
         "ipa": ipa_manifest,
-        "databaseSourceTable": "vocabflow_dictionary_provenance",
+        "databaseSourceTable": "vocabflow_dictionary_sources",
+        "databaseProvenanceTable": "vocabflow_dictionary_provenance",
+        "storageOptimization": {
+            "provenance": "normalized source catalog with integer references",
+            "unusedSourceIndex": "omitted",
+        },
         "distribution": {
             "includedInApk": False,
             "delivery": "consented App Storage download",

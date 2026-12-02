@@ -559,7 +559,8 @@ function adapter(filename, readOnly = false) {
       `SELECT w.id, w.word AS term
        FROM words AS w
        JOIN vocabflow_dictionary_provenance AS p ON p.word_id = w.id
-       WHERE p.meaning_source_id LIKE 'oewn-2024-gloss+%'
+        JOIN vocabflow_dictionary_sources AS s ON s.source_id = p.source_id
+        WHERE s.meaning_source_id LIKE 'oewn-2024-gloss+%'
        ORDER BY w.word COLLATE NOCASE, w.id
        LIMIT 1`,
     )

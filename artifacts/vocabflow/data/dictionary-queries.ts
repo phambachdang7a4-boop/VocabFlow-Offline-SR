@@ -166,10 +166,11 @@ export async function entryInDictionary(db: SQLiteDatabase, id: number, offset =
     meaningLicense: string | null;
   }>(
     `SELECT w.id, w.word AS term,
-            p.meaning_source_id AS meaningSourceId,
-            p.meaning_license AS meaningLicense
+            s.meaning_source_id AS meaningSourceId,
+            s.meaning_license AS meaningLicense
      FROM words AS w
      LEFT JOIN vocabflow_dictionary_provenance AS p ON p.word_id = w.id
+     LEFT JOIN vocabflow_dictionary_sources AS s ON s.source_id = p.source_id
      WHERE w.id = ?`,
     id,
   );
@@ -464,10 +465,11 @@ export async function draftInDictionary(db: SQLiteDatabase, id: number, senseId:
     meaningLicense: string | null;
   }>(
     `SELECT w.id, w.word AS term,
-            p.meaning_source_id AS meaningSourceId,
-            p.meaning_license AS meaningLicense
+            s.meaning_source_id AS meaningSourceId,
+            s.meaning_license AS meaningLicense
      FROM words AS w
      LEFT JOIN vocabflow_dictionary_provenance AS p ON p.word_id = w.id
+     LEFT JOIN vocabflow_dictionary_sources AS s ON s.source_id = p.source_id
      WHERE w.id = ?`,
     id,
   );

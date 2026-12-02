@@ -21,13 +21,13 @@ export const BASE_DICTIONARY_SOURCE = {
 
 export const DICTIONARY = {
   commit: '388adc0826300912e5b0311c089e0e70494b065f',
-  sha256: '90c069f0311f2af25982e147fe106be53a53330a36abac57f29142915bbe2c2d',
-  bytes: 127090688,
+  sha256: 'd929267024136f760194a707c55b1637ff3f20d055b7ca97e8125638c2dbc5d8',
+  bytes: 105816064,
   wordCount: 200385,
   uniqueTermCount: 200294,
   definitionCount: 239255,
   linkCount: 272103,
-  objectKey: 'vocabflow/dictionary-90c069f0311f2af2.db',
+  objectKey: 'vocabflow/dictionary-d929267024136f76.db',
   repository: 'https://github.com/skypediacode/english-vietnamese-dictionary',
 } as const;
 

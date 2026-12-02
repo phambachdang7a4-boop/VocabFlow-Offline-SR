@@ -5,8 +5,8 @@
     "embeddedInApk": false,
     "delivery": "consented App Storage download",
     "sourceSha256": "2b65bea9577c2a4149caa90940c806f321d1c6cfac503ed8bbd9f93e43a0033a",
-    "bytes": 127090688,
-    "sha256": "90c069f0311f2af25982e147fe106be53a53330a36abac57f29142915bbe2c2d",
+    "bytes": 105816064,
+    "sha256": "d929267024136f760194a707c55b1637ff3f20d055b7ca97e8125638c2dbc5d8",
     "wordCount": 200385,
     "uniqueTermCount": 200294,
     "pronunciationCoverage": {
@@ -14,7 +14,7 @@
       "uk": 200385
     },
     "manifestFile": "dictionary-source-manifest.json",
-    "manifestSha256": "b8702ec07d7f37593f6283ab83308aec9e762288cf66d98739323c3c8124d8dd"
+    "manifestSha256": "5e960fedd0a78142d0837097bf8d81bf0a3655b8866bc206430dc06b34f41712"
   },
   "courses": {
     "filename": "vocabflow-courses.coursepack",

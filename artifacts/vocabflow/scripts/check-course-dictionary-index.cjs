@@ -152,8 +152,13 @@ function normalizeTerm(term) {
     );
     CREATE TABLE vocabflow_dictionary_provenance (
       word_id INTEGER PRIMARY KEY,
-      meaning_source_id TEXT,
-      meaning_license TEXT
+      source_id INTEGER NOT NULL
+    );
+    CREATE TABLE vocabflow_dictionary_sources (
+      source_id INTEGER PRIMARY KEY,
+      term_source_id TEXT NOT NULL,
+      meaning_source_id TEXT NOT NULL,
+      meaning_license TEXT NOT NULL
     );
   `);
 
