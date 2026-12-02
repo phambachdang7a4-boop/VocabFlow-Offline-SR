@@ -1,7 +1,9 @@
 import {
   backupDatabaseAsync,
+  defaultDatabaseDirectory,
   deleteDatabaseAsync,
   deserializeDatabaseAsync,
+  importDatabaseFromAssetAsync,
   openDatabaseAsync,
   type SQLiteDatabase,
 } from "expo-sqlite";
@@ -46,7 +48,28 @@ import type { DictionaryPartOfSpeech } from "../domain/dictionary";
 import { openDatabaseSafely, storageFailureMessage } from "./sqlite-connection";
 
 const filename = `vocabflow-dictionary-${DICTIONARY.sha256.slice(0, 16)}.db`;
+const bundledDictionaryAsset = require("../assets/offline/vocabflow-dictionary.db");
 const DICTIONARY_DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024;
+
+async function installBundledDictionaryIfMissing(
+  onStage?: (stage: DictionaryStage) => void,
+  onProgress?: (bytesWritten: number, totalBytes: number) => void,
+): Promise<void> {
+  if (Platform.OS !== "android") return;
+  if (!defaultDatabaseDirectory) {
+    throw new Error("Không tìm thấy thư mục SQLite để cài từ điển trong APK.");
+  }
+
+  const databaseFile = new File(defaultDatabaseDirectory, filename);
+  if (databaseFile.exists) return;
+
+  onStage?.("importing");
+  await importDatabaseFromAssetAsync(filename, {
+    assetId: bundledDictionaryAsset,
+  });
+  onProgress?.(DICTIONARY.bytes, DICTIONARY.bytes);
+}
+
 function dictionaryContentRevision(
   courseIndex: DictionaryCourseIndex | null,
 ): string {
@@ -257,6 +280,7 @@ async function initialize(
   onProgress?: (bytesWritten: number, totalBytes: number) => void,
 ): Promise<SQLiteDatabase> {
   onStage?.("checking");
+  await installBundledDictionaryIfMissing(onStage, onProgress);
   const db = await openDatabaseSafely(() => openDatabaseAsync(filename));
   const courseBundle = await getOfflineCourseBundle().catch(() => null);
   const courseIndex = courseBundle?.dictionaryIndex ?? null;
@@ -294,7 +318,48 @@ async function initialize(
           "SELECT source_hash, example_revision, dictionary_word_count FROM vocabflow_dictionary_meta LIMIT 1",
         )
       : null;
-    if (cached?.source_hash !== DICTIONARY.sha256) {
+    if (
+      cached?.source_hash !== DICTIONARY.sha256 &&
+      Platform.OS === "android" &&
+      !table &&
+      hasExistingWords
+    ) {
+      // A new Android install copied this exact, build-verified SQLite asset
+      // from the APK. Finish local migrations without requiring a network.
+      deleteCacheOnFailure = true;
+      onStage?.("validating-import");
+      const check = await db.getFirstAsync<{ quick_check: string }>(
+        "PRAGMA quick_check",
+      );
+      if (check?.quick_check !== "ok")
+        throw new Error("Kho từ điển trong APK bị lỗi.");
+      onStage?.("updating-content");
+      await applyExampleUpdates(db);
+      await applyLocalDictionaryAdditions(db);
+      await applyInstalledCourseIndex(db, courseBundle, onStage);
+      await db.execAsync(
+        "CREATE INDEX IF NOT EXISTS idx_vocabflow_words_nocase ON words(word COLLATE NOCASE, id);",
+      );
+      const count = await db.getFirstAsync<{ count: number }>(
+        "SELECT COUNT(*) AS count FROM words",
+      );
+      if (!count || count.count < DICTIONARY.wordCount)
+        throw new Error("Số lượng từ trong APK không khớp phiên bản.");
+      await db.withTransactionAsync(async () => {
+        await db.execAsync(`CREATE TABLE IF NOT EXISTS vocabflow_dictionary_meta (
+          source_hash TEXT NOT NULL,
+          example_revision TEXT NOT NULL DEFAULT '',
+          dictionary_word_count INTEGER NOT NULL DEFAULT 0
+        ); DELETE FROM vocabflow_dictionary_meta;`);
+        await db.runAsync(
+          "INSERT INTO vocabflow_dictionary_meta (source_hash, example_revision, dictionary_word_count) VALUES (?, ?, ?)",
+          DICTIONARY.sha256,
+          contentRevision,
+          count.count,
+        );
+      });
+      deleteCacheOnFailure = false;
+    } else if (cached?.source_hash !== DICTIONARY.sha256) {
       if (!allowDownload) {
         onStage?.("awaiting-consent");
         throw new DictionaryDownloadConsentRequired();

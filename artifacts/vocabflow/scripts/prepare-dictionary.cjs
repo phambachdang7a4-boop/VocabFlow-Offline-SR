@@ -122,11 +122,12 @@ function configFromTs(path, dependencies = {}) {
     manifest.meanings?.outputSha256 !== meaningSha256 ||
     manifest.meanings?.usageBytes !== usageBytes.length ||
     manifest.meanings?.usageSha256 !== usageSha256 ||
-    manifest.distribution?.includedInApk !== false ||
+    manifest.distribution?.includedInApk !== true ||
     manifest.distribution?.objectKey !== DICTIONARY.objectKey ||
+    manifest.distribution?.requiresNetworkForInitialInstall !== false ||
     manifest.distribution?.cachedForOfflineUse !== true ||
     projectManifestSha256 !== generatedManifestSha256 ||
-    bundleManifest.dictionary?.embeddedInApk !== false ||
+    bundleManifest.dictionary?.embeddedInApk !== true ||
     bundleManifest.dictionary?.bytes !== bytes.length ||
     bundleManifest.dictionary?.sha256 !== sha256 ||
     bundleManifest.dictionary?.uniqueTermCount !== DICTIONARY.uniqueTermCount ||

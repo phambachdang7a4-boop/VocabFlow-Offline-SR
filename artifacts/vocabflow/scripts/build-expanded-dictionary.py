@@ -469,10 +469,10 @@ def main() -> None:
             "unusedSourceIndex": "omitted",
         },
         "distribution": {
-            "includedInApk": False,
-            "delivery": "consented App Storage download",
+            "includedInApk": True,
+            "delivery": "bundled SQLite asset in Android APK",
             "objectKey": f"vocabflow/dictionary-{sha256_file(OUTPUT_DB)[:16]}.db",
-            "requiresNetworkForInitialInstall": True,
+            "requiresNetworkForInitialInstall": False,
             "cachedForOfflineUse": True,
         },
     }
@@ -486,8 +486,8 @@ def main() -> None:
     bundle["formatVersion"] = 2
     bundle["dictionary"] = {
         "filename": OUTPUT_DB.name,
-        "embeddedInApk": False,
-        "delivery": "consented App Storage download",
+        "embeddedInApk": True,
+        "delivery": "bundled SQLite asset in Android APK",
         "sourceSha256": report["base"]["sha256"],
         "bytes": report["bytes"],
         "sha256": report["sha256"],

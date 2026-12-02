@@ -135,10 +135,10 @@
     "unusedSourceIndex": "omitted"
   },
   "distribution": {
-    "includedInApk": false,
-    "delivery": "consented App Storage download",
+    "includedInApk": true,
+    "delivery": "bundled SQLite asset in Android APK",
     "objectKey": "vocabflow/dictionary-d929267024136f76.db",
-    "requiresNetworkForInitialInstall": true,
+    "requiresNetworkForInitialInstall": false,
     "cachedForOfflineUse": true
   }
 }

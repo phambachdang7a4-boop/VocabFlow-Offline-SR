@@ -2,7 +2,7 @@
   "expo": {
     "name": "VocabFlow",
     "slug": "vocabflow",
-    "version": "1.0.0",
+    "version": "1.09",
     "orientation": "portrait",
     "icon": "./assets/images/corvi-app-icon.png",
     "scheme": "vocabflow",
@@ -16,6 +16,7 @@
       "supportsTablet": false
     },
     "android": {
+      "versionCode": 17,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/corvi-app-icon.png",
         "backgroundColor": "#1E2130"
@@ -33,7 +34,8 @@
       "expo-secure-store",
       "expo-web-browser",
       "expo-sharing",
-      "expo-asset"
+      "expo-asset",
+      "./plugins/with-android-phone-architectures"
     ],
     "experiments": {
       "typedRoutes": true,
