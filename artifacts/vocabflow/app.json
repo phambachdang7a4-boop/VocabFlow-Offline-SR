@@ -2,7 +2,7 @@
   "expo": {
     "name": "VocabFlow",
     "slug": "vocabflow",
-    "version": "1.13",
+    "version": "1.14",
     "orientation": "portrait",
     "icon": "./assets/images/corvi-app-icon.png",
     "scheme": "vocabflow",
@@ -16,7 +16,7 @@
       "supportsTablet": false
     },
     "android": {
-      "versionCode": 21,
+      "versionCode": 22,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/corvi-app-icon.png",
         "backgroundColor": "#1E2130"
@@ -35,12 +35,14 @@
       "expo-web-browser",
       "expo-sharing",
       "expo-asset",
-      "./plugins/with-android-phone-architectures",
-      "./plugins/with-android-neural-voices"
+      "./plugins/with-android-phone-architectures"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "autolinking": {
+      "exclude": ["react-native-sherpa-onnx"]
     },
     "extra": {
       "eas": {
