@@ -67,6 +67,7 @@ import {
   deleteOfflineCourseData,
   downloadOfflineCourseData,
   getOfflineCourseDataStatus,
+  installBundledOfflineCourseData,
 } from "@/data/offline-course-data";
 import { OFFLINE_COURSE_DATA } from "@/domain/course-data-package";
 
@@ -269,7 +270,12 @@ export default function SettingsScreen() {
     if (offlineBusy || syncBusy) return;
     setOfflineError(null);
     setOfflineAction("course-data-download");
-    setOfflineStage("Đang tải gói khóa học");
+    const installingFromApk = Platform.OS === "android";
+    setOfflineStage(
+      installingFromApk
+        ? "Đang cài gói khóa học từ APK"
+        : "Đang tải gói khóa học",
+    );
     const controller = new AbortController();
     courseDownloadController.current = controller;
     setOfflineProgress({
@@ -277,16 +283,25 @@ export default function SettingsScreen() {
       totalBytes: OFFLINE_COURSE_DATA.bytes,
     });
     try {
-      await downloadOfflineCourseData(
+      const installCourseData = installingFromApk
+        ? installBundledOfflineCourseData
+        : downloadOfflineCourseData;
+      await installCourseData(
         (bytesWritten, totalBytes) =>
           setOfflineProgress({ bytesWritten, totalBytes }),
         controller.signal,
         (stage) => {
           const stageText = {
-            downloading: "Đang tải gói khóa học",
-            verifying: "Đang xác minh gói khóa học",
+            downloading: installingFromApk
+              ? "Đang đọc gói khóa học trong APK"
+              : "Đang tải gói khóa học",
+            verifying: installingFromApk
+              ? "Đang xác minh gói khóa học trong APK"
+              : "Đang xác minh gói khóa học",
             validating: "Đang kiểm tra nội dung khóa học",
-            saving: "Đang lưu gói khóa học",
+            saving: installingFromApk
+              ? "Đang cài gói khóa học trên máy"
+              : "Đang lưu gói khóa học",
           } as const;
           setOfflineStage(stageText[stage]);
         },
@@ -315,7 +330,11 @@ export default function SettingsScreen() {
     } catch (cause) {
       if (controller.signal.aborted) {
         setOfflineError(null);
-        setOfflineStage("Đã dừng tải gói khóa học");
+        setOfflineStage(
+          installingFromApk
+            ? "Đã dừng cài gói khóa học"
+            : "Đã dừng tải gói khóa học",
+        );
       } else {
         setOfflineError(
           cause instanceof Error
@@ -1657,11 +1676,15 @@ Nội dung tệp:
                 style={[styles.appearanceDetail, { color: c.mutedForeground }]}
               >
                 {courseDataStatus === "installed"
-                  ? `Đã tải · ${sizeLabel(courseDataBytes)} · ${OFFLINE_COURSE_DATA.courseCount} khóa học`
+                  ? `${Platform.OS === "android" ? "Sẵn dùng offline" : "Đã tải"} · ${sizeLabel(courseDataBytes)} · ${OFFLINE_COURSE_DATA.courseCount} khóa học`
                   : courseDataStatus === "damaged"
-                    ? "Gói bị lỗi hoặc thiếu · cần tải lại"
+                    ? Platform.OS === "android"
+                      ? "Gói lỗi hoặc thiếu · khôi phục từ APK"
+                      : "Gói bị lỗi hoặc thiếu · cần tải lại"
                     : courseDataStatus === "updateAvailable"
-                      ? "Có phiên bản mới · cập nhật gói khóa học"
+                      ? Platform.OS === "android"
+                        ? "Có phiên bản mới · cập nhật từ APK"
+                        : "Có phiên bản mới · cập nhật gói khóa học"
                     : courseDataStatus === "unavailable"
                       ? "Không thể lưu khóa học offline trên nền tảng này"
                       : courseDataStatus === "checking"
@@ -1673,8 +1696,9 @@ Nội dung tệp:
             </View>
           </View>
           <Text style={[styles.appearanceDetail, { color: c.mutedForeground }]}>
-            Tải một lần để học ngoại tuyến. Xóa gói này không xóa tiến độ bài
-            học, từ đã lưu hay lịch ôn.
+            {Platform.OS === "android"
+              ? "Gói được cài từ APK để học ngoại tuyến, không cần mạng. Xóa gói không xóa tiến độ bài học, từ đã lưu hay lịch ôn."
+              : "Tải một lần để học ngoại tuyến. Xóa gói này không xóa tiến độ bài học, từ đã lưu hay lịch ôn."}
           </Text>
           <View style={styles.offlineActions}>
             <Button
@@ -1685,12 +1709,18 @@ Nội dung tệp:
                   : courseDataStatus === "installed"
                   ? "Đã cài"
                    : courseDataStatus === "damaged"
-                     ? "Tải lại"
+                     ? Platform.OS === "android"
+                       ? "Khôi phục từ APK"
+                       : "Tải lại"
                      : courseDataStatus === "updateAvailable"
-                       ? "Cập nhật"
-                    : courseDataBytes > 0
-                      ? "Tiếp tục tải"
-                      : "Tải gói"
+                       ? Platform.OS === "android"
+                         ? "Cập nhật từ APK"
+                         : "Cập nhật"
+                    : Platform.OS === "android"
+                      ? "Cài từ APK"
+                      : courseDataBytes > 0
+                        ? "Tiếp tục tải"
+                        : "Tải gói"
               }
               icon={
                 offlineAction === "course-data-download"

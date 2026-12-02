@@ -30,6 +30,7 @@ import {
   TOEIC_TOPIC_COURSE_ID,
 } from "@/domain/course-ids";
 import {
+  ensureBundledOfflineCourseData,
   getOfflineCourseBundle,
   type OfflineCourseBundle,
   type OfflineCourseEntry,
@@ -379,6 +380,7 @@ export default function CoursesScreen() {
   const refreshCourseBundle = useCallback(async () => {
     setCourseDataStatus("checking");
     try {
+      await ensureBundledOfflineCourseData();
       const bundle = await getOfflineCourseBundle();
       setCourseBundle(bundle);
       setCourseDataStatus(bundle ? "installed" : "missing");

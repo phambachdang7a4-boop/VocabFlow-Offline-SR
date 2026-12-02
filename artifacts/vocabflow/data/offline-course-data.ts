@@ -1,9 +1,11 @@
 import { sha256 } from "@noble/hashes/sha2.js";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Directory, File, FileMode, Paths } from "expo-file-system";
 import { Platform } from "react-native";
 import type { DictionaryCourseIndex } from "../domain/dictionary";
 import { setOfflineCourseExampleTranslations } from "../domain/review-result-details";
 import { publicDataAssetUrl } from "../domain/public-data-asset-url";
+import { readBundledCoursePackage } from "./bundled-course-package";
 import {
   OFFLINE_COURSE_DATA,
   OFFLINE_COURSE_DATA_CHUNK_BYTES,
@@ -73,11 +75,14 @@ export type OfflineCourseDataDownloadStage =
   | "saving";
 
 let activeDownload = false;
+let bundledCourseInstallPromise: Promise<void> | undefined;
 let installedBundle:
   | { fileSize: number; data: OfflineCourseBundle }
   | undefined;
 let indexedDbConnection: Promise<IDBDatabase> | undefined;
 const COURSE_CHUNK_TIMEOUT_MS = 20_000;
+const BUNDLED_COURSE_DATA_OPT_OUT_KEY =
+  `vocabflow.offline-course-opt-out.${OFFLINE_COURSE_DATA.sha256}`;
 
 function isValidCourseBundle(value: unknown): value is OfflineCourseBundle {
   if (!value || typeof value !== "object") return false;
@@ -154,6 +159,13 @@ function nativePartialFile(): File {
   return new File(
     Paths.document,
     `${OFFLINE_COURSE_DATA.filename}.download`,
+  );
+}
+
+function nativeBundledStagingFile(): File {
+  return new File(
+    Paths.document,
+    `${OFFLINE_COURSE_DATA.filename}.bundled`,
   );
 }
 
@@ -278,6 +290,88 @@ async function readInstalledBundle(
   return bundle;
 }
 
+export async function installBundledOfflineCourseData(
+  onProgress?: (bytesWritten: number, totalBytes: number) => void,
+  signal?: AbortSignal,
+  onStage?: (stage: OfflineCourseDataDownloadStage) => void,
+): Promise<void> {
+  if (Platform.OS !== "android") {
+    throw new Error("Cài khóa học từ APK chỉ khả dụng trên Android.");
+  }
+  if (activeDownload) {
+    throw new Error("Đang xử lý gói khóa học. Hãy đợi.");
+  }
+
+  activeDownload = true;
+  const stagingFile = nativeBundledStagingFile();
+  try {
+    if (signal?.aborted) throw new Error("Đã hủy cài gói khóa học.");
+    onProgress?.(0, OFFLINE_COURSE_DATA.bytes);
+    onStage?.("verifying");
+    const bytes = await readBundledCoursePackage();
+    if (
+      bytes.byteLength !== OFFLINE_COURSE_DATA.bytes ||
+      sha256Hex(bytes) !== OFFLINE_COURSE_DATA.sha256
+    ) {
+      throw new Error("Gói khóa học trong APK không đúng phiên bản.");
+    }
+
+    onStage?.("validating");
+    const bundle = await readInstalledBundle(bytes, true);
+    if (signal?.aborted) throw new Error("Đã hủy cài gói khóa học.");
+
+    onStage?.("saving");
+    const directory = new Directory(Paths.document);
+    if (!directory.exists) directory.create({ intermediates: true });
+    if (stagingFile.exists) stagingFile.delete();
+    stagingFile.create({ intermediates: true, overwrite: true });
+    const handle = stagingFile.open(FileMode.WriteOnly);
+    try {
+      await handle.writeBytes(bytes);
+    } finally {
+      handle.close();
+    }
+    if (
+      stagingFile.size !== OFFLINE_COURSE_DATA.bytes ||
+      (await stagingFile.digest("SHA-256")).toLowerCase() !==
+        OFFLINE_COURSE_DATA.sha256
+    ) {
+      throw new Error("Không thể lưu đầy đủ gói khóa học từ APK.");
+    }
+    if (signal?.aborted) throw new Error("Đã hủy cài gói khóa học.");
+
+    const destination = nativePackageFile();
+    if (destination.exists) destination.delete();
+    await stagingFile.move(destination);
+    await AsyncStorage.removeItem(BUNDLED_COURSE_DATA_OPT_OUT_KEY);
+    installedBundle = { fileSize: bytes.byteLength, data: bundle };
+    onProgress?.(bytes.byteLength, bytes.byteLength);
+  } catch (error) {
+    if (stagingFile.exists) stagingFile.delete();
+    throw error;
+  } finally {
+    activeDownload = false;
+  }
+}
+
+export async function ensureBundledOfflineCourseData(): Promise<void> {
+  if (Platform.OS !== "android" || nativePackageFile().exists) return;
+  if (
+    (await AsyncStorage.getItem(BUNDLED_COURSE_DATA_OPT_OUT_KEY)) === "1"
+  ) {
+    return;
+  }
+  if (!bundledCourseInstallPromise && activeDownload) return;
+  if (!bundledCourseInstallPromise) {
+    bundledCourseInstallPromise = installBundledOfflineCourseData().finally(
+      () => {
+        bundledCourseInstallPromise = undefined;
+      },
+    );
+  }
+  await bundledCourseInstallPromise;
+}
+
 export async function getOfflineCourseBundle(): Promise<OfflineCourseBundle | null> {
   if (
     installedBundle?.fileSize === OFFLINE_COURSE_DATA.bytes
@@ -345,6 +439,7 @@ export async function getOfflineCourseDataStatus(): Promise<{
       return { state: "installed", bytes: bundle.byteLength };
     }
 
+    await ensureBundledOfflineCourseData();
     const file = nativePackageFile();
     if (!file.exists) {
       const partial = nativePartialFile();
@@ -641,6 +736,9 @@ export async function deleteOfflineCourseData(): Promise<void> {
   }
   const current = nativePackageFile();
   const partial = nativePartialFile();
+  if (Platform.OS === "android") {
+    await AsyncStorage.setItem(BUNDLED_COURSE_DATA_OPT_OUT_KEY, "1");
+  }
   if (current.exists) current.delete();
   if (partial.exists) partial.delete();
 }
