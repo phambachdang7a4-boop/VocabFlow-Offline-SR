@@ -11,7 +11,8 @@
     "check:expanded-dictionary-inputs": "node scripts/check-expanded-dictionary-inputs.mjs",
     "check:embedded-dictionary": "node scripts/check-embedded-dictionary.cjs",
     "build:expanded-dictionary": "python3 scripts/build-expanded-dictionary.py",
-    "check:speech": "node scripts/check-speech.cjs",
+    "check:speech": "node scripts/check-speech.cjs && python3 scripts/build-sherpa-uk-lexicon.py --check && node scripts/check-neural-voices.cjs",
+    "build:sherpa-uk-lexicon": "python3 scripts/build-sherpa-uk-lexicon.py",
     "check:sound-effects": "node scripts/check-sound-effects.cjs",
     "check:tab-music": "node scripts/check-tab-background-music.cjs",
     "check:pan-loading": "node scripts/check-pan-loading.cjs",
@@ -103,6 +104,7 @@
   },
   "dependencies": {
     "@clerk/expo": "^4.15.1",
+    "@dr.pogodin/react-native-fs": "2.41.0",
     "@noble/hashes": "^2.4.0",
     "expo-application": "~58.1.2",
     "expo-asset": "~58.0.21",
@@ -116,6 +118,7 @@
     "expo-sharing": "~58.0.23",
     "expo-speech": "~58.0.4",
     "expo-sqlite": "~58.0.16",
+    "react-native-sherpa-onnx": "0.4.4",
     "uisfx": "^0.4.0"
   }
 }

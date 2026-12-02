@@ -4,6 +4,11 @@ import {
   playOfflineDictionaryAudio,
   stopOfflineAudioPlayback,
 } from "@/data/offline-audio";
+import {
+  speakNeuralWord,
+  stopNeuralSpeech,
+  type NeuralVoice,
+} from "@/domain/neural-tts";
 
 let activeRequest = 0;
 
@@ -44,14 +49,15 @@ function showSpeechError() {
 
 function showOfflineAudioError() {
   Alert.alert(
-    "Không phát được audio offline",
-    "Từ này chưa có bản ghi hoặc tệp audio bị lỗi. TTS Android sẽ không được dùng làm dự phòng.",
+    "Không phát được âm thanh ngoại tuyến",
+    "Giọng neural không phát được từ này. App không dùng Android TTS làm dự phòng.",
   );
 }
 
 export async function stopSpeaking(): Promise<void> {
   activeRequest += 1;
   stopOfflineAudioPlayback();
+  stopNeuralSpeech();
   try {
     await Speech.stop();
   } catch {
@@ -63,6 +69,7 @@ export async function speakWord(
   word: string,
   slowRead = false,
   dictionaryEntryId?: number | null,
+  voice: NeuralVoice = "us",
 ): Promise<void> {
   const text = word.trim();
   if (!text) return;
@@ -70,16 +77,31 @@ export async function speakWord(
 
   try {
     stopOfflineAudioPlayback();
+    stopNeuralSpeech();
     await Speech.stop();
     if (request !== activeRequest) return;
 
-    if (!slowRead && Platform.OS === "android") {
-      const played =
+    if (Platform.OS === "android") {
+      const played = await speakNeuralWord(
+        text,
+        voice,
+        slowRead ? 0.75 : 1,
+        () => {
+          if (request === activeRequest) showOfflineAudioError();
+        },
+      );
+      if (request !== activeRequest || played) return;
+
+      if (
+        !slowRead &&
         dictionaryEntryId != null &&
         (await playOfflineDictionaryAudio(dictionaryEntryId, () => {
           if (request === activeRequest) showOfflineAudioError();
-        }));
-      if (request !== activeRequest || played) return;
+        }))
+      ) {
+        return;
+      }
+      if (request !== activeRequest) return;
       showOfflineAudioError();
       return;
     }

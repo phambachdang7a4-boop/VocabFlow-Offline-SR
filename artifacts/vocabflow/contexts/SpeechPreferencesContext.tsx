@@ -22,6 +22,7 @@ interface SpeechPreferencesValue extends SpeechPreferences {
   error: string | null;
   setAutoRead: (enabled: boolean) => Promise<void>;
   setSlowRead: (enabled: boolean) => Promise<void>;
+  setVoice: (voice: SpeechPreferences["voice"]) => Promise<void>;
   speakWord: (word: string, dictionaryEntryId?: number | null) => Promise<void>;
   stopSpeaking: () => Promise<void>;
   retryLoad: () => Promise<void>;
@@ -101,10 +102,18 @@ export function SpeechPreferencesProvider({
     (enabled: boolean) => update({ ...preferences, slowRead: enabled }),
     [preferences, update],
   );
+  const setVoice = useCallback(
+    async (voice: SpeechPreferences["voice"]) => {
+      if (voice === preferences.voice) return;
+      await stopSpeaking();
+      await update({ ...preferences, voice });
+    },
+    [preferences, update],
+  );
   const speakWord = useCallback(
     (word: string, dictionaryEntryId?: number | null) =>
-      speak(word, preferences.slowRead, dictionaryEntryId),
-    [preferences.slowRead],
+      speak(word, preferences.slowRead, dictionaryEntryId, preferences.voice),
+    [preferences.slowRead, preferences.voice],
   );
   const value = useMemo(
     () => ({
@@ -114,6 +123,7 @@ export function SpeechPreferencesProvider({
       error,
       setAutoRead,
       setSlowRead,
+      setVoice,
       speakWord,
       stopSpeaking,
       retryLoad,
@@ -125,6 +135,7 @@ export function SpeechPreferencesProvider({
       error,
       setAutoRead,
       setSlowRead,
+      setVoice,
       speakWord,
       retryLoad,
     ],

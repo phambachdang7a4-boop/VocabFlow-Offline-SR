@@ -719,8 +719,8 @@ export default function SettingsScreen() {
           ÂM THANH
         </Text>
         <Text style={[styles.appearanceHint, { color: c.mutedForeground }]}>
-          Ưu tiên audio từ điển offline nếu đã cài; nếu chưa, dùng giọng tiếng
-          Anh có sẵn trên điện thoại. Dữ liệu không được tải lên mạng.
+          Phát âm dùng giọng neural tích hợp trong APK, không cần mạng. Gói audio
+          từ điển là tùy chọn; app không dùng Android TTS làm dự phòng.
         </Text>
         <View
           style={[
@@ -733,6 +733,82 @@ export default function SettingsScreen() {
           ]}
         >
           <MaterialSheen radius={c.radius} />
+          <View
+            style={[
+              styles.speechVoicePicker,
+              { borderBottomWidth: 1, borderBottomColor: c.border },
+            ]}
+          >
+            <View style={styles.speechText}>
+              <Text style={[styles.appearanceTitle, { color: c.foreground }]}>
+                Giọng neural
+              </Text>
+              <Text
+                style={[styles.appearanceDetail, { color: c.mutedForeground }]}
+              >
+                Chọn giọng dùng khi tra và ôn từ.
+              </Text>
+            </View>
+            <View style={styles.speechVoiceOptions}>
+              {([
+                { id: "us", title: "Nữ · Mỹ", detail: "Kristin" },
+                { id: "uk", title: "Nam · Anh", detail: "Northern English" },
+              ] as const).map((option) => {
+                const selected = speech.voice === option.id;
+                return (
+                  <Pressable
+                    key={option.id}
+                    testID={`speech-voice-${option.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${option.title}, ${option.detail}`}
+                    accessibilityState={{
+                      selected,
+                      disabled: !speech.ready || speech.saving,
+                    }}
+                    disabled={!speech.ready || speech.saving}
+                    onPress={() => {
+                      void speech.setVoice(option.id);
+                    }}
+                    style={[
+                      styles.speechVoiceOption,
+                      {
+                        backgroundColor: selected ? c.primary : c.card,
+                        borderColor: selected ? c.primary : c.border,
+                        opacity: !speech.ready || speech.saving ? 0.55 : 1,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.speechVoiceTitle,
+                        {
+                          color: selected ? c.primaryForeground : c.foreground,
+                        },
+                      ]}
+                    >
+                      {option.title}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.appearanceDetail,
+                        {
+                          color: selected
+                            ? c.primaryForeground
+                            : c.mutedForeground,
+                        },
+                      ]}
+                    >
+                      {option.detail}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={[styles.appearanceDetail, { color: c.mutedForeground }]}>
+              Giọng Mỹ: dữ liệu Public Domain (LibriVox). Giọng Anh: CC BY-SA 4.0.
+              Lần phát đầu có thể cần vài giây để khởi tạo.
+            </Text>
+          </View>
           <View style={styles.speechRow}>
             <View style={styles.speechText}>
               <Text style={[styles.appearanceTitle, { color: c.foreground }]}>
@@ -1719,7 +1795,7 @@ Nội dung tệp:
             </View>
             <View style={styles.offlineResourceText}>
               <Text style={[styles.appearanceTitle, { color: c.foreground }]}>
-                Audio phát âm
+                Gói audio dự phòng
               </Text>
               <Text
                 testID="offline-audio-status"
@@ -1930,6 +2006,18 @@ const styles = StyleSheet.create({
   appearanceTitle: { fontFamily: F.b, fontSize: 16 },
   appearanceDetail: { fontFamily: F.r, fontSize: 12, lineHeight: 17 },
   speechGroup: { borderWidth: 1, overflow: "hidden" },
+  speechVoicePicker: { padding: 14, gap: 10 },
+  speechVoiceOptions: { flexDirection: "row", gap: 8 },
+  speechVoiceOption: {
+    flex: 1,
+    minHeight: 58,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    justifyContent: "center",
+  },
+  speechVoiceTitle: { fontFamily: F.b, fontSize: 13 },
   offlineCard: { borderWidth: 1, padding: 14, gap: 12, overflow: "hidden" },
   offlineResource: { flexDirection: "row", alignItems: "center", gap: 12 },
   offlineIcon: {

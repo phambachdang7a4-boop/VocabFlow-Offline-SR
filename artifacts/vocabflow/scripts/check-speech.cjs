@@ -20,6 +20,9 @@ const calls = [];
 let platformOS = "android";
 let offlineAudioResult = false;
 let offlineAudioErrorCallback = null;
+let neuralAudioResult = false;
+let neuralAudioErrorCallback = null;
+const neuralCalls = [];
 let voices = [{ language: "en-US", identifier: "english", name: "English" }];
 const speechModule = {
   async stop() {
@@ -45,6 +48,14 @@ const speech = loadTs(join(__dirname, "../domain/speech.ts"), {
     },
     stopOfflineAudioPlayback: () => {},
   },
+  "@/domain/neural-tts": {
+    speakNeuralWord: async (text, voice, speed, onPlaybackError) => {
+      neuralCalls.push(["speak", text, voice, speed]);
+      neuralAudioErrorCallback = onPlaybackError ?? null;
+      return neuralAudioResult;
+    },
+    stopNeuralSpeech: () => neuralCalls.push(["stop"]),
+  },
   "react-native": {
     Alert: { alert: (...args) => alerts.push(args) },
     Linking: {
@@ -65,8 +76,18 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   assert.deepEqual(await preferences.readSpeechPreferences(), {
     autoRead: true,
     slowRead: false,
+    voice: "us",
   });
-  const next = { autoRead: false, slowRead: true };
+  values.set(
+    preferences.SPEECH_PREFERENCES_KEY,
+    JSON.stringify({ autoRead: true, slowRead: false }),
+  );
+  assert.equal(
+    (await preferences.readSpeechPreferences()).voice,
+    "us",
+    "Existing installs without a voice preference migrate to US.",
+  );
+  const next = { autoRead: false, slowRead: true, voice: "uk" };
   await preferences.writeSpeechPreferences(next);
   assert.deepEqual(
     await preferences.readSpeechPreferences(),
@@ -74,28 +95,31 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
     "Preferences persist across launches",
   );
   await assert.rejects(
-    preferences.writeSpeechPreferences({ autoRead: "yes", slowRead: false }),
+    preferences.writeSpeechPreferences({
+      autoRead: "yes",
+      slowRead: false,
+      voice: "uk",
+    }),
     /không hợp lệ/,
   );
   values.set(preferences.SPEECH_PREFERENCES_KEY, "{broken");
   await assert.rejects(preferences.readSpeechPreferences(), SyntaxError);
   values.clear();
 
-  await speech.speakWord("  hello  ", false, 123);
-  assert.deepEqual(
-    calls.slice(0, 2).map((call) => call[0]),
-    ["stop", "offline"],
-  );
+  await speech.speakWord("  hello  ", false, 123, "uk");
+  assert.deepEqual(neuralCalls.at(-1), ["speak", "hello", "uk", 1]);
+  assert.equal(calls.some((call) => call[0] === "offline"), true);
   assert.equal(
     alerts.length,
     1,
-    "Missing offline audio is reported instead of falling back to Android TTS",
+    "Missing neural and offline audio are reported instead of using Android TTS",
   );
-  assert.match(alerts[0][0], /audio offline/);
+  assert.match(alerts[0][1], /không dùng Android TTS làm dự phòng/);
+  assert.equal(calls.some((call) => call[0] === "voices"), false);
   assert.equal(calls.some((call) => call[0] === "speak"), false);
 
   offlineAudioResult = true;
-  await speech.speakWord("bow", false, 124);
+  await speech.speakWord("bow", false, 124, "uk");
   assert.equal(calls.at(-1)[0], "offline");
   assert.equal(
     alerts.length,
@@ -104,24 +128,32 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   );
   offlineAudioErrorCallback();
   assert.equal(alerts.length, 2, "Late offline playback errors are reported");
-  assert.match(alerts[1][0], /audio offline/);
+  assert.match(alerts[1][0], /âm thanh ngoại tuyến/);
 
+  neuralAudioResult = true;
   offlineAudioResult = false;
-  await speech.speakWord("slow", true);
-  assert.equal(calls.at(-1)[0], "speak");
-  assert.equal(calls.at(-1)[1], "slow");
-  assert.equal(calls.at(-1)[2].rate, 0.75);
-  assert.equal(calls.at(-1)[2].language, "en-US");
-  calls.at(-1)[2].onError(new Error("engine error"));
-  assert.equal(alerts.length, 3, "Explicit slow-read TTS errors are reported");
-  const errorAlert = alerts[2];
-  assert.match(errorAlert[0], /Không đọc được từ/);
-  const settingsButton = errorAlert[2].find(
-    (button) => button.text === "Cài đặt giọng nói",
+  const offlineCallsBeforeNeural = calls.filter(
+    (call) => call[0] === "offline",
+  ).length;
+  await speech.speakWord("dictionary", false, 126, "us");
+  assert.deepEqual(neuralCalls.at(-1), ["speak", "dictionary", "us", 1]);
+  assert.equal(
+    calls.filter((call) => call[0] === "offline").length,
+    offlineCallsBeforeNeural,
+    "Neural audio is primary and does not require the optional audio pack.",
   );
-  settingsButton.onPress();
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(intents, ["com.android.settings.TTS_SETTINGS"]);
+
+  await speech.speakWord("slow", true, undefined, "uk");
+  assert.deepEqual(neuralCalls.at(-1), ["speak", "slow", "uk", 0.75]);
+  assert.equal(
+    calls.some((call) => call[0] === "speak"),
+    false,
+    "Slow reading also stays on the selected neural voice on Android.",
+  );
+  neuralAudioErrorCallback();
+  assert.equal(alerts.length, 3, "Neural playback errors are reported.");
+  const errorAlert = alerts[2];
+  assert.match(errorAlert[0], /âm thanh ngoại tuyến/);
 
   voices = [
     { language: "vi-VN", identifier: "vietnamese", name: "Vietnamese" },
@@ -136,6 +168,12 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   );
   assert.equal(alerts.length, 4);
   assert.match(alerts[3][1], /giọng tiếng Anh/);
+  const settingsButton = alerts[3][2].find(
+    (button) => button.text === "Cài đặt giọng nói",
+  );
+  settingsButton.onPress();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(intents, ["openSettings"]);
 
   await speech.stopSpeaking();
   assert.equal(
@@ -149,6 +187,7 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   assert.match(settings, /Đọc chậm/);
   assert.match(settings, /testID="speech-auto-read"/);
   assert.match(settings, /testID="speech-slow-read"/);
+  assert.match(settings, /testID=\{`speech-voice-\$\{option\.id\}`\}/);
   const review = source("app/(tabs)/review.tsx");
   const reviewCard = source("components/ReviewCard.tsx");
   const dictionary = source("components/DictionaryEntryView.tsx");
@@ -164,7 +203,7 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   assert.match(review, /speech\.autoRead/);
   assert.match(dictionary, /speech\.autoRead/);
   console.log(
-    "Speech checks passed: Android avoids TTS fallback, reports offline playback errors, and keeps explicit slow-read TTS.",
+    "Speech checks passed: Android uses the selected neural voice, supports slow neural playback, and never falls back to Android TTS.",
   );
 })().catch((error) => {
   console.error(error);
