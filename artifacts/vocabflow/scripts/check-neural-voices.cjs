@@ -80,7 +80,17 @@ assert.ok(
     appJson.expo.android.versionCode > 0,
   "Android must have a valid positive version code.",
 );
-assert.ok(appJson.expo.plugins.includes("./plugins/with-android-neural-voices"));
+const neuralVoicePlugin = appJson.expo.plugins.find(
+  (plugin) =>
+    Array.isArray(plugin) &&
+    plugin[0] === "./plugins/with-android-neural-voices",
+);
+assert.ok(neuralVoicePlugin, "The neural voice config plugin must be enabled.");
+assert.equal(
+  neuralVoicePlugin[1]?.bundleModels,
+  true,
+  "Both neural voice models must be explicitly bundled in the APK.",
+);
 const speech = read("domain/speech.ts");
 const androidSpeech = speech.slice(
   speech.indexOf('if (Platform.OS === "android")'),
