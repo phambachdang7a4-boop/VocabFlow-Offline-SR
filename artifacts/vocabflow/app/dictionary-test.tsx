@@ -11,7 +11,6 @@ import {
   View,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import * as Speech from "expo-speech";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { Button, ErrorBanner, F, MaterialSheen } from "@/components/ui";
 import {
@@ -310,7 +309,6 @@ export default function DictionaryTestScreen() {
     return () => {
       requestId.current += 1;
       void speech.stopSpeaking();
-      void Speech.stop();
     };
   }, []);
 
@@ -505,13 +503,11 @@ export default function DictionaryTestScreen() {
     }
     setError(null);
     setExampleSpeaking(true);
-    Speech.speak(text, {
-      language: "en-US",
+    void speech.speakText(text, {
       onDone: () => setExampleSpeaking(false),
-      onStopped: () => setExampleSpeaking(false),
       onError: () => {
         setExampleSpeaking(false);
-        setError("Không phát được câu ví dụ. Hãy kiểm tra giọng đọc trên máy.");
+        setError("Không phát được câu ví dụ bằng giọng neural ngoại tuyến.");
       },
     });
   };

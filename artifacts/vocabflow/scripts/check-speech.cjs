@@ -22,6 +22,7 @@ let offlineAudioResult = false;
 let offlineAudioErrorCallback = null;
 let neuralAudioResult = false;
 let neuralAudioErrorCallback = null;
+let neuralAudioDoneCallback = null;
 const neuralCalls = [];
 let voices = [{ language: "en-US", identifier: "english", name: "English" }];
 const speechModule = {
@@ -49,9 +50,16 @@ const speech = loadTs(join(__dirname, "../domain/speech.ts"), {
     stopOfflineAudioPlayback: () => {},
   },
   "@/domain/neural-tts": {
-    speakNeuralWord: async (text, voice, speed, onPlaybackError) => {
+    speakNeuralWord: async (
+      text,
+      voice,
+      speed,
+      onPlaybackError,
+      onPlaybackDone,
+    ) => {
       neuralCalls.push(["speak", text, voice, speed]);
       neuralAudioErrorCallback = onPlaybackError ?? null;
+      neuralAudioDoneCallback = onPlaybackDone ?? null;
       return neuralAudioResult;
     },
     stopNeuralSpeech: () => neuralCalls.push(["stop"]),
@@ -155,6 +163,44 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   const errorAlert = alerts[2];
   assert.match(errorAlert[0], /âm thanh ngoại tuyến/);
 
+  neuralAudioResult = true;
+  let exampleDone = 0;
+  let exampleError = 0;
+  await speech.speakText("An example sentence.", "uk", false, {
+    onDone: () => {
+      exampleDone += 1;
+    },
+    onError: () => {
+      exampleError += 1;
+    },
+  });
+  assert.deepEqual(neuralCalls.at(-1), [
+    "speak",
+    "An example sentence.",
+    "uk",
+    1,
+  ]);
+  neuralAudioDoneCallback();
+  assert.equal(exampleDone, 1);
+  assert.equal(exampleError, 0);
+
+  neuralAudioResult = false;
+  const offlineBeforeExampleError = calls.filter(
+    (call) => call[0] === "offline",
+  ).length;
+  await speech.speakText("Example without audio.", "us", false, {
+    onError: () => {
+      exampleError += 1;
+    },
+  });
+  assert.equal(exampleError, 1);
+  assert.equal(
+    calls.filter((call) => call[0] === "offline").length,
+    offlineBeforeExampleError,
+    "Example playback reports neural errors without system-TTS fallback.",
+  );
+  assert.equal(calls.some((call) => call[0] === "speak"), false);
+
   voices = [
     { language: "vi-VN", identifier: "vietnamese", name: "Vietnamese" },
   ];
@@ -191,8 +237,11 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   const review = source("app/(tabs)/review.tsx");
   const reviewCard = source("components/ReviewCard.tsx");
   const dictionary = source("components/DictionaryEntryView.tsx");
+  const dictionaryTest = source("app/dictionary-test.tsx");
   assert.match(reviewCard, /testID="review-speak-word"/);
   assert.match(dictionary, /testID="dictionary-speak-word"/);
+  assert.match(dictionaryTest, /speech\.speakText/);
+  assert.doesNotMatch(dictionaryTest, /Speech\.speak|expo-speech/);
   for (const screen of [review, dictionary]) {
     assert.match(
       screen,
@@ -203,7 +252,7 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   assert.match(review, /speech\.autoRead/);
   assert.match(dictionary, /speech\.autoRead/);
   console.log(
-    "Speech checks passed: Android uses the selected neural voice, supports slow neural playback, and never falls back to Android TTS.",
+    "Speech checks passed: Android uses the selected neural voice for words and examples, supports slow playback, and never falls back to Android TTS.",
   );
 })().catch((error) => {
   console.error(error);

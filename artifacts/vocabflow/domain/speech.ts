@@ -54,6 +54,11 @@ function showOfflineAudioError() {
   );
 }
 
+export type SpeechTextCallbacks = {
+  onDone?: () => void;
+  onError?: () => void;
+};
+
 export async function stopSpeaking(): Promise<void> {
   activeRequest += 1;
   stopOfflineAudioPlayback();
@@ -62,6 +67,71 @@ export async function stopSpeaking(): Promise<void> {
     await Speech.stop();
   } catch {
     // Navigation cleanup should never cause an app error.
+  }
+}
+
+export async function speakText(
+  text: string,
+  voice: NeuralVoice = "us",
+  slowRead = false,
+  callbacks: SpeechTextCallbacks = {},
+): Promise<void> {
+  const normalizedText = text.trim();
+  if (!normalizedText) {
+    callbacks.onError?.();
+    return;
+  }
+  const request = ++activeRequest;
+
+  try {
+    stopOfflineAudioPlayback();
+    stopNeuralSpeech();
+    await Speech.stop();
+    if (request !== activeRequest) return;
+
+    if (Platform.OS === "android") {
+      const started = await speakNeuralWord(
+        normalizedText,
+        voice,
+        slowRead ? 0.75 : 1,
+        () => {
+          if (request === activeRequest) callbacks.onError?.();
+        },
+        () => {
+          if (request === activeRequest) callbacks.onDone?.();
+        },
+      );
+      if (!started && request === activeRequest) callbacks.onError?.();
+      return;
+    }
+
+    const voices = await Speech.getAvailableVoicesAsync();
+    if (request !== activeRequest) return;
+    const language = voice === "uk" ? "en-GB" : "en-US";
+    if (
+      !voices.some((available) =>
+        available.language.toLowerCase().startsWith("en"),
+      )
+    ) {
+      callbacks.onError?.();
+      return;
+    }
+
+    Speech.speak(normalizedText, {
+      language,
+      rate: slowRead ? 0.75 : 0.9,
+      onDone: () => {
+        if (request === activeRequest) callbacks.onDone?.();
+      },
+      onStopped: () => {
+        if (request === activeRequest) callbacks.onDone?.();
+      },
+      onError: () => {
+        if (request === activeRequest) callbacks.onError?.();
+      },
+    });
+  } catch {
+    if (request === activeRequest) callbacks.onError?.();
   }
 }
 

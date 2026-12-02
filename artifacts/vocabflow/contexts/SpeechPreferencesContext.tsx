@@ -14,7 +14,12 @@ import {
   writeSpeechPreferences,
   type SpeechPreferences,
 } from "@/data/speech-preferences";
-import { speakWord as speak, stopSpeaking } from "@/domain/speech";
+import {
+  speakText as speakTextWithVoice,
+  speakWord as speak,
+  stopSpeaking,
+  type SpeechTextCallbacks,
+} from "@/domain/speech";
 
 interface SpeechPreferencesValue extends SpeechPreferences {
   ready: boolean;
@@ -24,6 +29,7 @@ interface SpeechPreferencesValue extends SpeechPreferences {
   setSlowRead: (enabled: boolean) => Promise<void>;
   setVoice: (voice: SpeechPreferences["voice"]) => Promise<void>;
   speakWord: (word: string, dictionaryEntryId?: number | null) => Promise<void>;
+  speakText: (text: string, callbacks?: SpeechTextCallbacks) => Promise<void>;
   stopSpeaking: () => Promise<void>;
   retryLoad: () => Promise<void>;
 }
@@ -115,6 +121,16 @@ export function SpeechPreferencesProvider({
       speak(word, preferences.slowRead, dictionaryEntryId, preferences.voice),
     [preferences.slowRead, preferences.voice],
   );
+  const speakText = useCallback(
+    (text: string, callbacks?: SpeechTextCallbacks) =>
+      speakTextWithVoice(
+        text,
+        preferences.voice,
+        preferences.slowRead,
+        callbacks,
+      ),
+    [preferences.slowRead, preferences.voice],
+  );
   const value = useMemo(
     () => ({
       ...preferences,
@@ -125,6 +141,7 @@ export function SpeechPreferencesProvider({
       setSlowRead,
       setVoice,
       speakWord,
+      speakText,
       stopSpeaking,
       retryLoad,
     }),
@@ -137,6 +154,7 @@ export function SpeechPreferencesProvider({
       setSlowRead,
       setVoice,
       speakWord,
+      speakText,
       retryLoad,
     ],
   );

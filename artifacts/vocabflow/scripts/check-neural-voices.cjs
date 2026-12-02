@@ -86,6 +86,9 @@ const settings = read("app/settings.tsx");
 assert.match(settings, /speech-voice-\$\{option\.id\}/);
 assert.match(settings, /Nữ · Mỹ/);
 assert.match(settings, /Nam · Anh/);
+const dictionaryTest = read("app/dictionary-test.tsx");
+assert.match(dictionaryTest, /speech\.speakText/);
+assert.doesNotMatch(dictionaryTest, /Speech\.speak|expo-speech/);
 
 const voiceBytes =
   statSync(join(appRoot, `${usDir}/en_US-kristin-medium.onnx`)).size +

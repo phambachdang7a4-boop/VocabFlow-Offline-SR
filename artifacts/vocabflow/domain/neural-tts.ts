@@ -112,6 +112,7 @@ export async function speakNeuralWord(
   voice: NeuralVoice,
   speed: number,
   onPlaybackError?: () => void,
+  onPlaybackDone?: () => void,
 ): Promise<boolean> {
   if (Platform.OS !== "android" || !text.trim()) return false;
   const request = ++playbackGeneration;
@@ -156,6 +157,7 @@ export async function speakNeuralWord(
         }
         if (status.didJustFinish && activePlayer === player) {
           releaseActivePlayer();
+          onPlaybackDone?.();
         }
       });
       player.play();
