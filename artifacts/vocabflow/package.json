@@ -13,6 +13,7 @@
     "build:expanded-dictionary": "python3 scripts/build-expanded-dictionary.py",
     "check:speech": "node scripts/check-speech.cjs && python3 scripts/build-sherpa-uk-lexicon.py --check && node scripts/check-neural-voices.cjs",
     "check:bundled-course-data": "node scripts/check-bundled-course-data.cjs",
+    "check:dictionary-pronunciation-corrections": "node scripts/check-dictionary-pronunciation-corrections.cjs",
     "build:sherpa-uk-lexicon": "python3 scripts/build-sherpa-uk-lexicon.py",
     "check:sound-effects": "node scripts/check-sound-effects.cjs",
     "check:tab-music": "node scripts/check-tab-background-music.cjs",

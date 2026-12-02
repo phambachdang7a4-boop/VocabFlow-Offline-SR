@@ -27,6 +27,12 @@ import {
 } from "../domain/dictionary-local-additions";
 import { applyLocalDictionaryAdditions } from "./dictionary-local-additions";
 import {
+  DICTIONARY_PRONUNCIATION_CORRECTION_REVISION,
+} from "../domain/dictionary-pronunciation-corrections";
+import {
+  applyDictionaryPronunciationCorrections,
+} from "./dictionary-pronunciation-corrections";
+import {
   applyCourseDictionaryIndex,
   courseDictionaryIndexRevision,
 } from "./dictionary-course-index";
@@ -53,7 +59,12 @@ const DICTIONARY_DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024;
 function dictionaryContentRevision(
   courseIndex: DictionaryCourseIndex | null,
 ): string {
-  return `${DICTIONARY_EXAMPLE_REVISION}+${LOCAL_DICTIONARY_ADDITIONS_REVISION}+${courseDictionaryIndexRevision(courseIndex)}`;
+  return [
+    DICTIONARY_EXAMPLE_REVISION,
+    LOCAL_DICTIONARY_ADDITIONS_REVISION,
+    DICTIONARY_PRONUNCIATION_CORRECTION_REVISION,
+    courseDictionaryIndexRevision(courseIndex),
+  ].join("+");
 }
 
 async function applyInstalledCourseIndex(
@@ -331,6 +342,7 @@ async function initialize(
       onStage?.("updating-content");
       await applyExampleUpdates(db);
       await applyLocalDictionaryAdditions(db);
+      await applyDictionaryPronunciationCorrections(db);
       await applyInstalledCourseIndex(db, courseBundle, onStage);
       await db.execAsync(
         "CREATE INDEX IF NOT EXISTS idx_vocabflow_words_nocase ON words(word COLLATE NOCASE, id);",
@@ -425,6 +437,7 @@ async function initialize(
         onStage?.("updating-content");
         await applyExampleUpdates(imported);
         await applyLocalDictionaryAdditions(imported);
+        await applyDictionaryPronunciationCorrections(imported);
         deleteCacheOnFailure = !hasExistingWords;
         onStage?.("saving");
         await backupDatabaseAsync({
@@ -470,6 +483,7 @@ async function initialize(
       await db.execAsync("PRAGMA query_only = OFF;");
       await applyExampleUpdates(db);
       await applyLocalDictionaryAdditions(db);
+      await applyDictionaryPronunciationCorrections(db);
       await applyInstalledCourseIndex(db, courseBundle, onStage);
       const count = await db.getFirstAsync<{ count: number }>(
         "SELECT COUNT(*) AS count FROM words",
