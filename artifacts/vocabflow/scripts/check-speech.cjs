@@ -252,7 +252,7 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   assert.match(review, /speech\.autoRead/);
   assert.match(dictionary, /speech\.autoRead/);
   console.log(
-    "Speech checks passed: Android uses the selected neural voice for words and examples, supports slow playback, and never falls back to Android TTS.",
+    "Speech routing checks passed; the test APK keeps Sherpa but intentionally omits neural voice models.",
   );
 })().catch((error) => {
   console.error(error);

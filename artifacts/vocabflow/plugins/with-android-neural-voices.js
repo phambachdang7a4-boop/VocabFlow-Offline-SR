@@ -71,7 +71,9 @@ tasks.named("preBuild").configure {
 }
 `;
 
-module.exports = function withAndroidNeuralVoices(config) {
+module.exports = function withAndroidNeuralVoices(config, options = {}) {
+  const { bundleModels = true } = options;
+
   config = withGradleProperties(config, (mod) => {
     const properties = new Map(
       mod.modResults
@@ -89,6 +91,8 @@ module.exports = function withAndroidNeuralVoices(config) {
     }
     return mod;
   });
+
+  if (!bundleModels) return config;
 
   return withAppBuildGradle(config, (mod) => {
     if (!mod.modResults.contents.includes(GRADLE_MARKER)) {
