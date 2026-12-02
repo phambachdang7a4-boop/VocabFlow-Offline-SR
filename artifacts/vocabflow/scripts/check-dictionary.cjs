@@ -16,6 +16,7 @@ const source = resolve(
 const handles = new Set();
 const dictionaryWordCountQueries = [];
 let personal;
+let embeddedRoot;
 let failNextDictionaryRead = false;
 
 function adapter(filename, readOnly = false) {
@@ -621,6 +622,7 @@ function adapter(filename, readOnly = false) {
   const deleted = [];
   const sqlite = {
     openDatabaseAsync: async (filename) => adapter(join(root, filename)),
+    importDatabaseFromAssetAsync: async () => {},
     deserializeDatabaseAsync: async (data) => {
       if (nextDeserializeFailure) {
         const failure = nextDeserializeFailure;
@@ -652,7 +654,7 @@ function adapter(filename, readOnly = false) {
       rmSync(join(root, filename), { force: true });
     },
   };
-  function repository(fetch, pageOrigin) {
+  function repository(fetch, pageOrigin, bundledAssetId = null, databaseRoot = root) {
     const isWeb = Boolean(pageOrigin);
     const files = new Map();
     const pathFor = (parts) =>
@@ -733,10 +735,32 @@ function adapter(filename, readOnly = false) {
       dictionaryIndex: courseIndexData,
       courses: [],
     };
+    const activeSqlite =
+      bundledAssetId == null
+        ? sqlite
+        : {
+            ...sqlite,
+            openDatabaseAsync: async (filename) =>
+              adapter(join(databaseRoot, filename)),
+            importDatabaseFromAssetAsync: async (filename, sourceOptions) => {
+              assert.equal(sourceOptions.assetId, bundledAssetId);
+              writeFileSync(
+                join(databaseRoot, filename),
+                readFileSync(
+                  join(__dirname, "../assets/offline/vocabflow-dictionary.db"),
+                ),
+              );
+            },
+            deleteDatabaseAsync: async (filename) => {
+              deleted.push(filename);
+              rmSync(join(databaseRoot, filename), { force: true });
+            },
+          };
     return loadTs(
       join(__dirname, "../data/dictionary.ts"),
       {
-        "expo-sqlite": sqlite,
+        "expo-sqlite": activeSqlite,
+        "../assets/offline/vocabflow-dictionary.db": bundledAssetId,
         "expo-file-system": fileSystem,
         "@noble/hashes/sha2.js": { sha256 },
         "../domain/dictionary": domain,
@@ -785,6 +809,27 @@ function adapter(filename, readOnly = false) {
     );
     return response;
   }, "https://phone.expo.example");
+  embeddedRoot = mkdtempSync(join(tmpdir(), "vocabflow-embedded-dictionary-"));
+  const downloadsBeforeEmbeddedInstall = downloads;
+  const embeddedRepo = repository(
+    async () => {
+      downloads++;
+      throw new Error("Bundled Android dictionary must not use the network.");
+    },
+    null,
+    1,
+    embeddedRoot,
+  );
+  assert.deepEqual(
+    await embeddedRepo.getOfflineDictionaryStatus(),
+    { state: "installed", bytes: DICTIONARY.bytes },
+    "A fresh Android install imports the verified APK database without network access.",
+  );
+  assert.equal(
+    downloads,
+    downloadsBeforeEmbeddedInstall,
+    "The embedded Android database never starts a download.",
+  );
   const waiting = [];
   assert.deepEqual(
     await repo.getOfflineDictionaryStatus(),
@@ -1216,4 +1261,5 @@ function adapter(filename, readOnly = false) {
       personal?.db?.close();
     } catch {}
     rmSync(root, { recursive: true, force: true });
+    if (embeddedRoot) rmSync(embeddedRoot, { recursive: true, force: true });
   });

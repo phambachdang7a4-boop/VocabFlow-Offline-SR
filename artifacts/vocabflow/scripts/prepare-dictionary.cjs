@@ -123,11 +123,15 @@ function configFromTs(path, dependencies = {}) {
     manifest.meanings?.usageBytes !== usageBytes.length ||
     manifest.meanings?.usageSha256 !== usageSha256 ||
     manifest.distribution?.includedInApk !== true ||
+    manifest.distribution?.assetPath !==
+      'artifacts/vocabflow/assets/offline/vocabflow-dictionary.db' ||
     manifest.distribution?.objectKey !== DICTIONARY.objectKey ||
     manifest.distribution?.requiresNetworkForInitialInstall !== false ||
     manifest.distribution?.cachedForOfflineUse !== true ||
     projectManifestSha256 !== generatedManifestSha256 ||
     bundleManifest.dictionary?.embeddedInApk !== true ||
+    bundleManifest.dictionary?.assetPath !==
+      'artifacts/vocabflow/assets/offline/vocabflow-dictionary.db' ||
     bundleManifest.dictionary?.bytes !== bytes.length ||
     bundleManifest.dictionary?.sha256 !== sha256 ||
     bundleManifest.dictionary?.uniqueTermCount !== DICTIONARY.uniqueTermCount ||

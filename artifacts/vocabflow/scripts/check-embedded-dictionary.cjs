@@ -48,8 +48,16 @@ assert.equal(bytes.length, DICTIONARY.bytes, "Bundled dictionary size differs.")
 assert.equal(sha256, DICTIONARY.sha256, "Bundled dictionary hash differs.");
 assert.equal(sourceManifest.sha256, DICTIONARY.sha256);
 assert.equal(sourceManifest.distribution?.includedInApk, true);
+assert.equal(
+  sourceManifest.distribution?.assetPath,
+  "artifacts/vocabflow/assets/offline/vocabflow-dictionary.db",
+);
 assert.equal(sourceManifest.distribution?.requiresNetworkForInitialInstall, false);
 assert.equal(bundleManifest.dictionary?.embeddedInApk, true);
+assert.equal(
+  bundleManifest.dictionary?.assetPath,
+  "artifacts/vocabflow/assets/offline/vocabflow-dictionary.db",
+);
 assert.equal(bundleManifest.dictionary?.bytes, DICTIONARY.bytes);
 assert.equal(bundleManifest.dictionary?.sha256, DICTIONARY.sha256);
 assert.equal(

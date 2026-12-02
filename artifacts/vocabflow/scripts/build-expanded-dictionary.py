@@ -471,6 +471,7 @@ def main() -> None:
         "distribution": {
             "includedInApk": True,
             "delivery": "bundled SQLite asset in Android APK",
+            "assetPath": "artifacts/vocabflow/assets/offline/vocabflow-dictionary.db",
             "objectKey": f"vocabflow/dictionary-{sha256_file(OUTPUT_DB)[:16]}.db",
             "requiresNetworkForInitialInstall": False,
             "cachedForOfflineUse": True,
@@ -485,7 +486,8 @@ def main() -> None:
     bundle = json.loads(BUNDLE_MANIFEST.read_text(encoding="utf-8"))
     bundle["formatVersion"] = 2
     bundle["dictionary"] = {
-        "filename": OUTPUT_DB.name,
+        "filename": "vocabflow-dictionary.db",
+        "assetPath": "artifacts/vocabflow/assets/offline/vocabflow-dictionary.db",
         "embeddedInApk": True,
         "delivery": "bundled SQLite asset in Android APK",
         "sourceSha256": report["base"]["sha256"],

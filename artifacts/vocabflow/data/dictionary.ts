@@ -1,6 +1,5 @@
 import {
   backupDatabaseAsync,
-  defaultDatabaseDirectory,
   deleteDatabaseAsync,
   deserializeDatabaseAsync,
   importDatabaseFromAssetAsync,
@@ -50,25 +49,6 @@ import { openDatabaseSafely, storageFailureMessage } from "./sqlite-connection";
 const filename = `vocabflow-dictionary-${DICTIONARY.sha256.slice(0, 16)}.db`;
 const bundledDictionaryAsset = require("../assets/offline/vocabflow-dictionary.db");
 const DICTIONARY_DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024;
-
-async function installBundledDictionaryIfMissing(
-  onStage?: (stage: DictionaryStage) => void,
-  onProgress?: (bytesWritten: number, totalBytes: number) => void,
-): Promise<void> {
-  if (Platform.OS !== "android") return;
-  if (!defaultDatabaseDirectory) {
-    throw new Error("Không tìm thấy thư mục SQLite để cài từ điển trong APK.");
-  }
-
-  const databaseFile = new File(defaultDatabaseDirectory, filename);
-  if (databaseFile.exists) return;
-
-  onStage?.("importing");
-  await importDatabaseFromAssetAsync(filename, {
-    assetId: bundledDictionaryAsset,
-  });
-  onProgress?.(DICTIONARY.bytes, DICTIONARY.bytes);
-}
 
 function dictionaryContentRevision(
   courseIndex: DictionaryCourseIndex | null,
@@ -280,8 +260,22 @@ async function initialize(
   onProgress?: (bytesWritten: number, totalBytes: number) => void,
 ): Promise<SQLiteDatabase> {
   onStage?.("checking");
-  await installBundledDictionaryIfMissing(onStage, onProgress);
-  const db = await openDatabaseSafely(() => openDatabaseAsync(filename));
+  let db = await openDatabaseSafely(() => openDatabaseAsync(filename));
+  if (Platform.OS === "android" && bundledDictionaryAsset != null) {
+    const wordsTable = await db.getFirstAsync<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'words'",
+    );
+    if (!wordsTable) {
+      await db.closeAsync();
+      onStage?.("importing");
+      await importDatabaseFromAssetAsync(filename, {
+        assetId: bundledDictionaryAsset,
+        forceOverwrite: true,
+      });
+      onProgress?.(DICTIONARY.bytes, DICTIONARY.bytes);
+      db = await openDatabaseSafely(() => openDatabaseAsync(filename));
+    }
+  }
   const courseBundle = await getOfflineCourseBundle().catch(() => null);
   const courseIndex = courseBundle?.dictionaryIndex ?? null;
   const contentRevision = dictionaryContentRevision(courseIndex);
@@ -321,6 +315,7 @@ async function initialize(
     if (
       cached?.source_hash !== DICTIONARY.sha256 &&
       Platform.OS === "android" &&
+      bundledDictionaryAsset != null &&
       !table &&
       hasExistingWords
     ) {

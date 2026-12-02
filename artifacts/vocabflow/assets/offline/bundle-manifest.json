@@ -2,6 +2,7 @@
   "formatVersion": 2,
   "dictionary": {
     "filename": "vocabflow-dictionary.db",
+    "assetPath": "artifacts/vocabflow/assets/offline/vocabflow-dictionary.db",
     "embeddedInApk": true,
     "delivery": "bundled SQLite asset in Android APK",
     "sourceSha256": "2b65bea9577c2a4149caa90940c806f321d1c6cfac503ed8bbd9f93e43a0033a",
@@ -14,7 +15,7 @@
       "uk": 200385
     },
     "manifestFile": "dictionary-source-manifest.json",
-    "manifestSha256": "REPLACE_WITH_SOURCE_MANIFEST_SHA256"
+    "manifestSha256": "54fbd9f12005dfa9b5e7edbd54e2f59bdb7fb0bda7db80708e5d4eca19fe15be"
   },
   "courses": {
     "filename": "vocabflow-courses.coursepack",

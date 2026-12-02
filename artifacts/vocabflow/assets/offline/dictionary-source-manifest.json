@@ -137,6 +137,7 @@
   "distribution": {
     "includedInApk": true,
     "delivery": "bundled SQLite asset in Android APK",
+    "assetPath": "artifacts/vocabflow/assets/offline/vocabflow-dictionary.db",
     "objectKey": "vocabflow/dictionary-d929267024136f76.db",
     "requiresNetworkForInitialInstall": false,
     "cachedForOfflineUse": true

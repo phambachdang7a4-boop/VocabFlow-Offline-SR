@@ -9,6 +9,7 @@
     "serve": "node server/serve.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check:expanded-dictionary-inputs": "node scripts/check-expanded-dictionary-inputs.mjs",
+    "check:embedded-dictionary": "node scripts/check-embedded-dictionary.cjs",
     "build:expanded-dictionary": "python3 scripts/build-expanded-dictionary.py",
     "check:speech": "node scripts/check-speech.cjs",
     "check:sound-effects": "node scripts/check-sound-effects.cjs",

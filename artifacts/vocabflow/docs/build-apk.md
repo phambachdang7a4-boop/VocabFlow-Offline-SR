@@ -3,6 +3,12 @@
 The GitHub Actions workflow at `.github/workflows/build-android-apk.yml` builds
 VocabFlow whenever code is pushed and can also be started manually.
 
+The Android APK is ARM-only and includes the 200,294-term offline dictionary
+(105.8 MB before APK compression), with Vietnamese meanings and US/UK IPA.
+Android copies that bundled SQLite database into app storage on first use, so
+the initial install does not need Wi-Fi or mobile data. The database is stored
+in Git LFS; the workflow checks it out before building.
+
 ## Download
 
 1. Push the full workspace repository to GitHub. Keep the root `pnpm-lock.yaml`,

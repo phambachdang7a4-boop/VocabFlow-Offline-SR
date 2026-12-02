@@ -37,6 +37,8 @@ assert.doesNotMatch(dictionaryEntrySource, /entry-regional-ipa-install/,
   'IPA is read directly from the bundled offline dictionary.');
 assert.doesNotMatch(settingsSource, /offline-regional-ipa/,
   'Settings no longer offers separate IPA downloads or installation status.');
+assert.match(settingsSource, /Platform\.OS !== "android"\s*\?\s*\(/,
+  'Android settings do not show a download control for the dictionary already in the APK.');
 for (const [name, source] of [
   ['saved-word details', savedWordSource],
   ['notebook details', notebookWordSource],

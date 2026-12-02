@@ -1446,6 +1446,8 @@ Nội dung tệp:
           ]}
         >
           <MaterialSheen radius={c.radius} />
+          {Platform.OS !== "android" ? (
+            <>
           <View style={styles.offlineResource}>
             <View
               style={[styles.offlineIcon, { backgroundColor: c.secondary }]}
@@ -1562,6 +1564,8 @@ Nội dung tệp:
             <ErrorBanner message={dictionaryDownload.error} />
           ) : null}
           <View style={[styles.offlineDivider, { borderColor: c.border }]} />
+            </>
+          ) : null}
           <View style={styles.offlineResource}>
             <View
               style={[styles.offlineIcon, { backgroundColor: c.secondary }]}
