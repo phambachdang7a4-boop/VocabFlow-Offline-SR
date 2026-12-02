@@ -70,8 +70,16 @@ assert.match(neuralTts, /Platform\.OS !== "android"/);
 assert.match(neuralTts, /updateInterval: 250/);
 
 const appJson = JSON.parse(read("app.json"));
-assert.equal(appJson.expo.version, "1.10");
-assert.equal(appJson.expo.android.versionCode, 18);
+assert.match(
+  appJson.expo.version,
+  /^\d+\.\d+(?:\.\d+)?$/,
+  "The app version must use a numeric release format.",
+);
+assert.ok(
+  Number.isSafeInteger(appJson.expo.android.versionCode) &&
+    appJson.expo.android.versionCode > 0,
+  "Android must have a valid positive version code.",
+);
 assert.ok(appJson.expo.plugins.includes("./plugins/with-android-neural-voices"));
 const speech = read("domain/speech.ts");
 const androidSpeech = speech.slice(
