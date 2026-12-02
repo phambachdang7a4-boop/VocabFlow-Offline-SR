@@ -14,3 +14,9 @@ For a diagnostic APK that must exclude a native module, `expo.autolinking.exclud
 **Why:** A diagnostic build that omitted Sherpa model assets still compiled the Sherpa native module and packaged its `.so` libraries, so the intended crash isolation had not actually happened.
 
 **How to apply:** For native-module isolation, check the dependency graph and Android autolinking before building, then inspect the finished APK for the module's native libraries and model assets.
+
+Do not bump a Sherpa native AAR independently from its React Native wrapper and EAS NDK. A newer native artifact can change its Maven classifier and minimum NDK while the published React Native wrapper still expects the older layout.
+
+**Why:** The current React Native wrapper and the newest native release do not share the same packaging contract or NDK baseline; a version-only Gradle override can break Kotlin class extraction or runtime loading.
+
+**How to apply:** Before updating Sherpa, verify the wrapper's Gradle extraction logic, the exact AAR assets/classifier, and the EAS image's NDK; update them together and test on-device before replacing a stable APK.
