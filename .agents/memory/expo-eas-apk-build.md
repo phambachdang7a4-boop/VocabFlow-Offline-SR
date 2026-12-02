@@ -8,3 +8,9 @@ Git-based EAS builds use configuration from the selected remote commit, not from
 **Why:** A new Android branch lacked the project ID and pinned toolchain even though those settings existed in another branch. EAS fell back to Node 18, pnpm 8 and JDK 11, then failed dependency installation or project linking.
 
 **How to apply:** Before starting a remote build, inspect `app.json` and `eas.json` on the exact remote ref; confirm `extra.eas.projectId`, Node 22, pnpm 10 and an SDK-matched Android image are present. Also verify that the Expo project's GitHub connection exposes the intended repository and branch.
+
+For a diagnostic APK that must exclude a native module, `expo.autolinking.exclude` alone may not remove it from the EAS Gradle build or APK. Remove the package dependency and plugin from that build ref, then verify both the resolved Android modules and the final APK contents.
+
+**Why:** A diagnostic build that omitted Sherpa model assets still compiled the Sherpa native module and packaged its `.so` libraries, so the intended crash isolation had not actually happened.
+
+**How to apply:** For native-module isolation, check the dependency graph and Android autolinking before building, then inspect the finished APK for the module's native libraries and model assets.
