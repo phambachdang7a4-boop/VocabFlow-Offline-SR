@@ -1,5 +1,6 @@
 - [Phạm vi VocabFlow](vocabflow-scope.md) — App Android offline-first; khách không cần đăng nhập, đồng bộ tài khoản là tùy chọn.
 - [Expo preview khởi động chậm](expo-preview-startup.md) — Ảnh trắng có thể do các route đang biên dịch lần đầu; kiểm tra tải xong trước khi kết luận app lỗi.
+- [EAS APK builds](expo-eas-apk-build.md) — Git-based EAS reads the selected remote ref; keep its project ID and pinned toolchain on each build branch.
 - [SQLite trên trình duyệt](sqlite-web-startup.md) — Khởi tạo worker/VFS phải tuần tự giữa các kho; OPFS cần một tab sở hữu, không sửa lỗi bằng cách xóa dữ liệu.
 - [Tải dữ liệu công khai](public-dictionary-download.md) — GitHub có thể ẩn Content-Range qua CORS; kiểm 206, độ dài từng đoạn và SHA-256 toàn tệp.
 - [Nhập SQLite WAL](sqlite-wal-import.md) — Tệp đọc được trên đĩa vẫn có thể lỗi 14 khi deserialize; kiểm bằng WASM thật, xác minh hash gốc trước chuẩn hóa.
