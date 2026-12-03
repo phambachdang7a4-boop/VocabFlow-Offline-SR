@@ -1,4 +1,8 @@
-import { createAudioPlayer, type AudioPlayer } from "expo-audio";
+import {
+  createAudioPlayer,
+  setAudioModeAsync,
+  type AudioPlayer,
+} from "expo-audio";
 import { Directory, File, Paths } from "expo-file-system";
 import { Platform } from "react-native";
 import type { TtsEngine } from "react-native-sherpa-onnx/tts";
@@ -53,6 +57,7 @@ async function loadEngine(voice: NeuralVoice): Promise<TtsEngine> {
 
   // Keep the native module out of web runtime evaluation. The APK contains it;
   // browser preview never attempts to load an Android TurboModule.
+  console.info(`[VocabFlow][NeuralAudio] initializing voice=${voice}`);
   const { createTTS } = await import("react-native-sherpa-onnx/tts");
   const loaded = await createTTS({
     modelPath: { type: "asset", path: VOICE_ASSET_PATH[voice] },
@@ -62,6 +67,7 @@ async function loadEngine(voice: NeuralVoice): Promise<TtsEngine> {
   });
   engine = loaded;
   engineVoice = voice;
+  console.info(`[VocabFlow][NeuralAudio] initialized voice=${voice}`);
   return loaded;
 }
 
@@ -127,6 +133,9 @@ export async function speakNeuralWord(
 
       const generated = await tts.generateSpeech(text.trim(), { speed });
       if (request !== playbackGeneration) return false;
+      console.info(
+        `[VocabFlow][NeuralAudio] generated samples=${generated.samples.length} sampleRate=${generated.sampleRate}`,
+      );
 
       const directory = new Directory(Paths.cache, "vocabflow-neural-tts");
       if (!directory.exists) {
@@ -143,14 +152,31 @@ export async function speakNeuralWord(
         return false;
       }
 
+      await setAudioModeAsync({
+        playsInSilentMode: true,
+        interruptionMode: "doNotMix",
+        shouldPlayInBackground: false,
+        shouldRouteThroughEarpiece: false,
+      });
       const player = createAudioPlayer(
         { uri: audioFile.uri },
         { updateInterval: 250 },
       );
+      player.volume = 1;
       activePlayer = player;
       activeAudioFile = audioFile;
+      let loggedReadyState = false;
       player.addListener("playbackStatusUpdate", (status) => {
+        if (!loggedReadyState && (status.isLoaded || status.error)) {
+          loggedReadyState = true;
+          console.info(
+            `[VocabFlow][NeuralAudio] player status loaded=${status.isLoaded} playing=${status.playing} muted=${status.mute} error=${status.error ?? "none"}`,
+          );
+        }
         if (status.error && activePlayer === player) {
+          console.error(
+            `[VocabFlow][NeuralAudio] player error: ${status.error}`,
+          );
           releaseActivePlayer();
           onPlaybackError?.();
           return;
@@ -161,8 +187,14 @@ export async function speakNeuralWord(
         }
       });
       player.play();
+      console.info(
+        `[VocabFlow][NeuralAudio] play requested loaded=${player.isLoaded} playing=${player.playing} volume=${player.volume}`,
+      );
       return true;
-    } catch {
+    } catch (error) {
+      console.error(
+        `[VocabFlow][NeuralAudio] playback failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
       if (generatedFile?.exists && activeAudioFile !== generatedFile) {
         generatedFile.delete();
       }

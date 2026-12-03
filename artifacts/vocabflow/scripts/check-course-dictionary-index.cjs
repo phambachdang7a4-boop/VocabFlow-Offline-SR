@@ -224,6 +224,19 @@ function normalizeTerm(term) {
     .prepare("SELECT id FROM words WHERE word = ? AND lang_code = 'en'")
     .get(addedTerm.term);
   assert.ok(addedWord, "Missing course words are added to the dictionary.");
+  const courseTermQueryPlan = handle
+    .prepare(
+      `EXPLAIN QUERY PLAN
+       SELECT id, word FROM words
+       WHERE lang_code = 'en' AND LOWER(TRIM(word)) IN (?)`,
+    )
+    .all(normalizeTerm(addedTerm.term));
+  assert.ok(
+    courseTermQueryPlan.some((row) =>
+      String(row.detail).includes("idx_vocabflow_words_course_term"),
+    ),
+    "Course word lookup must use the normalized-term index.",
+  );
   assert.equal(
     handle.prepare(
       `SELECT COUNT(*) AS count FROM word_definitions wd

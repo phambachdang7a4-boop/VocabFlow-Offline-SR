@@ -98,6 +98,8 @@ export async function applyCourseDictionaryIndex(
       CREATE INDEX IF NOT EXISTS idx_vocabflow_course_tags_word
         ON vocabflow_course_tags(word_id, course_id);
       DELETE FROM vocabflow_course_tags;
+      CREATE INDEX IF NOT EXISTS idx_vocabflow_words_course_term
+        ON words(lang_code, LOWER(TRIM(word)));
     `);
 
     const wordIdsByTerm = new Map<string, number[]>();

@@ -111,6 +111,11 @@ assert.match(neuralTts, /provider: "cpu"/);
 assert.match(neuralTts, /createWav\(/);
 assert.match(neuralTts, /Platform\.OS !== "android"/);
 assert.match(neuralTts, /updateInterval: 250/);
+assert.match(neuralTts, /setAudioModeAsync\(\{/);
+assert.match(neuralTts, /playsInSilentMode: true/);
+assert.match(neuralTts, /interruptionMode: "doNotMix"/);
+assert.match(neuralTts, /player\.volume = 1/);
+assert.match(neuralTts, /\[VocabFlow\]\[NeuralAudio\]/);
 
 const appJson = JSON.parse(read("app.json"));
 assert.match(
