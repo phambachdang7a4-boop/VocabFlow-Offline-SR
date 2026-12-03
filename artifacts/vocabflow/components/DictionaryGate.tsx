@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { DICTIONARY, type DictionaryStage } from '@/domain/dictionary';
 import { useColors } from '@/hooks/useColors';
@@ -85,7 +85,9 @@ export function DictionaryGate({ stage, error, retry, approveDownload }: { stage
             </Text>
           </View>
           <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: c.mutedForeground }}>
-            Lần đầu cần có mạng và đủ dung lượng trống để nạp {DICTIONARY.uniqueTermCount.toLocaleString('vi-VN')} từ/cụm từ. Sau đó tra cứu trên máy, không gửi từ bạn tra đi đâu.
+            {Platform.OS === 'android'
+              ? `Bộ ${DICTIONARY.uniqueTermCount.toLocaleString('vi-VN')} từ/cụm từ đã được nhúng trong APK. Lần đầu ứng dụng sao chép và kiểm tra dữ liệu trên máy, cần đủ dung lượng trống nhưng không cần mạng.`
+              : `Lần đầu cần có mạng và đủ dung lượng trống để nạp ${DICTIONARY.uniqueTermCount.toLocaleString('vi-VN')} từ/cụm từ. Sau đó tra cứu trên máy, không gửi từ bạn tra đi đâu.`}
           </Text>
           {needsConsent ? (
             <>
