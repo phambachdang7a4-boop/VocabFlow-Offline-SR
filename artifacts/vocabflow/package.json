@@ -8,6 +8,7 @@
     "build": "node scripts/build.js",
     "serve": "node server/serve.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check:android-release-startup": "node scripts/check-android-release-stability.cjs",
     "check:expanded-dictionary-inputs": "node scripts/check-expanded-dictionary-inputs.mjs",
     "check:embedded-dictionary": "node scripts/check-embedded-dictionary.cjs",
     "build:expanded-dictionary": "python3 scripts/build-expanded-dictionary.py",
