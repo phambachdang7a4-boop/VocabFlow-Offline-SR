@@ -195,7 +195,7 @@ export async function speakWord(
     }
 
     Speech.speak(text, {
-      language: "en-US",
+      language: voice === "uk" ? "en-GB" : "en-US",
       rate: slowRead ? 0.75 : 0.9,
       onError: () => {
         if (request === activeRequest) showSpeechError();

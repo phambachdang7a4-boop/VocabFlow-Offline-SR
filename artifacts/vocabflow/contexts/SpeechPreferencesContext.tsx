@@ -28,7 +28,11 @@ interface SpeechPreferencesValue extends SpeechPreferences {
   setAutoRead: (enabled: boolean) => Promise<void>;
   setSlowRead: (enabled: boolean) => Promise<void>;
   setVoice: (voice: SpeechPreferences["voice"]) => Promise<void>;
-  speakWord: (word: string, dictionaryEntryId?: number | null) => Promise<void>;
+  speakWord: (
+    word: string,
+    dictionaryEntryId?: number | null,
+    voice?: SpeechPreferences["voice"],
+  ) => Promise<void>;
   speakText: (text: string, callbacks?: SpeechTextCallbacks) => Promise<void>;
   stopSpeaking: () => Promise<void>;
   retryLoad: () => Promise<void>;
@@ -117,8 +121,17 @@ export function SpeechPreferencesProvider({
     [preferences, update],
   );
   const speakWord = useCallback(
-    (word: string, dictionaryEntryId?: number | null) =>
-      speak(word, preferences.slowRead, dictionaryEntryId, preferences.voice),
+    (
+      word: string,
+      dictionaryEntryId?: number | null,
+      voice?: SpeechPreferences["voice"],
+    ) =>
+      speak(
+        word,
+        preferences.slowRead,
+        dictionaryEntryId,
+        voice ?? preferences.voice,
+      ),
     [preferences.slowRead, preferences.voice],
   );
   const speakText = useCallback(

@@ -113,6 +113,7 @@ function textOf(node) {
 // native UI dependency. This is a logic regression test, not a touch/E2E test.
 function mount(file, services, personalWords = [], properties = {}) {
   const slots = [], effects = [], timers = new Map(), intervals = new Map();
+  const speechCalls = services.speechCalls ?? [];
   let cursor, dirty = true, tree, timerId = 0;
   const react = {
     createElement: element,
@@ -153,7 +154,8 @@ function mount(file, services, personalWords = [], properties = {}) {
       loading: services.bookLoading ?? false, error: services.bookError ?? null, reload: async () => {},
     }) },
     '@/contexts/SpeechPreferencesContext': { useSpeechPreferences: () => ({
-      ready: true, autoRead: false, slowRead: false, stopSpeaking: async () => {}, speakWord: async () => {},
+      ready: true, autoRead: false, slowRead: false, stopSpeaking: async () => {},
+      speakWord: async (...args) => { speechCalls.push(args); },
     }) },
     '@/contexts/SoundEffectsContext': { useSoundEffects: () => ({
       ready: true, enabled: true, volume: 0.7, saving: false, error: null,
@@ -656,6 +658,10 @@ function mount(file, services, personalWords = [], properties = {}) {
     'Leave the American IPA field blank when the dictionary has no American variant.');
   assert.equal(find(header(direct), node => node.props?.testID === 'entry-ipa-uk').props.children.join(''), '',
     'Leave the British IPA field blank when the dictionary has no British variant.');
+  assert.ok(find(header(direct), node => node.props?.testID === 'entry-pronunciation-play-us'),
+    'The US voice remains available even when this entry has no US IPA.');
+  assert.ok(find(header(direct), node => node.props?.testID === 'entry-pronunciation-play-uk'),
+    'The UK voice remains available even when this entry has no UK IPA.');
   const press9 = btn(direct, entry.senses[1], 1).props.onPress;
   press9(); press9(); btn(direct, entry.senses[0]).props.onPress();
   assert.equal(writes.length, 1, 'Pending write lock prevents duplicate taps');
@@ -670,7 +676,9 @@ function mount(file, services, personalWords = [], properties = {}) {
   assert.equal(writes.length, 2);
   assert.deepEqual(writes.map(w => [w.dictionaryEntryId, w.dictionarySenseId]), [[42, 9], [42, 7]]);
   assert.deepEqual(direct.routes, []);
+  const regionalSpeechCalls = [];
   const regional = mount('../components/DictionaryEntryView.tsx', {
+    speechCalls: regionalSpeechCalls,
     getDictionaryEntry: async () => ({
       ...entry,
       pronunciations: [
@@ -683,6 +691,12 @@ function mount(file, services, personalWords = [], properties = {}) {
   await regional.settle();
   assert.equal(find(header(regional), node => node.props?.testID === 'entry-ipa-us').props.children.join(''), '/wɜːrk/');
   assert.equal(find(header(regional), node => node.props?.testID === 'entry-ipa-uk').props.children.join(''), '/wɜːk/');
+  find(header(regional), node => node.props?.testID === 'entry-pronunciation-play-us').props.onPress();
+  find(header(regional), node => node.props?.testID === 'entry-pronunciation-play-uk').props.onPress();
+  assert.deepEqual(regionalSpeechCalls, [
+    ['work', null, 'us'],
+    ['work', null, 'uk'],
+  ], 'Each IPA button selects its neural voice without falling back to generic dictionary audio.');
   const singleRegional = mount('../components/DictionaryEntryView.tsx', {
     getDictionaryEntry: async () => ({
       ...entry,
@@ -694,9 +708,11 @@ function mount(file, services, personalWords = [], properties = {}) {
     saveWord: async () => {},
   });
   await singleRegional.settle();
-  assert.equal(find(header(singleRegional), node => node.props?.testID === 'entry-ipa-shared').props.children.join(''), '/tɛst/');
-  assert.equal(find(header(singleRegional), node => node.props?.testID === 'entry-ipa-us'), undefined,
-    'Identical American and British readings appear once, not as a duplicate.');
+  assert.equal(find(header(singleRegional), node => node.props?.testID === 'entry-ipa-us').props.children.join(''), '/tɛst/');
+  assert.equal(find(header(singleRegional), node => node.props?.testID === 'entry-ipa-uk').props.children.join(''), '/tɛst/');
+  assert.ok(find(header(singleRegional), node => node.props?.testID === 'entry-pronunciation-play-us'));
+  assert.ok(find(header(singleRegional), node => node.props?.testID === 'entry-pronunciation-play-uk'),
+    'Identical IPA still exposes separate American and British voice controls.');
   let failures = 0;
   const retrySave = mount('../components/DictionaryEntryView.tsx', {
     getDictionaryEntry: async () => entry,

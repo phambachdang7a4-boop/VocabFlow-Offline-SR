@@ -108,6 +108,23 @@ function createWav(samples: number[], sampleRate: number): Uint8Array {
   return wav;
 }
 
+function inspectAudioSamples(samples: number[]) {
+  let peak = 0;
+  let nonZeroSamples = 0;
+  for (const sample of samples) {
+    if (!Number.isFinite(sample)) {
+      throw new Error("Mô hình neural trả mẫu âm thanh không hợp lệ.");
+    }
+    const magnitude = Math.abs(sample);
+    peak = Math.max(peak, magnitude);
+    if (magnitude > 0) nonZeroSamples += 1;
+  }
+  if (peak === 0) {
+    throw new Error("Mô hình neural chỉ trả về mẫu âm thanh im lặng.");
+  }
+  return { peak, nonZeroSamples };
+}
+
 export function stopNeuralSpeech(): void {
   playbackGeneration += 1;
   releaseActivePlayer();
@@ -133,8 +150,9 @@ export async function speakNeuralWord(
 
       const generated = await tts.generateSpeech(text.trim(), { speed });
       if (request !== playbackGeneration) return false;
+      const sampleStats = inspectAudioSamples(generated.samples);
       console.info(
-        `[VocabFlow][NeuralAudio] generated samples=${generated.samples.length} sampleRate=${generated.sampleRate}`,
+        `[VocabFlow][NeuralAudio] generated samples=${generated.samples.length} sampleRate=${generated.sampleRate} peak=${sampleStats.peak.toFixed(5)} nonZero=${sampleStats.nonZeroSamples}`,
       );
 
       const directory = new Directory(Paths.cache, "vocabflow-neural-tts");

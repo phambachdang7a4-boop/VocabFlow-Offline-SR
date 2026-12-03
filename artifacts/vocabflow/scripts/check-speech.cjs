@@ -221,6 +221,18 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(intents, ["openSettings"]);
 
+  voices = [{ language: "en-GB", identifier: "british", name: "British English" }];
+  const countBeforeBritishVoice = calls.length;
+  await speech.speakWord("water", false, undefined, "uk");
+  const britishSpeechCall = calls
+    .slice(countBeforeBritishVoice)
+    .find((call) => call[0] === "speak");
+  assert.equal(
+    britishSpeechCall?.[2].language,
+    "en-GB",
+    "The UK pronunciation control selects a British system voice off Android.",
+  );
+
   await speech.stopSpeaking();
   assert.equal(
     calls.at(-1)[0],
@@ -240,6 +252,7 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   const dictionaryTest = source("app/dictionary-test.tsx");
   assert.match(reviewCard, /testID="review-speak-word"/);
   assert.match(dictionary, /testID="dictionary-speak-word"/);
+  assert.match(dictionary, /entry-pronunciation-play-\$\{accent\}/);
   assert.match(dictionaryTest, /speech\.speakText/);
   assert.doesNotMatch(dictionaryTest, /Speech\.speak|expo-speech/);
   for (const screen of [review, dictionary]) {

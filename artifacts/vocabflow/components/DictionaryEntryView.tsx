@@ -380,9 +380,6 @@ export function DictionaryEntryView({
       ),
     ],
   };
-  const sameRegionalIpa =
-    accentIpa.us.length > 0 &&
-    accentIpa.us.join(" · ") === accentIpa.uk.join(" · ");
   const otherPronunciations = entry.pronunciations.filter(
     (p) => pronunciationAccent(p.region) === null,
   );
@@ -500,42 +497,43 @@ export function DictionaryEntryView({
             ))}
           </View>
         ) : null}
-        {sameRegionalIpa ? (
+        {(["us", "uk"] as const).map((accent) => (
           <View
-            testID="entry-pronunciation-shared"
+            key={accent}
+            testID={`entry-pronunciation-${accent}`}
             style={styles.ipaRow}
           >
             <Text style={[styles.region, { color: c.dictMuted }]}>
-              Anh-Mỹ · Anh-Anh
+              {accent === "us" ? "Anh-Mỹ" : "Anh-Anh"}
             </Text>
             <Text
-              testID="entry-ipa-shared"
-              style={[styles.ipa, { color: c.dictInk }]}
+              testID={`entry-ipa-${accent}`}
+              style={[styles.ipa, { color: c.dictInk, flex: 1 }]}
               selectable
             >
-              {accentIpa.us.join(" · ")}
+              {accentIpa[accent].join(" · ")}
             </Text>
-          </View>
-        ) : (
-          (["us", "uk"] as const).map((accent) => (
-            <View
-              key={accent}
-              testID={`entry-pronunciation-${accent}`}
-              style={styles.ipaRow}
+            <Pressable
+              testID={`entry-pronunciation-play-${accent}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Phát âm ${entry.term} giọng ${accent === "us" ? "Anh-Mỹ" : "Anh-Anh"}`}
+              onPress={() =>
+                void speech.speakWord(entry.term, null, accent)
+              }
+              hitSlop={8}
+              style={({ pressed }) => [
+                styles.pronunciationPlay,
+                {
+                  backgroundColor: c.dictChip,
+                  borderColor: c.dictLine,
+                  opacity: pressed ? 0.65 : 1,
+                },
+              ]}
             >
-              <Text style={[styles.region, { color: c.dictMuted }]}>
-                {accent === "us" ? "Anh-Mỹ" : "Anh-Anh"}
-              </Text>
-              <Text
-                testID={`entry-ipa-${accent}`}
-                style={[styles.ipa, { color: c.dictInk }]}
-                selectable
-              >
-                {accentIpa[accent].join(" · ")}
-              </Text>
-            </View>
-          ))
-        )}
+              <Feather name="volume-2" size={17} color={c.dictHead} />
+            </Pressable>
+          </View>
+        ))}
         {otherPronunciations.map((p, i) => (
           <View key={`${p.ipa}-${i}`} style={styles.ipaRow}>
             {p.region ? (
@@ -828,6 +826,14 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: "center",
     justifyContent: "center",
+  },
+  pronunciationPlay: {
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 17,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   ipaRow: {
     flexDirection: "row",
