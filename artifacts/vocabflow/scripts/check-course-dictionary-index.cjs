@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
 const { spawnSync } = require("node:child_process");
 const { join } = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
@@ -10,6 +11,12 @@ const {
 const root = join(__dirname, "..");
 const index = require("../domain/course-dictionary-index.json");
 const domain = loadDictionaryDomain();
+const bundledCoursePackage = JSON.parse(
+  readFileSync(
+    join(root, "assets/offline/vocabflow-courses-v1.coursepack"),
+    "utf8",
+  ),
+);
 const courseIds = loadTs(join(root, "domain/course-ids.ts"));
 const courseLessonLinks = loadTs(
   join(root, "domain/course-lesson-links.ts"),
@@ -62,6 +69,32 @@ function normalizeTerm(term) {
 
 (async () => {
   assert.equal(index.sourceSha256, domain.DICTIONARY.sha256);
+  assert.equal(
+    courseIndexModule.isCourseDictionaryIndexCompatible({
+      sourceSha256: domain.BASE_DICTIONARY_SOURCE.sha256,
+    }),
+    true,
+    "The pinned course package targets the exact base source of the expanded dictionary.",
+  );
+  assert.equal(
+    bundledCoursePackage.dictionaryIndex.sourceSha256,
+    domain.BASE_DICTIONARY_SOURCE.sha256,
+    "The embedded course package must retain its pinned base-source hash.",
+  );
+  assert.equal(
+    courseIndexModule.isCourseDictionaryIndexCompatible(
+      bundledCoursePackage.dictionaryIndex,
+    ),
+    true,
+    "The exact embedded package is compatible with this expanded dictionary.",
+  );
+  assert.equal(
+    courseIndexModule.isCourseDictionaryIndexCompatible({
+      sourceSha256: "0".repeat(64),
+    }),
+    false,
+    "Unrelated dictionary sources remain incompatible.",
+  );
   assert.equal(index.courses.length, 8, "All current course groups are indexed.");
   assert.equal(index.terms.length, 13_417);
   assert.equal(

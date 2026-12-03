@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import {
+  BASE_DICTIONARY_SOURCE,
   DICTIONARY,
   type DictionaryCourseIndex,
 } from "../domain/dictionary";
@@ -15,6 +16,16 @@ export function courseDictionaryIndexRevision(
   courseIndex: DictionaryCourseIndex | null,
 ): string {
   return courseIndex?.contentSha256 ?? "course-index-not-installed";
+}
+
+export function isCourseDictionaryIndexCompatible(
+  courseIndex: Pick<DictionaryCourseIndex, "sourceSha256">,
+): boolean {
+  return (
+    courseIndex.sourceSha256 === DICTIONARY.sha256 ||
+    (DICTIONARY.commit === BASE_DICTIONARY_SOURCE.commit &&
+      courseIndex.sourceSha256 === BASE_DICTIONARY_SOURCE.sha256)
+  );
 }
 
 function normalizedTerm(term: string): string {
@@ -70,7 +81,7 @@ export async function applyCourseDictionaryIndex(
   courseIndex: DictionaryCourseIndex,
   toeicEntriesByTerm: Readonly<Record<string, OfflineCourseEntry>> = {},
 ): Promise<void> {
-  if (courseIndex.sourceSha256 !== DICTIONARY.sha256) {
+  if (!isCourseDictionaryIndexCompatible(courseIndex)) {
     throw new Error(
       "Nhãn khóa học không khớp phiên bản từ điển. Hãy cập nhật dữ liệu khóa học.",
     );

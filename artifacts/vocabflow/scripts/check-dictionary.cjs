@@ -84,6 +84,16 @@ function adapter(filename, readOnly = false) {
     join(__dirname, "../data/dictionary-local-additions.ts"),
     { "../domain/dictionary-local-additions": localAdditionData },
   );
+  const pronunciationCorrectionData = loadTs(
+    join(__dirname, "../domain/dictionary-pronunciation-corrections.ts"),
+  );
+  const pronunciationCorrections = loadTs(
+    join(__dirname, "../data/dictionary-pronunciation-corrections.ts"),
+    {
+      "../domain/dictionary-pronunciation-corrections":
+        pronunciationCorrectionData,
+    },
+  );
   const courseIndexData = require("../domain/course-dictionary-index.json");
   const courseIds = loadTs(join(__dirname, "../domain/course-ids.ts"));
   const courseIndexModule = loadTs(
@@ -769,6 +779,9 @@ function adapter(filename, readOnly = false) {
         "../domain/dictionary-example-updates": exampleUpdates,
         "../domain/dictionary-local-additions": localAdditionData,
         "./dictionary-local-additions": localAdditions,
+        "../domain/dictionary-pronunciation-corrections":
+          pronunciationCorrectionData,
+        "./dictionary-pronunciation-corrections": pronunciationCorrections,
         "./dictionary-course-index": courseIndexModule,
         "./offline-course-data": {
           getOfflineCourseBundle: async () => offlineCourseBundle,
@@ -1126,7 +1139,7 @@ function adapter(filename, readOnly = false) {
   );
   assert.equal(
     revision.example_revision,
-    `${exampleUpdates.DICTIONARY_EXAMPLE_REVISION}+${localAdditionData.LOCAL_DICTIONARY_ADDITIONS_REVISION}+${courseIndexData.contentSha256}`,
+    `${exampleUpdates.DICTIONARY_EXAMPLE_REVISION}+${localAdditionData.LOCAL_DICTIONARY_ADDITIONS_REVISION}+${pronunciationCorrectionData.DICTIONARY_PRONUNCIATION_CORRECTION_REVISION}+${courseIndexData.contentSha256}`,
   );
   for (const entry of localAdditionData.ALL_LOCAL_DICTIONARY_ADDITIONS) {
     const result = await repo.searchDictionary(entry.term);
