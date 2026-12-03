@@ -48,6 +48,41 @@ tasks.register("prepareNeuralVoiceAssets", Copy) {
         into "models"
     }
     into generatedNeuralVoiceAssets
+    doLast {
+        [
+            "models/vits-piper-en-us-kristin/lexicon.txt",
+            "models/vits-piper-en-gb-northern-male/lexicon.txt",
+        ].each { relativePath ->
+            def lexiconFile = new File(generatedNeuralVoiceAssets, relativePath)
+            def entries = lexiconFile.getText("UTF-8").readLines().findAll { line ->
+                def trimmed = line.trim()
+                trimmed && !trimmed.startsWith("#")
+            }
+            def normalizedEntries = entries.collect { line ->
+                int separator = line.indexOf(" || ")
+                if (separator <= 0) {
+                    throw new GradleException(
+                        "Invalid Sherpa lexicon row in " + lexiconFile + ": " + line
+                    )
+                }
+
+                def term = line.substring(0, separator)
+                if (term.contains(" ")) {
+                    return null
+                }
+                def phones = line.substring(separator + 4).trim().split(/\\s+/).collectMany { phone ->
+                    phone.codePoints().toArray().collect { codePoint ->
+                        Character.toString(codePoint)
+                    }
+                }.join(" ")
+                term + " " + phones
+            }
+            lexiconFile.setText(
+                normalizedEntries.findAll { it != null }.join("\\n") + "\\n",
+                "UTF-8"
+            )
+        }
+    }
 }
 
 android {

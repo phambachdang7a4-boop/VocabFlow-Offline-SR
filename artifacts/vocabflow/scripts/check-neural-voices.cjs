@@ -11,13 +11,56 @@ const usDir = "assets/offline/sherpa-tts-kristin";
 const ukDir = "assets/offline/sherpa-tts-en-gb-male";
 const usManifest = JSON.parse(read(`${usDir}/manifest.json`));
 const ukManifest = JSON.parse(read(`${ukDir}/manifest.json`));
+const usLexiconRows = read(`${usDir}/lexicon-en-us.txt`)
+  .trimEnd()
+  .split("\n");
 const ukLexicon = join(appRoot, ukDir, "lexicon-en-gb.txt");
 const ukLexiconRows = readFileSync(ukLexicon, "utf8").trimEnd().split("\n");
-const ukTokenRows = read(`${ukDir}/tokens.txt`).split(/\r?\n/);
-const ukTokens = new Set(
-  ukTokenRows
+const readTokens = (directory) =>
+  new Set(
+    read(`${directory}/tokens.txt`)
+      .split(/\r?\n/)
     .map((line) => line.match(/^(.*?)\s+\d+$/)?.[1])
     .filter((token) => token),
+  );
+const usTokens = readTokens(usDir);
+const ukTokens = readTokens(ukDir);
+
+function normalizeForSherpa(rows, tokens, label) {
+  return rows
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line, index) => {
+      const separator = line.indexOf(" || ");
+      assert.ok(separator > 0, `${label} lexicon row ${index + 1} needs a separator`);
+      const term = line.slice(0, separator);
+      if (/\s/.test(term)) return null;
+      const sourcePhones = line.slice(separator + 4).trim().split(/\s+/);
+      const phones = sourcePhones.flatMap((phone) => Array.from(phone));
+      assert.ok(phones.length > 0, `${label} lexicon row ${index + 1} needs phones`);
+      for (const phone of phones) {
+        assert.ok(tokens.has(phone), `Unknown ${label} phoneme token: ${phone}`);
+      }
+      return `${term} ${phones.join(" ")}`;
+    });
+}
+
+const usRuntimeLexiconRows = normalizeForSherpa(
+  usLexiconRows,
+  usTokens,
+  "US",
+).filter(Boolean);
+const ukRuntimeLexiconRows = normalizeForSherpa(
+  ukLexiconRows,
+  ukTokens,
+  "UK",
+).filter(Boolean);
+assert.ok(
+  usRuntimeLexiconRows.includes("amend ɐ m ˈ ɛ n d"),
+  "The normalized US lexicon must include amend using model tokens.",
+);
+assert.ok(
+  ukRuntimeLexiconRows.includes("amend ɐ m ˈ ɛ n d"),
+  "The normalized UK lexicon must include amend using model tokens.",
 );
 
 for (const [directory, manifest] of [
@@ -37,13 +80,6 @@ assert.equal(ukManifest.files["lexicon-en-gb.txt"], ukManifest.lexicon.sha256);
 assert.ok(ukManifest.lexicon.termCount >= 100_000);
 assert.ok(ukManifest.lexicon.pronunciationCount >= ukManifest.lexicon.termCount);
 assert.ok(ukLexiconRows.length >= 100_000);
-for (const [index, line] of ukLexiconRows.entries()) {
-  const [term, phones] = line.split(" || ");
-  assert.ok(term && phones, `UK lexicon row ${index + 1} must be valid`);
-  for (const phone of phones.split(" ")) {
-    assert.ok(ukTokens.has(phone), `Unknown UK phoneme token: ${phone}`);
-  }
-}
 assert.ok(ukLexiconRows.some((line) => line.startsWith("bow || ")));
 assert.ok(ukLexiconRows.some((line) => line.startsWith("dictionary || ")));
 
@@ -56,6 +92,13 @@ assert.match(gradlePlugin, /noCompress \+= \["onnx"\]/);
 assert.match(gradlePlugin, /abiFilters "armeabi-v7a", "arm64-v8a"/);
 assert.match(gradlePlugin, /sherpaOnnxDisableFfmpeg/);
 assert.match(gradlePlugin, /sherpaOnnxDisableLibarchive/);
+assert.match(gradlePlugin, /line\.indexOf\(" \|\| "\)/);
+assert.match(gradlePlugin, /phone\.codePoints\(\)\.toArray\(\)/);
+assert.match(
+  gradlePlugin,
+  /lexiconFile\.setText\(\s*normalizedEntries\.findAll/,
+);
+assert.match(gradlePlugin, /term\.contains\(" "\)/);
 
 const packageJson = JSON.parse(read("package.json"));
 assert.equal(packageJson.dependencies["react-native-sherpa-onnx"], "0.4.4");
