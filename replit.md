@@ -9,6 +9,7 @@
 - Bước 3: đóng băng từ khỏi ôn tập, danh sách riêng, bỏ đóng băng về cấp 6.
 - Theo yêu cầu hiện tại: tạo bản không giới hạn số từ, kể cả từ đóng băng. Tạm hoãn giới hạn Free 100 từ và màn mời Premium; chỉ triển khai lại khi người dùng yêu cầu.
 - Không thêm dữ liệu mẫu, từ khởi tạo hoặc thanh toán thật.
+- Trước mỗi lần tạo APK/EAS build, phải hỏi và chờ người dùng xác nhận rõ ràng; không tự khởi chạy build kế tiếp chỉ vì đã sửa mã. Nếu có build đang chờ, hỏi người dùng muốn tiếp tục hay hủy.
 - Người dùng đã duyệt mở rộng Tra Từ: tích hợp kho Skypedia Anh–Việt riêng để tra cứu; chỉ đưa từ vào sổ và SRS khi người dùng chọn nghĩa rồi lưu.
 - Nút **Lưu từ** ở Tra Từ ghi ngay nghĩa được chọn vào SQLite và giữ màn tra cứu; không chuyển sang Từ mới để xác nhận. Giữ IPA, ví dụ, nguồn; chống nhấn trùng và không ghi đè nghĩa/tiến độ đã có.
 - Đơn vị học/đếm là **một nghĩa**, không phải một từ tiếng Anh. Cùng một từ có nhiều nghĩa đã lưu thì có nhiều mục, mỗi mục có ID, SRS, hạn ôn, đóng băng và xóa độc lập. Chỉ lưu/ôn nghĩa đã bấm Lưu; không đánh dấu mọi nghĩa là đã lưu chỉ vì trùng từ tiếng Anh.
