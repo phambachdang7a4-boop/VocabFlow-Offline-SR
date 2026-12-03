@@ -9,6 +9,7 @@
 - [Chế độ ôn tập](review-modes.md) — Timebound mặc định 10 phút thời gian hoạt động; Speed Mode bỏ phản hồi nhưng vẫn lưu SRS.
 - [Tần suất cụm từ](collocation-frequency.md) — Chỉ xếp theo số đếm cụm chính xác; không suy ra tần suất từ thành tố.
 - [Audio và giọng neural offline](offline-audio-packaging.md) — Gói audio lớn tải riêng; hai giọng neural tích hợp APK và chỉ nạp khi phát.
+- [Lexicon Sherpa](sherpa-lexicon-format.md) — Trước khi đóng gói, đổi `word || phones` thành token phân cách bằng khoảng trắng và kiểm tra theo `tokens.txt`.
 - [Đối chiếu đại từ trong mệnh đề IELTS](ielts-pronoun-clause-checks.md) — Chỉ so sánh các chủ ngữ tường minh khi hai câu có số mệnh đề nhận diện tương ứng.
 - [Cặp ví dụ IELTS đã duyệt](ielts-reviewed-example-sources.md) — Lưu cặp Anh-Việt và ảnh chụp câu từ điển ngoài dữ liệu sinh để phát hiện thay đổi nguồn.
 - [Mở rộng từ IELTS](ielts-vocabulary-expansion.md) — Chỉ thêm mục từ có giá trị riêng; phân biệt ứng viên theo chủ đề với từ đã xác nhận trong bộ đề IELTS.
