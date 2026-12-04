@@ -15,7 +15,7 @@ import { ErrorBanner, F, MaterialSheen } from "@/components/ui";
 import {
   createStoneInvestment,
   getStoneInvestmentOverview,
-  useStoneInvestmentCollateral,
+  claimStoneInvestmentCollateral,
   type StoneInvestmentOverview,
 } from "@/data/vocabulary";
 import {
@@ -255,7 +255,7 @@ export function StoneInvestmentSection({
           text: "Dùng thế chấp",
           onPress: () => {
             setClaimingCollateral(investmentId);
-            void useStoneInvestmentCollateral(investmentId)
+            void claimStoneInvestmentCollateral(investmentId)
               .then(async () => {
                 await load();
                 onInventoryChange?.();

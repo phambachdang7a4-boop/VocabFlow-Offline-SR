@@ -40,6 +40,7 @@
 
 ## Run & Operate
 
+- `pnpm --filter @workspace/vocabflow run verify:critical`: chạy cổng hồi quy gồm typecheck, luật hook/kiến trúc và các luồng SQLite, từ điển, khóa học, ôn tập, audio. GitHub chạy cổng này trên push/PR; workflow APK thủ công cũng dừng nếu có kiểm tra lỗi.
 - Workflow mobile: `artifacts/vocabflow: expo`.
 - `pnpm --filter @workspace/vocabflow run typecheck`
 - `node artifacts/vocabflow/scripts/check-storage.cjs`

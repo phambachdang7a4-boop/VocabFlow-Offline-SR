@@ -341,9 +341,10 @@ async function checkStorage() {
         await collateral.harness.repo.getStoneInvestmentOverview();
       assert.equal(failedCollateral.investments[0].settlementAmount, -20);
       assert.equal(failedCollateral.inventory.collateral_asset, 1);
-      const rescued = await collateral.harness.repo.useStoneInvestmentCollateral(
-        failedCollateral.investments[0].investmentId,
-      );
+      const rescued =
+        await collateral.harness.repo.claimStoneInvestmentCollateral(
+          failedCollateral.investments[0].investmentId,
+        );
       assert.equal(rescued.settlementAmount, 100);
       assert.equal(rescued.collateralUsed, true);
       const rescuedOverview =
@@ -387,7 +388,7 @@ async function checkStorage() {
       assert.equal(forceResult.investments[0].status, "failed");
       assert.equal(forceResult.investments[0].settlementAmount, -20);
       const forceRescued =
-        await forceEvent.harness.repo.useStoneInvestmentCollateral(
+        await forceEvent.harness.repo.claimStoneInvestmentCollateral(
           forceResult.investments[0].investmentId,
         );
       assert.equal(forceRescued.settlementAmount, 100);
@@ -463,6 +464,7 @@ assert.match(courseScreen, /recordStoneInvestmentStudyDay\("course"\)/);
 assert.match(shopScreen, /<StoneInvestmentSection[\s\S]*inventoryRevision=/);
 assert.match(shopScreen, /setInventoryRevision/);
 assert.match(investmentScreen, /onInventoryChange\?\./);
+assert.match(investmentScreen, /claimStoneInvestmentCollateral/);
 assert.match(investmentScreen, /Bỏ lỡ một ngày ôn hoặc học sẽ tính là thất bại/);
 assert.match(investmentScreen, /Kỳ 14 ngày nhận lãi gấp 3 kỳ 7 ngày/);
 assert.match(investmentScreen, /testID="stone-investment-summary"/);

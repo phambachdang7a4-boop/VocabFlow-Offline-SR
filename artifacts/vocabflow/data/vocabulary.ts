@@ -73,6 +73,8 @@ import {
   MAX_STONE_INVESTMENT_PRINCIPAL,
 } from "../domain/stone-investments";
 
+export const VOCABULARY_SCHEMA_VERSION = 33;
+
 let connection: Promise<SQLiteDatabase> | undefined;
 let databaseScope: string | null = null;
 const syncListeners = new Set<() => void>();
@@ -372,7 +374,7 @@ async function initialize(): Promise<SQLiteDatabase> {
     const version = await db.getFirstAsync<{ user_version: number }>(
       "PRAGMA user_version",
     );
-    if ((version?.user_version ?? 0) > 33) {
+    if ((version?.user_version ?? 0) > VOCABULARY_SCHEMA_VERSION) {
       throw new Error(
         "Dữ liệu thuộc phiên bản mới hơn. Hãy cập nhật VocabFlow.",
       );
@@ -1942,7 +1944,7 @@ export function createStoneInvestment(
   });
 }
 
-export function useStoneInvestmentCollateral(
+export function claimStoneInvestmentCollateral(
   investmentId: string,
 ): Promise<StoneInvestment> {
   return serialize(async () => {
