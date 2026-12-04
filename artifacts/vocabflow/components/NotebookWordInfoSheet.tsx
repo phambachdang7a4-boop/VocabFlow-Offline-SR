@@ -71,6 +71,7 @@ export function NotebookWordInfoSheet({
   const lookupKey = word
     ? `${word.id}:${word.dictionaryEntryId ?? ""}:${word.term}`
     : "";
+  const exampleTranslation = useReviewExampleTranslation(word?.example ?? null);
   const [pronunciationLookup, setPronunciationLookup] = useState<{
     key: string;
     pronunciations: DictionaryPronunciation[];
@@ -123,7 +124,6 @@ export function NotebookWordInfoSheet({
     (pronunciationLookup?.key === lookupKey
       ? "Chưa có dữ liệu Anh-Anh"
       : "Đang tra cứu IPA Anh-Anh…");
-  const exampleTranslation = useReviewExampleTranslation(word.example);
   const sheetHeight = Math.min(Math.round(height * 0.66), 620);
   const bottomInset = Math.max(insets.bottom, Platform.OS === "web" ? 34 : 8);
 

@@ -70,6 +70,10 @@ const infoSheet = readFileSync(
   join(__dirname, "../components/NotebookWordInfoSheet.tsx"),
   "utf8",
 );
+const translationHook = readFileSync(
+  join(__dirname, "../hooks/useReviewExampleTranslation.ts"),
+  "utf8",
+);
 assert.match(screen, /styles\.notebookCount/);
 assert.match(screen, /\{words\.length\} từ trong sổ/);
 assert.match(screen, /data=\{filtered\}/);
@@ -79,6 +83,16 @@ assert.doesNotMatch(screen, /router\.push\(\{ pathname: ['"]\/word['"], params: 
   "Tapping a notebook word must not navigate to a separate detail page.");
 assert.match(screen, /<NotebookWordInfoSheet/);
 assert.match(infoSheet, /testID="notebook-word-info-sheet"/);
+assert.ok(
+  infoSheet.indexOf("useReviewExampleTranslation(word?.example ?? null)") <
+    infoSheet.indexOf("if (!word) return null;"),
+  "All hooks must run before the nullable-word early return.",
+);
+assert.match(
+  translationHook,
+  /if \(!example\?\.trim\(\)\)[\s\S]*?return;/,
+  "An empty sheet must not load the offline course bundle.",
+);
 assert.match(infoSheet, /testID="notebook-word-info-example-translation"/);
 assert.match(infoSheet, /testID="notebook-word-freeze"/);
 assert.match(infoSheet, /testID="notebook-word-delete-confirm"/);

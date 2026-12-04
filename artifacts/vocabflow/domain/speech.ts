@@ -12,6 +12,17 @@ import {
 
 let activeRequest = 0;
 
+async function stopSystemSpeech(): Promise<void> {
+  // Android pronunciation always uses Sherpa; expo-speech.stop() initializes
+  // Android's TextToSpeech service and can fail before Sherpa starts.
+  if (Platform.OS === "android") return;
+  try {
+    await Speech.stop();
+  } catch {
+    // Stop failures must not block the selected speech engine.
+  }
+}
+
 async function openVoiceSettings() {
   try {
     if (Platform.OS === "android") {
@@ -63,11 +74,7 @@ export async function stopSpeaking(): Promise<void> {
   activeRequest += 1;
   stopOfflineAudioPlayback();
   stopNeuralSpeech();
-  try {
-    await Speech.stop();
-  } catch {
-    // Navigation cleanup should never cause an app error.
-  }
+  await stopSystemSpeech();
 }
 
 export async function speakText(
@@ -86,7 +93,7 @@ export async function speakText(
   try {
     stopOfflineAudioPlayback();
     stopNeuralSpeech();
-    await Speech.stop();
+    await stopSystemSpeech();
     if (request !== activeRequest) return;
 
     if (Platform.OS === "android") {
@@ -148,7 +155,7 @@ export async function speakWord(
   try {
     stopOfflineAudioPlayback();
     stopNeuralSpeech();
-    await Speech.stop();
+    await stopSystemSpeech();
     if (request !== activeRequest) return;
 
     if (Platform.OS === "android") {

@@ -116,6 +116,11 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
 
   await speech.speakWord("  hello  ", false, 123, "uk");
   assert.deepEqual(neuralCalls.at(-1), ["speak", "hello", "uk", 1]);
+  assert.equal(
+    calls.some((call) => call[0] === "stop"),
+    false,
+    "Android must not initialize system TTS before starting neural playback.",
+  );
   assert.equal(calls.some((call) => call[0] === "offline"), true);
   assert.equal(
     alerts.length,
@@ -183,6 +188,11 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   neuralAudioDoneCallback();
   assert.equal(exampleDone, 1);
   assert.equal(exampleError, 0);
+  assert.equal(
+    calls.some((call) => call[0] === "stop"),
+    false,
+    "Android example playback must not start the system TTS service.",
+  );
 
   neuralAudioResult = false;
   const offlineBeforeExampleError = calls.filter(
