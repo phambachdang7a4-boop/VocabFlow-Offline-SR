@@ -11,8 +11,8 @@ async function runPlugin(modResults) {
 }
 
 async function main() {
-  assert.equal(appConfig.version, "1.21");
-  assert.equal(appConfig.android.versionCode, 29);
+  assert.equal(appConfig.version, "1.22");
+  assert.equal(appConfig.android.versionCode, 30);
   assert.ok(
     appConfig.plugins.includes("./plugins/with-android-release-stability"),
     "Release stability plugin must be enabled in app config",
@@ -42,7 +42,7 @@ async function main() {
   ]);
 
   console.log(
-    "Android release startup config verified: version 1.21, versionCode 29, R8 minification disabled.",
+    "Android release startup config verified: version 1.22, versionCode 30, R8 minification disabled.",
   );
 }
 
