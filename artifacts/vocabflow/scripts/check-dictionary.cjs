@@ -3,6 +3,7 @@ const { DatabaseSync, backup } = require("node:sqlite");
 const {
   existsSync,
   readFileSync,
+  mkdirSync,
   mkdtempSync,
   rmSync,
   statSync,
@@ -22,6 +23,8 @@ const source = resolve(
 );
 const handles = new Set();
 const dictionaryWordCountQueries = [];
+const dictionaryIntegrityChecks = [];
+const dictionaryMaintenanceQueries = [];
 let personal;
 let embeddedRoot;
 let failNextDictionaryRead = false;
@@ -32,10 +35,18 @@ function adapter(filename, readOnly = false) {
   return {
     handle,
     filename,
-    execAsync: async (sql) => handle.exec(sql),
+    execAsync: async (sql) => {
+      if (/\b(?:VACUUM|ANALYZE)\b/i.test(sql)) {
+        dictionaryMaintenanceQueries.push({ filename, sql });
+      }
+      handle.exec(sql);
+    },
     getFirstAsync: async (sql, ...params) => {
       if (/SELECT COUNT\(\*\) AS count FROM words/i.test(sql)) {
         dictionaryWordCountQueries.push(filename);
+      }
+      if (/PRAGMA\s+quick_check/i.test(sql)) {
+        dictionaryIntegrityChecks.push(filename);
       }
       if (
         failNextDictionaryRead &&
@@ -683,6 +694,8 @@ function adapter(filename, readOnly = false) {
     const isWeb = Boolean(pageOrigin);
     const files = new Map();
     const startupTimings = [];
+    const sqliteDirectory = join(databaseRoot, "SQLite");
+    mkdirSync(sqliteDirectory, { recursive: true });
     let courseBundleLoads = 0;
     let assetImportCalls = 0;
     const pathFor = (parts) =>
@@ -691,6 +704,10 @@ function adapter(filename, readOnly = false) {
           typeof part === "object" && part !== null ? part.path : String(part),
         )
         .join("/");
+    const localPathFor = (value) =>
+      value.startsWith("file://")
+        ? decodeURIComponent(new URL(value).pathname)
+        : value;
     class MockDirectory {
       constructor(...parts) {
         this.path = pathFor(parts);
@@ -705,7 +722,7 @@ function adapter(filename, readOnly = false) {
         if (isWeb) {
           throw new Error("expo-file-system is not supported on web");
         }
-        this.path = pathFor(parts);
+        this.path = localPathFor(pathFor(parts));
       }
       get uri() {
         return this.path;
@@ -758,34 +775,42 @@ function adapter(filename, readOnly = false) {
       FileMode: { ReadOnly: "r", WriteOnly: "w" },
       Paths: {
         cache: new MockDirectory("cache"),
-        document: new MockDirectory("document"),
+          document: new MockDirectory(databaseRoot),
       },
     };
     const offlineCourseBundle = {
       dictionaryIndex: courseIndexData,
       courses: [],
     };
-    const openTestDatabase = async (filename, _options, directory = databaseRoot) => {
-      const path = join(directory, filename);
+    const openTestDatabase = async (
+      filename,
+      _options,
+      directory = `file://${sqliteDirectory}`,
+    ) => {
+      const path = join(localPathFor(directory), filename);
       const downloadedBytes = files.get(path);
       if (downloadedBytes) writeFileSync(path, downloadedBytes);
       return adapter(path);
     };
-    const deleteTestDatabase = async (filename, directory = databaseRoot) => {
+    const deleteTestDatabase = async (
+      filename,
+      directory = `file://${sqliteDirectory}`,
+    ) => {
       if (!filename.endsWith(".download")) deleted.push(filename);
       assert.ok(
         filename.startsWith("vocabflow-dictionary-"),
         "Never delete personal storage",
       );
-      files.delete(join(directory, filename));
-      rmSync(join(directory, filename), { force: true });
-      rmSync(join(directory, `${filename}-journal`), { force: true });
-      rmSync(join(directory, `${filename}-wal`), { force: true });
-      rmSync(join(directory, `${filename}-shm`), { force: true });
+      const path = join(localPathFor(directory), filename);
+      files.delete(path);
+      rmSync(path, { force: true });
+      rmSync(`${path}-journal`, { force: true });
+      rmSync(`${path}-wal`, { force: true });
+      rmSync(`${path}-shm`, { force: true });
     };
     const activeSqlite = {
       ...sqlite,
-      defaultDatabaseDirectory: databaseRoot,
+      defaultDatabaseDirectory: `file://${sqliteDirectory}`,
       openDatabaseAsync: openTestDatabase,
       deleteDatabaseAsync: deleteTestDatabase,
       ...(bundledAssetId == null
@@ -795,7 +820,7 @@ function adapter(filename, readOnly = false) {
               assetImportCalls += 1;
               assert.equal(sourceOptions.assetId, bundledAssetId);
               writeFileSync(
-                join(databaseRoot, filename),
+                join(sqliteDirectory, filename),
                 readFileSync(
                   join(__dirname, "../assets/offline/vocabflow-dictionary.db"),
                 ),
@@ -1104,7 +1129,7 @@ function adapter(filename, readOnly = false) {
   // Exercise the Expo Go file-writing path: each range is appended before
   // integrity verification and SQLite import.
   const nativeCacheName = `vocabflow-dictionary-${DICTIONARY.sha256.slice(0, 16)}.db`;
-  rmSync(join(root, nativeCacheName), { force: true });
+  rmSync(join(root, "SQLite", nativeCacheName), { force: true });
   let nativeRangeRequests = 0;
   repo = repository(async (url, options) => {
     assert.equal(url, publicUrl);
@@ -1166,7 +1191,7 @@ function adapter(filename, readOnly = false) {
       )
     ).count,
     expectedFinalWordCount,
-    "The Expo Go file writer imports the complete ranged download",
+    "The native file-backed SQLite import contains the complete verified download",
   );
   assert.deepEqual(
     await repo.getOfflineDictionaryStatus(),
@@ -1178,10 +1203,14 @@ function adapter(filename, readOnly = false) {
   // Simulate a dictionary cache created by the previous app version: examples
   // are still upstream, and its metadata has no example revision column.
   const name = `vocabflow-dictionary-${DICTIONARY.sha256.slice(0, 16)}.db`;
-  const cachePath = join(root, name);
+  const cachePath = join(root, "SQLite", name);
   const initialCountScans = dictionaryWordCountQueries.filter(
     (path) => path === cachePath,
   ).length;
+  const initialIntegrityChecks = dictionaryIntegrityChecks.filter(
+    (path) => path === cachePath,
+  ).length;
+  const maintenanceQueriesBeforeReopen = dictionaryMaintenanceQueries.length;
   assert.ok(
     initialCountScans >= 1,
     "The full word count runs during installation.",
@@ -1194,6 +1223,16 @@ function adapter(filename, readOnly = false) {
     dictionaryWordCountQueries.filter((path) => path === cachePath).length,
     initialCountScans,
     "A later offline open trusts verified metadata instead of rescanning every word.",
+  );
+  assert.equal(
+    dictionaryIntegrityChecks.filter((path) => path === cachePath).length,
+    initialIntegrityChecks,
+    "A current database does not run a full integrity scan on reopen.",
+  );
+  assert.equal(
+    dictionaryMaintenanceQueries.length,
+    maintenanceQueriesBeforeReopen,
+    "VACUUM and ANALYZE are not run on each dictionary open.",
   );
   assert.equal(
     repo.getCourseBundleLoads(),
@@ -1321,7 +1360,7 @@ function adapter(filename, readOnly = false) {
   await reopenedAfterTransientRead.closeAsync();
 
   // Remove ONLY the disposable reference cache to emulate first use without a network.
-  rmSync(join(root, name));
+  rmSync(cachePath);
   let online = false;
   repo = repository(async (_url, options) => {
     if (!online) throw new Error("No connection");
@@ -1349,7 +1388,7 @@ function adapter(filename, readOnly = false) {
   assert.ok((await repo.searchDictionary("hello")).items.length);
   await recovered.closeAsync();
 
-  rmSync(join(root, name));
+  rmSync(cachePath);
   const deletionsBeforeMemoryFailure = deleted.length;
   const lowMemoryRepo = repository(
     async (_url, options) => rangeResponse(bytes, options),
@@ -1371,7 +1410,7 @@ function adapter(filename, readOnly = false) {
     "A WebAssembly memory failure must preserve personal words and progress",
   );
 
-  rmSync(join(root, name), { force: true });
+  rmSync(cachePath, { force: true });
   const corruptBytes = Buffer.alloc(DICTIONARY.bytes);
   repo = repository(async (url, options) =>
     rangeResponse(corruptBytes, options),

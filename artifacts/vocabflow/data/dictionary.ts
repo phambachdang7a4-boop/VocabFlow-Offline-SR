@@ -65,6 +65,11 @@ function monotonicNow(): number {
   return globalThis.performance?.now?.() ?? Date.now();
 }
 
+function sqliteDirectoryFileUri(): string {
+  const directory = String(defaultDatabaseDirectory);
+  return directory.startsWith("file://") ? directory : `file://${directory}`;
+}
+
 function logDictionaryStartupTiming(
   step: string,
   startedAt: number,
@@ -73,7 +78,7 @@ function logDictionaryStartupTiming(
   if (Platform.OS !== "android") return;
   const elapsedMs = Math.max(0, monotonicNow() - startedAt);
   console.info(
-    `[DictionaryStartup] ${step} ${elapsedMs}ms${details ? ` ${details}` : ""}`,
+    `[DictionaryStartup] ${step} ${elapsedMs.toFixed(1)}ms${details ? ` ${details}` : ""}`,
   );
 }
 
@@ -310,7 +315,7 @@ async function initialize(
   if (hasAndroidAsset) {
     const fileCheckStartedAt = monotonicNow();
     localDatabaseExists = new File(
-      defaultDatabaseDirectory,
+      sqliteDirectoryFileUri(),
       filename,
     ).exists;
     logDictionaryStartupTiming(
@@ -490,7 +495,7 @@ async function initialize(
         stagedDatabaseName = `${filename}.download`;
         await deleteDatabaseAsync(stagedDatabaseName, defaultDatabaseDirectory);
         const downloadFile = new File(
-          defaultDatabaseDirectory,
+          sqliteDirectoryFileUri(),
           stagedDatabaseName,
         );
         let verifiedDownload = false;

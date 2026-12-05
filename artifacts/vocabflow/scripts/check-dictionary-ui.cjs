@@ -41,7 +41,7 @@ assert.doesNotMatch(dictionaryGateSource, /<Modal\b/,
   'Dictionary initialization does not cover or block the tab bar with a modal.');
 assert.match(dictionaryDataSource, /async function publishDictionaryStage[\s\S]*?setTimeout\(resolve, 0\)/,
   'Initialization yields to the UI thread between progress stages.');
-assert.match(dictionaryDataSource, /await publishDictionaryStage\(onStage, "importing"\);\s*await importDatabaseFromAssetAsync/,
+assert.match(dictionaryDataSource, /await publishDictionaryStage\(onStage, "importing"\);[\s\S]{0,200}await importDatabaseFromAssetAsync/,
   'The loading state can render before the bundled database import starts.');
 assert.match(dictionarySourcesSource, /Nguồn từ điển/,
   'The full dictionary attribution page remains available in the app.');
