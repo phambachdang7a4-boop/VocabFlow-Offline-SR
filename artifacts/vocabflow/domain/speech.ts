@@ -1,5 +1,4 @@
 import { Alert, Linking, Platform } from "react-native";
-import * as Speech from "expo-speech";
 import {
   playOfflineDictionaryAudio,
   stopOfflineAudioPlayback,
@@ -16,6 +15,7 @@ async function stopSystemSpeech(): Promise<void> {
   // Android pronunciation always uses Sherpa; expo-speech.stop() initializes
   // Android's TextToSpeech service and can fail before Sherpa starts.
   if (Platform.OS === "android") return;
+  const Speech = await import("expo-speech");
   try {
     await Speech.stop();
   } catch {
@@ -112,6 +112,7 @@ export async function speakText(
       return;
     }
 
+    const Speech = await import("expo-speech");
     const voices = await Speech.getAvailableVoicesAsync();
     if (request !== activeRequest) return;
     const language = voice === "uk" ? "en-GB" : "en-US";
@@ -192,6 +193,7 @@ export async function speakWord(
     }
     if (request !== activeRequest) return;
 
+    const Speech = await import("expo-speech");
     const voices = await Speech.getAvailableVoicesAsync();
     if (request !== activeRequest) return;
     if (

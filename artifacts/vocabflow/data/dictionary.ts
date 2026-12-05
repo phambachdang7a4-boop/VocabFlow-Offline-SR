@@ -12,10 +12,10 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import {
   DICTIONARY,
   formatDictionaryPronunciations,
-  type DictionaryCourseIndex,
   type DictionaryStage,
   type DictionaryPronunciation,
 } from "../domain/dictionary";
+import { COURSE_DICTIONARY_INDEX_REVISION } from "../domain/course-data-package";
 import { dictionaryDownloadUrl } from "../domain/dictionary-download";
 import { dictionaryImportBytes } from "../domain/dictionary-import";
 import {
@@ -67,13 +67,13 @@ async function publishDictionaryStage(
 }
 
 function dictionaryContentRevision(
-  courseIndex: DictionaryCourseIndex | null,
+  courseIndexRevision: string | null,
 ): string {
   return [
     DICTIONARY_EXAMPLE_REVISION,
     LOCAL_DICTIONARY_ADDITIONS_REVISION,
     DICTIONARY_PRONUNCIATION_CORRECTION_REVISION,
-    courseDictionaryIndexRevision(courseIndex),
+    courseIndexRevision ?? "course-index-not-installed",
   ].join("+");
 }
 
@@ -298,9 +298,18 @@ async function initialize(
     }
   }
   await new Promise<void>((resolve) => setTimeout(resolve, 0));
-  const courseBundle = await getOfflineCourseBundle().catch(() => null);
-  const courseIndex = courseBundle?.dictionaryIndex ?? null;
-  const contentRevision = dictionaryContentRevision(courseIndex);
+  let courseBundle: Awaited<ReturnType<typeof getOfflineCourseBundle>> | undefined;
+  let courseBundleChecked = false;
+  const loadCourseBundle = async () => {
+    if (!courseBundleChecked) {
+      courseBundle = await getOfflineCourseBundle().catch(() => null);
+      courseBundleChecked = true;
+    }
+    return courseBundle ?? null;
+  };
+  let contentRevision = dictionaryContentRevision(
+    COURSE_DICTIONARY_INDEX_REVISION,
+  );
   let deleteCacheOnFailure = false;
   try {
     const table = await db.getFirstAsync<{ name: string }>(
@@ -335,6 +344,19 @@ async function initialize(
         )
       : null;
     if (
+      cached?.source_hash !== DICTIONARY.sha256 ||
+      cached.example_revision !== contentRevision
+    ) {
+      const installedCourseBundle = await loadCourseBundle();
+      contentRevision = dictionaryContentRevision(
+        installedCourseBundle
+          ? courseDictionaryIndexRevision(
+              installedCourseBundle.dictionaryIndex,
+            )
+          : null,
+      );
+    }
+    if (
       cached?.source_hash !== DICTIONARY.sha256 &&
       Platform.OS === "android" &&
       bundledDictionaryAsset != null &&
@@ -354,7 +376,7 @@ async function initialize(
       await applyExampleUpdates(db);
       await applyLocalDictionaryAdditions(db);
       await applyDictionaryPronunciationCorrections(db);
-      await applyInstalledCourseIndex(db, courseBundle, onStage);
+      await applyInstalledCourseIndex(db, courseBundle ?? null, onStage);
       await db.execAsync(
         "CREATE INDEX IF NOT EXISTS idx_vocabflow_words_nocase ON words(word COLLATE NOCASE, id);",
       );
@@ -459,7 +481,7 @@ async function initialize(
         await imported.closeAsync();
       }
       buffer = new Uint8Array(0);
-      await applyInstalledCourseIndex(db, courseBundle, onStage);
+      await applyInstalledCourseIndex(db, courseBundle ?? null, onStage);
       await db.execAsync(
         "CREATE INDEX IF NOT EXISTS idx_vocabflow_words_nocase ON words(word COLLATE NOCASE, id);",
       );
@@ -495,7 +517,7 @@ async function initialize(
       await applyExampleUpdates(db);
       await applyLocalDictionaryAdditions(db);
       await applyDictionaryPronunciationCorrections(db);
-      await applyInstalledCourseIndex(db, courseBundle, onStage);
+      await applyInstalledCourseIndex(db, courseBundle ?? null, onStage);
       const count = await db.getFirstAsync<{ count: number }>(
         "SELECT COUNT(*) AS count FROM words",
       );

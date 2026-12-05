@@ -25,7 +25,8 @@ let neuralAudioErrorCallback = null;
 let neuralAudioDoneCallback = null;
 const neuralCalls = [];
 let voices = [{ language: "en-US", identifier: "english", name: "English" }];
-const speechModule = {
+let systemSpeechPropertyReads = 0;
+const speechModule = new Proxy({
   async stop() {
     calls.push(["stop"]);
   },
@@ -36,7 +37,12 @@ const speechModule = {
   speak(text, options) {
     calls.push(["speak", text, options]);
   },
-};
+}, {
+  get(target, key, receiver) {
+    systemSpeechPropertyReads += 1;
+    return Reflect.get(target, key, receiver);
+  },
+});
 const alerts = [];
 const intents = [];
 const speech = loadTs(join(__dirname, "../domain/speech.ts"), {
@@ -130,6 +136,11 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   assert.match(alerts[0][1], /không dùng Android TTS làm dự phòng/);
   assert.equal(calls.some((call) => call[0] === "voices"), false);
   assert.equal(calls.some((call) => call[0] === "speak"), false);
+  assert.equal(
+    systemSpeechPropertyReads,
+    0,
+    "Android must not load expo-speech or bind the system TTS engine.",
+  );
 
   offlineAudioResult = true;
   await speech.speakWord("bow", false, 124, "uk");
@@ -234,6 +245,8 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   voices = [{ language: "en-GB", identifier: "british", name: "British English" }];
   const countBeforeBritishVoice = calls.length;
   await speech.speakWord("water", false, undefined, "uk");
+  assert.ok(systemSpeechPropertyReads > 0,
+    "Non-Android speech loads expo-speech only when it is needed.");
   const britishSpeechCall = calls
     .slice(countBeforeBritishVoice)
     .find((call) => call[0] === "speak");
@@ -261,8 +274,11 @@ const source = (file) => readFileSync(join(__dirname, "..", file), "utf8");
   const dictionary = source("components/DictionaryEntryView.tsx");
   const dictionaryTest = source("app/dictionary-test.tsx");
   assert.match(reviewCard, /testID="review-speak-word"/);
-  assert.match(dictionary, /testID="dictionary-speak-word"/);
+  assert.doesNotMatch(dictionary, /testID="dictionary-speak-word"/,
+    "Dictionary entries expose only the two selected neural voices.");
   assert.match(dictionary, /entry-pronunciation-play-\$\{accent\}/);
+  assert.match(dictionary, /width: 44,\s+height: 44/,
+    "Both regional voice buttons have a reliable mobile touch target.");
   assert.match(dictionaryTest, /speech\.speakText/);
   assert.doesNotMatch(dictionaryTest, /Speech\.speak|expo-speech/);
   for (const screen of [review, dictionary]) {

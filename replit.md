@@ -111,6 +111,8 @@ SQLite cục bộ là nguồn dữ liệu chính trên thiết bị cho từ và
 Kho tra cứu dùng SQLite riêng, có kiểm SHA-256 và kích thước trước khi nhập, chỉ đọc sau khi thêm chỉ mục tìm kiếm và dấu hoàn tất. Lần đầu cần mạng, sau đó mở lại kho đã nạp không cần API. Nếu nạp lỗi chỉ được xóa bộ nhớ đệm tham chiếu có tên riêng, tuyệt đối không xóa `vocabflow.db`. Bản mirror lớn lưu bền trong App Storage; bản tải để kiểm tra đặt trong `/generated-artifacts/`, bị loại khỏi Git và gói triển khai.
 
 - Lần đầu nạp kho từ điển phải hiện tiến độ theo bước và thời gian chờ; không giả phần trăm nếu SQLite không cung cấp tiến độ theo byte. Không dùng overlay chặn điều hướng: thanh tab vẫn hoạt động và việc nạp tiếp tục khi người học đổi tab.
+- Khi mở lại từ điển, so revision nhỏ đã ghim trước; chỉ đọc/giải mã gói khóa học lớn khi revision thực sự cần cập nhật.
+- Tra từ chỉ hiển thị hai nút phát Anh-Mỹ/Anh-Anh; trên Android chúng gọi giọng neural trực tiếp, không khởi động `expo-speech` hoặc dùng audio chung làm giọng thay thế.
 
 Nguồn kho Skypedia công bố CC BY-SA 4.0, có ghi chú OVDP GPLv2; kho upstream MinhQND có LICENSE MIT nhưng README dẫn CC BY-SA. Giữ đầy đủ thông báo nguồn trong app; chưa coi quyền tái phân phối thương mại là đã được xác minh. Dữ liệu tham chiếu không chỉnh nội dung; chỉ thêm chỉ mục và dấu khởi tạo cục bộ. Tệp nguồn để phân phối vẫn giữ nguyên bytes. Sau khi kiểm kích thước/SHA-256 của bản tải nguyên gốc, bản sao riêng dùng cho `deserialize` được chuẩn hóa hai byte định dạng nhật ký WAL sang rollback để không đòi tệp WAL phụ trong bộ nhớ; không sửa hàng dữ liệu hay tệp nguồn.
 

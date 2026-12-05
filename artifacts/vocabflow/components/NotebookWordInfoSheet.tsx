@@ -34,6 +34,11 @@ type NotebookWordInfoSheetProps = {
   actionError?: string | null;
 };
 
+type NotebookWordInfoSheetContentProps = Omit<
+  NotebookWordInfoSheetProps,
+  "word"
+> & { word: VocabularyWord };
+
 function IpaRow({
   label,
   value,
@@ -55,6 +60,14 @@ function IpaRow({
 
 export function NotebookWordInfoSheet({
   word,
+  ...props
+}: NotebookWordInfoSheetProps) {
+  if (!word) return null;
+  return <NotebookWordInfoSheetContent {...props} word={word} />;
+}
+
+function NotebookWordInfoSheetContent({
+  word,
   onClose,
   onFreeze,
   confirmDelete,
@@ -63,15 +76,13 @@ export function NotebookWordInfoSheet({
   onConfirmDelete,
   busy = false,
   actionError,
-}: NotebookWordInfoSheetProps) {
+}: NotebookWordInfoSheetContentProps) {
   const c = useColors();
   const speech = useSpeechPreferences();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const lookupKey = word
-    ? `${word.id}:${word.dictionaryEntryId ?? ""}:${word.term}`
-    : "";
-  const exampleTranslation = useReviewExampleTranslation(word?.example ?? null);
+  const lookupKey = `${word.id}:${word.dictionaryEntryId ?? ""}:${word.term}`;
+  const exampleTranslation = useReviewExampleTranslation(word.example);
   const [pronunciationLookup, setPronunciationLookup] = useState<{
     key: string;
     pronunciations: DictionaryPronunciation[];
@@ -110,8 +121,6 @@ export function NotebookWordInfoSheet({
       active = false;
     };
   }, [lookupKey, word]);
-
-  if (!word) return null;
 
   const pronunciationLines = groupReviewPronunciations(
     pronunciationLookup?.key === lookupKey

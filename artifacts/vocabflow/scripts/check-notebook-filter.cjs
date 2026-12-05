@@ -83,10 +83,15 @@ assert.doesNotMatch(screen, /router\.push\(\{ pathname: ['"]\/word['"], params: 
   "Tapping a notebook word must not navigate to a separate detail page.");
 assert.match(screen, /<NotebookWordInfoSheet/);
 assert.match(infoSheet, /testID="notebook-word-info-sheet"/);
-assert.ok(
-  infoSheet.indexOf("useReviewExampleTranslation(word?.example ?? null)") <
-    infoSheet.indexOf("if (!word) return null;"),
-  "All hooks must run before the nullable-word early return.",
+assert.match(
+  infoSheet,
+  /export function NotebookWordInfoSheet\([\s\S]*?if \(!word\) return null;[\s\S]*?<NotebookWordInfoSheetContent/,
+  "The empty sheet wrapper has no hooks and mounts the content only when a word is selected.",
+);
+assert.match(
+  infoSheet,
+  /function NotebookWordInfoSheetContent\([\s\S]*?useReviewExampleTranslation\(word\.example\)/,
+  "All content hooks run in a component whose word is always present.",
 );
 assert.match(
   translationHook,

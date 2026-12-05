@@ -8,6 +8,9 @@ export const OFFLINE_COURSE_DATA = {
   courseCount: 8,
 } as const;
 
+export const COURSE_DICTIONARY_INDEX_REVISION =
+  "5896797deae6f6ca3e2ff6eb00f2f33dfd1979f1b9dc9592b5d56e8a7bfe6527";
+
 export const OFFLINE_COURSE_DATA_CHUNK_BYTES = 1024 * 1024;
 export const OFFLINE_COURSE_DATA_NATIVE_CHUNK_BYTES = 4 * 1024 * 1024;
 

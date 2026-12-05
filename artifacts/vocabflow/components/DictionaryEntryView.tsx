@@ -406,18 +406,6 @@ export function DictionaryEntryView({
           >
             {entry.term}
           </Text>
-          <Pressable
-            testID="dictionary-speak-word"
-            accessibilityRole="button"
-            accessibilityLabel={`Phát âm ${entry.term}`}
-            onPress={() => {
-              void speech.speakWord(entry.term, entry.id);
-            }}
-            hitSlop={10}
-            style={styles.speakerButton}
-          >
-            <Feather name="volume-2" size={23} color={c.dictHead} />
-          </Pressable>
         </View>
         {entry.courseTags?.length ? (
           <View
@@ -821,18 +809,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   rootShortcutText: { fontFamily: F.s, fontSize: 13 },
-  speakerButton: {
+  pronunciationPlay: {
     width: 44,
     height: 44,
     alignItems: "center",
     justifyContent: "center",
-  },
-  pronunciationPlay: {
-    width: 34,
-    height: 34,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 17,
+    borderRadius: 22,
     borderWidth: StyleSheet.hairlineWidth,
   },
   ipaRow: {

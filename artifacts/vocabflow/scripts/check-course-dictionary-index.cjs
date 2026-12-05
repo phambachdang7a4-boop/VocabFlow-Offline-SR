@@ -18,6 +18,7 @@ const bundledCoursePackage = JSON.parse(
   ),
 );
 const courseIds = loadTs(join(root, "domain/course-ids.ts"));
+const courseDataPackage = loadTs(join(root, "domain/course-data-package.ts"));
 const courseLessonLinks = loadTs(
   join(root, "domain/course-lesson-links.ts"),
 );
@@ -69,6 +70,11 @@ function normalizeTerm(term) {
 
 (async () => {
   assert.equal(index.sourceSha256, domain.DICTIONARY.sha256);
+  assert.equal(
+    courseDataPackage.COURSE_DICTIONARY_INDEX_REVISION,
+    index.contentSha256,
+    "The startup shortcut revision stays synchronized with the generated course index.",
+  );
   assert.equal(
     courseIndexModule.isCourseDictionaryIndexCompatible({
       sourceSha256: domain.BASE_DICTIONARY_SOURCE.sha256,

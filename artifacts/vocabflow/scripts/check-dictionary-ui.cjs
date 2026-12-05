@@ -63,6 +63,8 @@ for (const [name, source] of [
 }
 assert.match(dictionaryEntrySource, /entry-root-shortcut-/,
   'Entries with an explicitly defined inflection expose a root shortcut.');
+assert.doesNotMatch(dictionaryEntrySource, /testID="dictionary-speak-word"/,
+  'The extra default speaker is removed so only the US/UK controls remain.');
 for (const [sentence, term, expected] of [
   ['I have not seen him since.', 'since', ['since']],
   ['Since then, since yesterday.', 'since', ['Since', 'since']],
@@ -705,6 +707,11 @@ function mount(file, services, personalWords = [], properties = {}) {
     'The US voice remains available even when this entry has no US IPA.');
   assert.ok(find(header(direct), node => node.props?.testID === 'entry-pronunciation-play-uk'),
     'The UK voice remains available even when this entry has no UK IPA.');
+  assert.equal(
+    find(header(direct), node => node.props?.testID === 'dictionary-speak-word'),
+    undefined,
+    'The entry screen no longer exposes a third ambiguous speaker.',
+  );
   const press9 = btn(direct, entry.senses[1], 1).props.onPress;
   press9(); press9(); btn(direct, entry.senses[0]).props.onPress();
   assert.equal(writes.length, 1, 'Pending write lock prevents duplicate taps');

@@ -95,6 +95,9 @@ function adapter(filename, readOnly = false) {
     },
   );
   const courseIndexData = require("../domain/course-dictionary-index.json");
+  const courseDataPackage = loadTs(
+    join(__dirname, "../domain/course-data-package.ts"),
+  );
   const courseIds = loadTs(join(__dirname, "../domain/course-ids.ts"));
   const courseIndexModule = loadTs(
     join(__dirname, "../data/dictionary-course-index.ts"),
@@ -667,6 +670,8 @@ function adapter(filename, readOnly = false) {
   function repository(fetch, pageOrigin, bundledAssetId = null, databaseRoot = root) {
     const isWeb = Boolean(pageOrigin);
     const files = new Map();
+    let courseBundleLoads = 0;
+    let assetImportCalls = 0;
     const pathFor = (parts) =>
       parts
         .map((part) =>
@@ -753,6 +758,7 @@ function adapter(filename, readOnly = false) {
             openDatabaseAsync: async (filename) =>
               adapter(join(databaseRoot, filename)),
             importDatabaseFromAssetAsync: async (filename, sourceOptions) => {
+              assetImportCalls += 1;
               assert.equal(sourceOptions.assetId, bundledAssetId);
               writeFileSync(
                 join(databaseRoot, filename),
@@ -766,7 +772,7 @@ function adapter(filename, readOnly = false) {
               rmSync(join(databaseRoot, filename), { force: true });
             },
           };
-    return loadTs(
+    const loadedRepository = loadTs(
       join(__dirname, "../data/dictionary.ts"),
       {
         "expo-sqlite": activeSqlite,
@@ -774,6 +780,7 @@ function adapter(filename, readOnly = false) {
         "expo-file-system": fileSystem,
         "@noble/hashes/sha2.js": { sha256 },
         "../domain/dictionary": domain,
+        "../domain/course-data-package": courseDataPackage,
         "../domain/dictionary-download": download,
         "../domain/dictionary-import": importer,
         "../domain/dictionary-example-updates": exampleUpdates,
@@ -784,7 +791,10 @@ function adapter(filename, readOnly = false) {
         "./dictionary-pronunciation-corrections": pronunciationCorrections,
         "./dictionary-course-index": courseIndexModule,
         "./offline-course-data": {
-          getOfflineCourseBundle: async () => offlineCourseBundle,
+          getOfflineCourseBundle: async () => {
+            courseBundleLoads += 1;
+            return offlineCourseBundle;
+          },
         },
         "../domain/course-ids": courseIds,
         "./dictionary-queries": queries,
@@ -800,6 +810,9 @@ function adapter(filename, readOnly = false) {
           : globalThis,
       },
     );
+    loadedRepository.getCourseBundleLoads = () => courseBundleLoads;
+    loadedRepository.getAssetImportCalls = () => assetImportCalls;
+    return loadedRepository;
   }
   const stages = [];
   let repo = repository(async (url, options) => {
@@ -843,6 +856,31 @@ function adapter(filename, readOnly = false) {
     downloadsBeforeEmbeddedInstall,
     "The embedded Android database never starts a download.",
   );
+  assert.equal(
+    embeddedRepo.getAssetImportCalls(),
+    1,
+    "A fresh install copies the embedded SQLite asset once.",
+  );
+  const reopenedEmbeddedRepo = repository(
+    async () => {
+      throw new Error("Reopening an installed Android dictionary must stay offline.");
+    },
+    null,
+    1,
+    embeddedRoot,
+  );
+  const reopenedEmbeddedDb = await reopenedEmbeddedRepo.openDictionary();
+  assert.equal(
+    reopenedEmbeddedRepo.getAssetImportCalls(),
+    0,
+    "A new app process reopens the persisted database instead of copying it from the APK again.",
+  );
+  assert.equal(
+    reopenedEmbeddedRepo.getCourseBundleLoads(),
+    0,
+    "A new app process skips decoding the course bundle when its index revision is current.",
+  );
+  await reopenedEmbeddedDb.closeAsync();
   const waiting = [];
   assert.deepEqual(
     await repo.getOfflineDictionaryStatus(),
@@ -1080,6 +1118,11 @@ function adapter(filename, readOnly = false) {
     initialCountScans,
     "A later offline open trusts verified metadata instead of rescanning every word.",
   );
+  assert.equal(
+    repo.getCourseBundleLoads(),
+    0,
+    "Reopening an already-current dictionary does not reread the 10 MB course package.",
+  );
   await cachedReopen.closeAsync();
   const oldCache = new DatabaseSync(cachePath);
   oldCache.exec(
@@ -1107,6 +1150,11 @@ function adapter(filename, readOnly = false) {
   const offlineStages = [];
   const reopened = await repo.openDictionary((stage) =>
     offlineStages.push(stage),
+  );
+  assert.equal(
+    repo.getCourseBundleLoads(),
+    1,
+    "An outdated content revision loads the course package exactly when needed.",
   );
   assert.deepEqual(
     offlineStages,
