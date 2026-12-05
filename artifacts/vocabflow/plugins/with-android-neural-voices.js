@@ -50,37 +50,65 @@ tasks.register("prepareNeuralVoiceAssets", Copy) {
     into generatedNeuralVoiceAssets
     doLast {
         [
-            "models/vits-piper-en-us-kristin/lexicon.txt",
-            "models/vits-piper-en-gb-northern-male/lexicon.txt",
-        ].each { relativePath ->
-            def lexiconFile = new File(generatedNeuralVoiceAssets, relativePath)
-            def entries = lexiconFile.getText("UTF-8").readLines().findAll { line ->
-                def trimmed = line.trim()
-                trimmed && !trimmed.startsWith("#")
-            }
-            def normalizedEntries = entries.collect { line ->
-                int separator = line.indexOf(" || ")
-                if (separator <= 0) {
+            [
+                lexicon: "models/vits-piper-en-us-kristin/lexicon.txt",
+                tokens: "models/vits-piper-en-us-kristin/tokens.txt",
+                voice: "US",
+            ],
+            [
+                lexicon: "models/vits-piper-en-gb-northern-male/lexicon.txt",
+                tokens: "models/vits-piper-en-gb-northern-male/tokens.txt",
+                voice: "UK",
+            ],
+        ].each { voiceConfig ->
+            def lexiconFile = new File(generatedNeuralVoiceAssets, voiceConfig.lexicon)
+            def tokensFile = new File(generatedNeuralVoiceAssets, voiceConfig.tokens)
+            def tokens = tokensFile.getText("UTF-8").readLines().collect { line ->
+                def matcher = line =~ /^(.*?)\\s+\\d+$/
+                matcher.matches() && matcher.group(1) ? matcher.group(1) : null
+            }.findAll { it } as Set
+            def seenWords = new HashSet<String>()
+
+            lexiconFile.getText("UTF-8").readLines().eachWithIndex { line, index ->
+                def fields = line.split(" ", -1)
+                if (
+                    !line ||
+                    line.startsWith("#") ||
+                    line.contains("||") ||
+                    line != line.trim() ||
+                    fields.length < 2 ||
+                    fields.any { !it }
+                ) {
                     throw new GradleException(
-                        "Invalid Sherpa lexicon row in " + lexiconFile + ": " + line
+                        "Invalid " + voiceConfig.voice + " Sherpa lexicon row at " +
+                            (index + 1) + ": " + line
                     )
                 }
 
-                def term = line.substring(0, separator)
-                if (term.contains(" ")) {
-                    return null
+                def word = fields[0]
+                if (
+                    word != word.toLowerCase(Locale.ROOT) ||
+                    !seenWords.add(word)
+                ) {
+                    throw new GradleException(
+                        "Invalid or duplicate " + voiceConfig.voice +
+                            " lexicon word at " + (index + 1) + ": " + word
+                    )
                 }
-                def phones = line.substring(separator + 4).trim().split(/\\s+/).collectMany { phone ->
-                    phone.codePoints().toArray().collect { codePoint ->
-                        Character.toString(codePoint)
+
+                fields.drop(1).each { phone ->
+                    if (
+                        phone.codePointCount(0, phone.length()) != 1 ||
+                        !tokens.contains(phone)
+                    ) {
+                        throw new GradleException(
+                            "Unknown " + voiceConfig.voice +
+                                " phoneme token at " + (index + 1) +
+                                ": " + phone
+                        )
                     }
-                }.join(" ")
-                term + " " + phones
+                }
             }
-            lexiconFile.setText(
-                normalizedEntries.findAll { it != null }.join("\\n") + "\\n",
-                "UTF-8"
-            )
         }
     }
 }

@@ -31,7 +31,7 @@ export const DICTIONARY = {
   repository: 'https://github.com/skypediacode/english-vietnamese-dictionary',
 } as const;
 
-export const DICTIONARY_PAGE_SIZE = 30;
+export const DICTIONARY_PAGE_SIZE = 20;
 export const DICTIONARY_ASSET_PATH = '/api/dictionary/asset';
 export type DictionaryStage =
   | 'checking'

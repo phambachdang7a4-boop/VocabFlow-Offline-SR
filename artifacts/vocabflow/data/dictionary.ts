@@ -1,12 +1,13 @@
 import {
   backupDatabaseAsync,
   deleteDatabaseAsync,
+  defaultDatabaseDirectory,
   deserializeDatabaseAsync,
   importDatabaseFromAssetAsync,
   openDatabaseAsync,
   type SQLiteDatabase,
 } from "expo-sqlite";
-import { File, FileMode, Paths } from "expo-file-system";
+import { File, FileMode } from "expo-file-system";
 import { Platform } from "react-native";
 import { sha256 } from "@noble/hashes/sha2.js";
 import {
@@ -55,6 +56,26 @@ import { openDatabaseSafely, storageFailureMessage } from "./sqlite-connection";
 const filename = `vocabflow-dictionary-${DICTIONARY.sha256.slice(0, 16)}.db`;
 const bundledDictionaryAsset = require("../assets/offline/vocabflow-dictionary.db");
 const DICTIONARY_DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024;
+const DICTIONARY_DATABASE_VERSION = Number.parseInt(
+  DICTIONARY.sha256.slice(0, 7),
+  16,
+);
+
+function monotonicNow(): number {
+  return globalThis.performance?.now?.() ?? Date.now();
+}
+
+function logDictionaryStartupTiming(
+  step: string,
+  startedAt: number,
+  details = "",
+): void {
+  if (Platform.OS !== "android") return;
+  const elapsedMs = Math.max(0, monotonicNow() - startedAt);
+  console.info(
+    `[DictionaryStartup] ${step} ${elapsedMs}ms${details ? ` ${details}` : ""}`,
+  );
+}
 
 async function publishDictionaryStage(
   onStage: ((stage: DictionaryStage) => void) | undefined,
@@ -94,6 +115,7 @@ async function applyInstalledCourseIndex(
   );
 }
 let connection: Promise<SQLiteDatabase> | undefined;
+let firstPrefixSearchLogged = false;
 export type OfflineDictionaryDownloadSnapshot = {
   state: "idle" | "downloading" | "completed" | "failed";
   stage: DictionaryStage | null;
@@ -280,22 +302,69 @@ async function initialize(
   allowDownload = false,
   onProgress?: (bytesWritten: number, totalBytes: number) => void,
 ): Promise<SQLiteDatabase> {
+  const startupStartedAt = monotonicNow();
   await publishDictionaryStage(onStage, "checking");
-  let db = await openDatabaseSafely(() => openDatabaseAsync(filename));
-  if (Platform.OS === "android" && bundledDictionaryAsset != null) {
-    const wordsTable = await db.getFirstAsync<{ name: string }>(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'words'",
+  const hasAndroidAsset =
+    Platform.OS === "android" && bundledDictionaryAsset != null;
+  let localDatabaseExists = false;
+  if (hasAndroidAsset) {
+    const fileCheckStartedAt = monotonicNow();
+    localDatabaseExists = new File(
+      defaultDatabaseDirectory,
+      filename,
+    ).exists;
+    logDictionaryStartupTiming(
+      "file-check",
+      fileCheckStartedAt,
+      `exists=${localDatabaseExists}`,
     );
-    if (!wordsTable) {
-      await db.closeAsync();
-      await publishDictionaryStage(onStage, "importing");
-      await importDatabaseFromAssetAsync(filename, {
-        assetId: bundledDictionaryAsset,
-        forceOverwrite: true,
-      });
-      onProgress?.(DICTIONARY.bytes, DICTIONARY.bytes);
-      db = await openDatabaseSafely(() => openDatabaseAsync(filename));
-    }
+  }
+
+  const databaseOpenStartedAt = monotonicNow();
+  let db = await openDatabaseSafely(() => openDatabaseAsync(filename));
+  logDictionaryStartupTiming("database-open", databaseOpenStartedAt);
+
+  const versionCheckStartedAt = monotonicNow();
+  const databaseVersionRow = await db.getFirstAsync<{
+    user_version: number;
+  }>("PRAGMA user_version");
+  let storedDatabaseVersion = Number(databaseVersionRow?.user_version ?? 0);
+  logDictionaryStartupTiming(
+    "version-check",
+    versionCheckStartedAt,
+    `stored=${storedDatabaseVersion} expected=${DICTIONARY_DATABASE_VERSION}`,
+  );
+
+  if (hasAndroidAsset && storedDatabaseVersion !== DICTIONARY_DATABASE_VERSION) {
+    await db.closeAsync();
+    await publishDictionaryStage(onStage, "importing");
+    const assetCopyStartedAt = monotonicNow();
+    await importDatabaseFromAssetAsync(filename, {
+      assetId: bundledDictionaryAsset,
+      forceOverwrite: true,
+    });
+    logDictionaryStartupTiming(
+      "asset-copy",
+      assetCopyStartedAt,
+      `reason=${localDatabaseExists ? "version-mismatch" : "missing-file"}`,
+    );
+    onProgress?.(DICTIONARY.bytes, DICTIONARY.bytes);
+    const reopenedDatabaseStartedAt = monotonicNow();
+    db = await openDatabaseSafely(() => openDatabaseAsync(filename));
+    logDictionaryStartupTiming(
+      "database-open-after-copy",
+      reopenedDatabaseStartedAt,
+    );
+    const copiedVersionRow = await db.getFirstAsync<{
+      user_version: number;
+    }>("PRAGMA user_version");
+    storedDatabaseVersion = Number(copiedVersionRow?.user_version ?? 0);
+  } else if (hasAndroidAsset) {
+    logDictionaryStartupTiming(
+      "asset-copy-skipped",
+      monotonicNow(),
+      `reason=version-match file=${localDatabaseExists}`,
+    );
   }
   await new Promise<void>((resolve) => setTimeout(resolve, 0));
   let courseBundle: Awaited<ReturnType<typeof getOfflineCourseBundle>> | undefined;
@@ -405,18 +474,26 @@ async function initialize(
         throw new DictionaryDownloadConsentRequired();
       }
       await publishDictionaryStage(onStage, "downloading");
-      let buffer: Uint8Array;
+      let buffer: Uint8Array | undefined;
+      let stagedDatabaseName: string | undefined;
       let hash: string;
       if (Platform.OS === "web") {
-        buffer = new Uint8Array(DICTIONARY.bytes);
+        const webBuffer = new Uint8Array(DICTIONARY.bytes);
+        buffer = webBuffer;
         await forEachDictionaryDownloadChunk(
-          async (chunk, offset) => buffer.set(chunk, offset),
+          async (chunk, offset) => webBuffer.set(chunk, offset),
           onProgress,
         );
         await publishDictionaryStage(onStage, "verifying");
-        hash = sha256Hex(buffer);
+        hash = sha256Hex(webBuffer);
       } else {
-        const downloadFile = new File(Paths.cache, `${filename}.download`);
+        stagedDatabaseName = `${filename}.download`;
+        await deleteDatabaseAsync(stagedDatabaseName, defaultDatabaseDirectory);
+        const downloadFile = new File(
+          defaultDatabaseDirectory,
+          stagedDatabaseName,
+        );
+        let verifiedDownload = false;
         try {
           if (downloadFile.exists) downloadFile.delete();
           downloadFile.create({ intermediates: true, overwrite: true });
@@ -436,29 +513,46 @@ async function initialize(
           }
           await publishDictionaryStage(onStage, "verifying");
           hash = await downloadFile.digest("SHA-256");
-          const readHandle = downloadFile.open(FileMode.ReadOnly);
-          try {
-            buffer = await readHandle.readBytes(DICTIONARY.bytes);
-          } finally {
-            readHandle.close();
-          }
+          verifiedDownload = true;
         } finally {
-          if (downloadFile.exists) downloadFile.delete();
+          if (!verifiedDownload && downloadFile.exists) downloadFile.delete();
         }
       }
-      if (buffer.byteLength !== DICTIONARY.bytes)
+      if (Platform.OS === "web" && buffer?.byteLength !== DICTIONARY.bytes)
         throw new Error(
           "Tệp từ điển chưa tải đủ. Hãy thử lại khi có mạng ổn định.",
         );
-      if (hash.toLowerCase() !== DICTIONARY.sha256)
+      if (hash.toLowerCase() !== DICTIONARY.sha256) {
+        if (stagedDatabaseName) {
+          await deleteDatabaseAsync(
+            stagedDatabaseName,
+            defaultDatabaseDirectory,
+          );
+        }
         throw new Error(
           "Tệp từ điển không đúng phiên bản hoặc bị hỏng. Hãy tải lại.",
         );
+      }
       await publishDictionaryStage(onStage, "importing");
-      const imported = await deserializeDatabaseAsync(
-        dictionaryImportBytes(buffer, { copy: false }),
-      );
+      let imported: SQLiteDatabase | undefined;
       try {
+        if (Platform.OS === "web") {
+          if (!buffer) throw new Error("Không có dữ liệu từ điển để nhập.");
+          imported = await deserializeDatabaseAsync(
+            dictionaryImportBytes(buffer, { copy: false }),
+          );
+        } else {
+          if (!stagedDatabaseName) {
+            throw new Error("Không có tệp từ điển đã tải để nhập.");
+          }
+          imported = await openDatabaseSafely(() =>
+            openDatabaseAsync(
+              stagedDatabaseName,
+              { useNewConnection: true },
+              defaultDatabaseDirectory,
+            ),
+          );
+        }
         await publishDictionaryStage(onStage, "validating-import");
         const check = await imported.getFirstAsync<{ quick_check: string }>(
           "PRAGMA quick_check",
@@ -478,9 +572,15 @@ async function initialize(
           destDatabase: db,
         });
       } finally {
-        await imported.closeAsync();
+        if (imported) await imported.closeAsync();
+        if (stagedDatabaseName) {
+          await deleteDatabaseAsync(
+            stagedDatabaseName,
+            defaultDatabaseDirectory,
+          );
+        }
       }
-      buffer = new Uint8Array(0);
+      buffer = undefined;
       await applyInstalledCourseIndex(db, courseBundle ?? null, onStage);
       await db.execAsync(
         "CREATE INDEX IF NOT EXISTS idx_vocabflow_words_nocase ON words(word COLLATE NOCASE, id);",
@@ -542,11 +642,19 @@ async function initialize(
         throw new Error("Số lượng từ điển không khớp phiên bản đã kiểm tra.");
       }
     }
+    if (storedDatabaseVersion !== DICTIONARY_DATABASE_VERSION) {
+      await db.execAsync(
+        `PRAGMA user_version = ${DICTIONARY_DATABASE_VERSION};`,
+      );
+    }
     // No application query may mutate the reference dictionary after setup.
     await db.execAsync("PRAGMA query_only = ON;");
     // A persisted marker alone is insufficient if the file has become unreadable.
+    const firstQueryStartedAt = monotonicNow();
     await db.getFirstAsync("SELECT id FROM words LIMIT 1");
+    logDictionaryStartupTiming("first-query", firstQueryStartedAt);
     await publishDictionaryStage(onStage, "ready");
+    logDictionaryStartupTiming("startup-total", startupStartedAt);
     return db;
   } catch (failure) {
     try {
@@ -674,7 +782,21 @@ export async function searchDictionary(
   courseId: string | null = null,
   partOfSpeech: DictionaryPartOfSpeech | null = null,
 ) {
-  return searchInDictionary(await openDictionary(), query, offset, courseId, partOfSpeech);
+  const db = await openDictionary();
+  const firstSearch = !firstPrefixSearchLogged && Boolean(query.trim());
+  const startedAt = monotonicNow();
+  const result = await searchInDictionary(
+    db,
+    query,
+    offset,
+    courseId,
+    partOfSpeech,
+  );
+  if (firstSearch) {
+    firstPrefixSearchLogged = true;
+    logDictionaryStartupTiming("first-prefix-search", startedAt);
+  }
+  return result;
 }
 export async function searchDictionaryTestTerms(query: string) {
   return searchEnglishDictionaryTestTerms(await openDictionary(), query);

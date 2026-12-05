@@ -5,15 +5,15 @@
   "files": {
     "en_GB-northern_english_male-medium.onnx": "59ec096e3dd57bbf029faecf576dc2dd73bc0f92fb3e2a14fab0d54a29fd90fa",
     "tokens.txt": "2619c1a9de1bcf928162f40c583caf39368cfd6b2340c7bcad51dc634411ec36",
-    "lexicon-en-gb.txt": "89b1c87514fd5074cb3cd619502616d716304e36bf39c10e8dfa7789e1e1a5cf"
+    "lexicon-en-gb.txt": "c3f6e73206a66f24d92847159d43ae976c33d561c44fe6dc3c2778b39cbaec39"
   },
   "lexicon": {
     "source": "vocabflow-dictionary.db UK pronunciation records",
     "sourceLicense": "UK pronunciation data has multiple source licenses; see assets/offline/dictionary-source-manifest.json.",
     "sourceDictionarySha256": "d929267024136f760194a707c55b1637ff3f20d055b7ca97e8125638c2dbc5d8",
-    "termCount": 130760,
-    "pronunciationCount": 140258,
-    "skippedRows": 69584,
-    "sha256": "89b1c87514fd5074cb3cd619502616d716304e36bf39c10e8dfa7789e1e1a5cf"
+    "termCount": 130761,
+    "pronunciationCount": 130761,
+    "skippedRows": 69583,
+    "sha256": "c3f6e73206a66f24d92847159d43ae976c33d561c44fe6dc3c2778b39cbaec39"
   }
 }

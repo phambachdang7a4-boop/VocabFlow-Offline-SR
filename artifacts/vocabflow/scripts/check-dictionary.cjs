@@ -1,6 +1,13 @@
 const assert = require("node:assert/strict");
 const { DatabaseSync, backup } = require("node:sqlite");
-const { readFileSync, mkdtempSync, rmSync, writeFileSync } = require("node:fs");
+const {
+  existsSync,
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} = require("node:fs");
 const { join, resolve } = require("node:path");
 const { tmpdir } = require("node:os");
 const { createHash } = require("node:crypto");
@@ -325,6 +332,11 @@ function adapter(filename, readOnly = false) {
     items: [],
     hasMore: false,
   });
+  assert.equal(
+    DICTIONARY_PAGE_SIZE,
+    20,
+    "Dictionary result pages are capped at twenty entries.",
+  );
   assert.equal(
     (await queries.searchInDictionary(reference, "' OR 1=1--")).items.length,
     0,
@@ -670,6 +682,7 @@ function adapter(filename, readOnly = false) {
   function repository(fetch, pageOrigin, bundledAssetId = null, databaseRoot = root) {
     const isWeb = Boolean(pageOrigin);
     const files = new Map();
+    const startupTimings = [];
     let courseBundleLoads = 0;
     let assetImportCalls = 0;
     const pathFor = (parts) =>
@@ -698,13 +711,15 @@ function adapter(filename, readOnly = false) {
         return this.path;
       }
       get exists() {
-        return files.has(this.path);
+        return files.has(this.path) || existsSync(this.path);
       }
       get size() {
-        return files.get(this.path)?.byteLength ?? 0;
+        return files.get(this.path)?.byteLength ??
+          (existsSync(this.path) ? statSync(this.path).size : 0);
       }
       delete() {
         files.delete(this.path);
+        rmSync(this.path, { force: true });
       }
       create() {
         files.set(this.path, Buffer.alloc(0));
@@ -750,13 +765,32 @@ function adapter(filename, readOnly = false) {
       dictionaryIndex: courseIndexData,
       courses: [],
     };
-    const activeSqlite =
-      bundledAssetId == null
-        ? sqlite
+    const openTestDatabase = async (filename, _options, directory = databaseRoot) => {
+      const path = join(directory, filename);
+      const downloadedBytes = files.get(path);
+      if (downloadedBytes) writeFileSync(path, downloadedBytes);
+      return adapter(path);
+    };
+    const deleteTestDatabase = async (filename, directory = databaseRoot) => {
+      if (!filename.endsWith(".download")) deleted.push(filename);
+      assert.ok(
+        filename.startsWith("vocabflow-dictionary-"),
+        "Never delete personal storage",
+      );
+      files.delete(join(directory, filename));
+      rmSync(join(directory, filename), { force: true });
+      rmSync(join(directory, `${filename}-journal`), { force: true });
+      rmSync(join(directory, `${filename}-wal`), { force: true });
+      rmSync(join(directory, `${filename}-shm`), { force: true });
+    };
+    const activeSqlite = {
+      ...sqlite,
+      defaultDatabaseDirectory: databaseRoot,
+      openDatabaseAsync: openTestDatabase,
+      deleteDatabaseAsync: deleteTestDatabase,
+      ...(bundledAssetId == null
+        ? {}
         : {
-            ...sqlite,
-            openDatabaseAsync: async (filename) =>
-              adapter(join(databaseRoot, filename)),
             importDatabaseFromAssetAsync: async (filename, sourceOptions) => {
               assetImportCalls += 1;
               assert.equal(sourceOptions.assetId, bundledAssetId);
@@ -767,11 +801,8 @@ function adapter(filename, readOnly = false) {
                 ),
               );
             },
-            deleteDatabaseAsync: async (filename) => {
-              deleted.push(filename);
-              rmSync(join(databaseRoot, filename), { force: true });
-            },
-          };
+          }),
+    };
     const loadedRepository = loadTs(
       join(__dirname, "../data/dictionary.ts"),
       {
@@ -808,10 +839,15 @@ function adapter(filename, readOnly = false) {
         globalThis: pageOrigin
           ? { location: { origin: pageOrigin } }
           : globalThis,
+        console: {
+          info: (...args) => startupTimings.push(args.join(" ")),
+          warn: (...args) => startupTimings.push(args.join(" ")),
+        },
       },
     );
     loadedRepository.getCourseBundleLoads = () => courseBundleLoads;
     loadedRepository.getAssetImportCalls = () => assetImportCalls;
+    loadedRepository.getStartupTimings = () => startupTimings;
     return loadedRepository;
   }
   const stages = [];
@@ -846,6 +882,15 @@ function adapter(filename, readOnly = false) {
     1,
     embeddedRoot,
   );
+  const dictionaryImplementation = readFileSync(
+    join(__dirname, "../data/dictionary.ts"),
+    "utf8",
+  );
+  assert.doesNotMatch(
+    dictionaryImplementation,
+    /readBytes\(\s*DICTIONARY\.bytes\s*\)/,
+    "Native dictionary imports must not load the full SQLite file into JavaScript.",
+  );
   assert.deepEqual(
     await embeddedRepo.getOfflineDictionaryStatus(),
     { state: "installed", bytes: DICTIONARY.bytes },
@@ -861,6 +906,7 @@ function adapter(filename, readOnly = false) {
     1,
     "A fresh install copies the embedded SQLite asset once.",
   );
+  const coldStartupTimings = embeddedRepo.getStartupTimings();
   const reopenedEmbeddedRepo = repository(
     async () => {
       throw new Error("Reopening an installed Android dictionary must stay offline.");
@@ -870,6 +916,14 @@ function adapter(filename, readOnly = false) {
     embeddedRoot,
   );
   const reopenedEmbeddedDb = await reopenedEmbeddedRepo.openDictionary();
+  await reopenedEmbeddedRepo.searchDictionary("amend");
+  assert.equal(
+    (
+      await reopenedEmbeddedDb.getFirstAsync("PRAGMA user_version")
+    ).user_version,
+    Number.parseInt(DICTIONARY.sha256.slice(0, 7), 16),
+    "The persistent user_version marker identifies the installed dictionary source.",
+  );
   assert.equal(
     reopenedEmbeddedRepo.getAssetImportCalls(),
     0,
@@ -881,6 +935,29 @@ function adapter(filename, readOnly = false) {
     "A new app process skips decoding the course bundle when its index revision is current.",
   );
   await reopenedEmbeddedDb.closeAsync();
+  const warmStartupTimings = reopenedEmbeddedRepo.getStartupTimings();
+  assert.ok(
+    coldStartupTimings.some((line) => line.includes("[DictionaryStartup] asset-copy ")),
+    "Cold installation reports how long the APK asset copy takes.",
+  );
+  assert.ok(
+    warmStartupTimings.some((line) =>
+      line.includes("[DictionaryStartup] asset-copy-skipped "),
+    ),
+    "A matching database version skips the asset copy on reopen.",
+  );
+  assert.ok(
+    warmStartupTimings.some((line) =>
+      line.includes("[DictionaryStartup] first-prefix-search "),
+    ),
+    "The first actual prefix search reports its own elapsed time.",
+  );
+  console.log(
+    "Dictionary startup timings from Node SQLite regression harness " +
+      "(not Samsung device measurements):",
+  );
+  console.log(`cold import: ${coldStartupTimings.join(" | ")}`);
+  console.log(`warm reopen/search: ${warmStartupTimings.join(" | ")}`);
   const waiting = [];
   assert.deepEqual(
     await repo.getOfflineDictionaryStatus(),

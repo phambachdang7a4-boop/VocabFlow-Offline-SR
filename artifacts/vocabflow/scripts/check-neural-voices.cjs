@@ -26,42 +26,48 @@ const readTokens = (directory) =>
 const usTokens = readTokens(usDir);
 const ukTokens = readTokens(ukDir);
 
-function normalizeForSherpa(rows, tokens, label) {
-  return rows
-    .filter((line) => line && !line.startsWith("#"))
-    .map((line, index) => {
-      const separator = line.indexOf(" || ");
-      assert.ok(separator > 0, `${label} lexicon row ${index + 1} needs a separator`);
-      const term = line.slice(0, separator);
-      if (/\s/.test(term)) return null;
-      const sourcePhones = line.slice(separator + 4).trim().split(/\s+/);
-      const phones = sourcePhones.flatMap((phone) => Array.from(phone));
-      assert.ok(phones.length > 0, `${label} lexicon row ${index + 1} needs phones`);
-      for (const phone of phones) {
-        assert.ok(tokens.has(phone), `Unknown ${label} phoneme token: ${phone}`);
-      }
-      return `${term} ${phones.join(" ")}`;
-    });
+function validateLexicon(rows, tokens, label) {
+  const words = new Set();
+  for (const [index, line] of rows.entries()) {
+    assert.ok(line, `${label} lexicon row ${index + 1} cannot be empty.`);
+    assert.ok(!line.startsWith("#"), `${label} lexicon cannot contain comments.`);
+    assert.ok(!line.includes("||"), `${label} lexicon cannot contain ||.`);
+    assert.equal(
+      line,
+      line.split(/\s+/u).join(" "),
+      `${label} lexicon row ${index + 1} must use one space between fields.`,
+    );
+    const fields = line.split(" ");
+    assert.ok(fields.length >= 2, `${label} row ${index + 1} needs phonemes.`);
+    const [word, ...phones] = fields;
+    assert.equal(word, word.toLowerCase(), `${label} words must be lowercase.`);
+    assert.ok(!/\s/.test(word), `${label} entries must be single words.`);
+    assert.ok(!words.has(word), `${label} lexicon repeats the word ${word}.`);
+    words.add(word);
+    for (const phone of phones) {
+      assert.equal(
+        Array.from(phone).length,
+        1,
+        `${label} phone must be one Unicode character: ${phone}`,
+      );
+      assert.ok(tokens.has(phone), `Unknown ${label} phoneme token: ${phone}`);
+    }
+  }
+  return words;
 }
 
-const usRuntimeLexiconRows = normalizeForSherpa(
-  usLexiconRows,
-  usTokens,
-  "US",
-).filter(Boolean);
-const ukRuntimeLexiconRows = normalizeForSherpa(
-  ukLexiconRows,
-  ukTokens,
-  "UK",
-).filter(Boolean);
+const usWords = validateLexicon(usLexiconRows, usTokens, "US");
+const ukWords = validateLexicon(ukLexiconRows, ukTokens, "UK");
 assert.ok(
-  usRuntimeLexiconRows.includes("amend ɐ m ˈ ɛ n d"),
-  "The normalized US lexicon must include amend using model tokens.",
+  usLexiconRows.includes("amend ɐ m ˈ ɛ n d"),
+  "The US lexicon must include amend using the Kristin model tokens.",
 );
 assert.ok(
-  ukRuntimeLexiconRows.includes("amend ɐ m ˈ ɛ n d"),
-  "The normalized UK lexicon must include amend using model tokens.",
+  ukLexiconRows.includes("amend ɐ m ˈ ɛ n d"),
+  "The UK lexicon must include amend using the Northern English model tokens.",
 );
+assert.equal(usWords.size, usLexiconRows.length);
+assert.equal(ukWords.size, ukLexiconRows.length);
 
 for (const [directory, manifest] of [
   [usDir, usManifest],
@@ -77,11 +83,11 @@ for (const [directory, manifest] of [
 }
 
 assert.equal(ukManifest.files["lexicon-en-gb.txt"], ukManifest.lexicon.sha256);
-assert.ok(ukManifest.lexicon.termCount >= 100_000);
-assert.ok(ukManifest.lexicon.pronunciationCount >= ukManifest.lexicon.termCount);
-assert.ok(ukLexiconRows.length >= 100_000);
-assert.ok(ukLexiconRows.some((line) => line.startsWith("bow || ")));
-assert.ok(ukLexiconRows.some((line) => line.startsWith("dictionary || ")));
+assert.equal(ukManifest.lexicon.termCount, ukWords.size);
+assert.equal(ukManifest.lexicon.pronunciationCount, ukWords.size);
+assert.ok(ukWords.size >= 100_000);
+assert.ok(ukLexiconRows.some((line) => line.startsWith("bow ")));
+assert.ok(ukLexiconRows.some((line) => line.startsWith("dictionary ")));
 
 const gradlePlugin = read("plugins/with-android-neural-voices.js");
 assert.match(gradlePlugin, /prepareNeuralVoiceAssets/);
@@ -92,13 +98,9 @@ assert.match(gradlePlugin, /noCompress \+= \["onnx"\]/);
 assert.match(gradlePlugin, /abiFilters "armeabi-v7a", "arm64-v8a"/);
 assert.match(gradlePlugin, /sherpaOnnxDisableFfmpeg/);
 assert.match(gradlePlugin, /sherpaOnnxDisableLibarchive/);
-assert.match(gradlePlugin, /line\.indexOf\(" \|\| "\)/);
-assert.match(gradlePlugin, /phone\.codePoints\(\)\.toArray\(\)/);
-assert.match(
-  gradlePlugin,
-  /lexiconFile\.setText\(\s*normalizedEntries\.findAll/,
-);
-assert.match(gradlePlugin, /term\.contains\(" "\)/);
+assert.match(gradlePlugin, /line\.contains\("||"\)/);
+assert.match(gradlePlugin, /phone\.codePointCount\(0, phone\.length\(\)\) != 1/);
+assert.match(gradlePlugin, /tokens\.contains\(phone\)/);
 
 const packageJson = JSON.parse(read("package.json"));
 assert.equal(packageJson.dependencies["react-native-sherpa-onnx"], "0.4.4");
