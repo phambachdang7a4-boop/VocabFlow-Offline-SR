@@ -110,6 +110,8 @@ SQLite cục bộ là nguồn dữ liệu chính trên thiết bị cho từ và
 
 Kho tra cứu dùng SQLite riêng, có kiểm SHA-256 và kích thước trước khi nhập, chỉ đọc sau khi thêm chỉ mục tìm kiếm và dấu hoàn tất. Lần đầu cần mạng, sau đó mở lại kho đã nạp không cần API. Nếu nạp lỗi chỉ được xóa bộ nhớ đệm tham chiếu có tên riêng, tuyệt đối không xóa `vocabflow.db`. Bản mirror lớn lưu bền trong App Storage; bản tải để kiểm tra đặt trong `/generated-artifacts/`, bị loại khỏi Git và gói triển khai.
 
+- Lần đầu nạp kho từ điển phải hiện tiến độ theo bước và thời gian chờ; không giả phần trăm nếu SQLite không cung cấp tiến độ theo byte. Không dùng overlay chặn điều hướng: thanh tab vẫn hoạt động và việc nạp tiếp tục khi người học đổi tab.
+
 Nguồn kho Skypedia công bố CC BY-SA 4.0, có ghi chú OVDP GPLv2; kho upstream MinhQND có LICENSE MIT nhưng README dẫn CC BY-SA. Giữ đầy đủ thông báo nguồn trong app; chưa coi quyền tái phân phối thương mại là đã được xác minh. Dữ liệu tham chiếu không chỉnh nội dung; chỉ thêm chỉ mục và dấu khởi tạo cục bộ. Tệp nguồn để phân phối vẫn giữ nguyên bytes. Sau khi kiểm kích thước/SHA-256 của bản tải nguyên gốc, bản sao riêng dùng cho `deserialize` được chuẩn hóa hai byte định dạng nhật ký WAL sang rollback để không đòi tệp WAL phụ trong bộ nhớ; không sửa hàng dữ liệu hay tệp nguồn.
 
 Đóng app và đăng xuất không xóa dữ liệu; đăng xuất chỉ chuyển sang kho khách trên thiết bị. Sổ khách chưa đồng bộ chỉ có trên máy. Gỡ app/xóa dữ liệu ứng dụng (hoặc xóa dữ liệu Expo Go) có thể làm mất dữ liệu chưa đồng bộ; đồng bộ tài khoản không thay thế bản sao lưu độc lập.

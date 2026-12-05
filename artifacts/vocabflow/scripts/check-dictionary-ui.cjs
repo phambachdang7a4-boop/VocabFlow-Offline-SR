@@ -9,6 +9,8 @@ const soundCues = loadTs(join(__dirname, '../domain/sound-cues.ts'));
 const { exampleSegments, pronunciationAccent } = dictionaryDomain;
 const dictionaryEntrySource = readFileSync(join(__dirname, '../components/DictionaryEntryView.tsx'), 'utf8');
 const dictionaryTabSource = readFileSync(join(__dirname, '../app/(tabs)/dictionary.tsx'), 'utf8');
+const dictionaryGateSource = readFileSync(join(__dirname, '../components/DictionaryGate.tsx'), 'utf8');
+const dictionaryDataSource = readFileSync(join(__dirname, '../data/dictionary.ts'), 'utf8');
 const tabLayoutSource = readFileSync(join(__dirname, '../app/(tabs)/_layout.tsx'), 'utf8');
 const dictionarySourcesSource = readFileSync(join(__dirname, '../app/dictionary-sources.tsx'), 'utf8');
 const settingsSource = readFileSync(join(__dirname, '../app/settings.tsx'), 'utf8');
@@ -31,6 +33,16 @@ assert.match(tabLayoutSource, /name="dictionary"/,
   'The dictionary remains available as a main navigation tab.');
 assert.match(tabLayoutSource, /title: "Thư Viện"/,
   'Classic navigation names the dictionary tab Thư Viện.');
+assert.match(dictionaryGateSource, /accessibilityRole="progressbar"/,
+  'Initial dictionary setup exposes an accessible horizontal progress bar.');
+assert.match(dictionaryGateSource, /dictionary-switch-tab-hint[\s\S]*?Bạn có thể chuyển tab khác/,
+  'The loading screen tells learners that tab navigation remains available.');
+assert.doesNotMatch(dictionaryGateSource, /<Modal\b/,
+  'Dictionary initialization does not cover or block the tab bar with a modal.');
+assert.match(dictionaryDataSource, /async function publishDictionaryStage[\s\S]*?setTimeout\(resolve, 0\)/,
+  'Initialization yields to the UI thread between progress stages.');
+assert.match(dictionaryDataSource, /await publishDictionaryStage\(onStage, "importing"\);\s*await importDatabaseFromAssetAsync/,
+  'The loading state can render before the bundled database import starts.');
 assert.match(dictionarySourcesSource, /Nguồn từ điển/,
   'The full dictionary attribution page remains available in the app.');
 assert.doesNotMatch(dictionaryEntrySource, /entry-regional-ipa-install/,
@@ -73,6 +85,15 @@ const native = Object.fromEntries(['View', 'Text', 'TextInput', 'Pressable', 'Sc
 let screenWidth = 390;
 Object.assign(native, {
   Platform: { OS: 'web' },
+  Animated: {
+    Value: class {
+      constructor(value) { this.value = value; }
+      interpolate(config) { return { type: 'interpolation', value: this.value, config }; }
+    },
+    View: 'Animated.View',
+    timing: (value, config) => ({ value, config, start() {}, stop() {} }),
+    loop: animation => ({ animation, start() {}, stop() {} }),
+  },
   StyleSheet: { create: value => value, absoluteFill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }, hairlineWidth: 1 },
   Keyboard: { dismiss() {} },
   useWindowDimensions: () => ({ width: screenWidth, height: 844, scale: 1, fontScale: 1 }),
@@ -181,6 +202,8 @@ function mount(file, services, personalWords = [], properties = {}) {
     '@/hooks/useDictionary': { useDictionary: () => ({ ready: true }) },
     '@/hooks/useColors': { useColors: () => ({ ...palette, radius: 14 }) },
     '@/components/ui': { Button: 'Button', EmptyState: 'EmptyState', ErrorBanner: 'ErrorBanner', Skeleton: 'Skeleton', F: {} },
+    './ui': { Button: 'Button', ErrorBanner: 'ErrorBanner', F: { r: 'Inter_400Regular', s: 'Inter_600SemiBold' } },
+    './ScreenHeader': { useBottomPad: () => 100 },
     '../../assets/images/corvi-dictionary-background.png': 'corvi-background-dark-asset',
     '../../assets/images/corvi-dictionary-background-light.png': 'corvi-background-light-asset',
     '../../assets/images/corvi-dictionary-character-alpha.png': 'corvi-character-asset',
@@ -192,7 +215,7 @@ function mount(file, services, personalWords = [], properties = {}) {
     setInterval: fn => { const id = ++timerId; intervals.set(id, fn); return id; },
     clearInterval: id => intervals.delete(id),
   });
-  const Component = loaded.default ?? loaded.DictionaryEntryView ?? loaded.DictionarySuggestions ?? loaded.PartOfSpeechFilter ?? loaded.CorviBlinkingArtwork;
+  const Component = loaded.default ?? loaded.DictionaryGate ?? loaded.DictionaryEntryView ?? loaded.DictionarySuggestions ?? loaded.PartOfSpeechFilter ?? loaded.CorviBlinkingArtwork;
   const props = { id: 42, bottomPad: 100, onBack() {}, ...properties };
   const render = () => {
     for (let limit = 0; dirty; limit++) {
@@ -220,6 +243,26 @@ function mount(file, services, personalWords = [], properties = {}) {
 }
 
 (async () => {
+  const gate = mount('../components/DictionaryGate.tsx', {
+    'expo-router': { router: { replace() {} } },
+    '@/domain/dictionary': dictionaryDomain,
+    '@/hooks/useColors': { useColors: () => ({ ...palette, radius: 14 }) },
+    '@/components/ui': { Button: 'Button', ErrorBanner: 'ErrorBanner', F: { r: 'Inter_400Regular', s: 'Inter_600SemiBold' } },
+    './ui': { Button: 'Button', ErrorBanner: 'ErrorBanner', F: { r: 'Inter_400Regular', s: 'Inter_600SemiBold' } },
+    '@/components/ScreenHeader': { useBottomPad: () => 100 },
+    '@/contexts/SoundEffectsContext': { useSoundEffects: () => ({
+      stopLoop() {}, unlockFromGesture() {}, startLoop: async () => {}, play() {},
+    }) },
+    '@/domain/sound-cues': soundCues,
+  }, [], { stage: 'importing', error: null, retry() {}, approveDownload: async () => true });
+  const initializationProgress = gate.byId('dictionary-initialization-progress');
+  assert.ok(initializationProgress, 'The first dictionary setup shows a horizontal progress indicator.');
+  assert.equal(initializationProgress.props.accessibilityRole, 'progressbar');
+  assert.equal(initializationProgress.props.accessibilityState.busy, true);
+  assert.ok(gate.byId('dictionary-switch-tab-hint'), 'The learner can leave the tab while setup continues.');
+  assert.ok(gate.byType('Animated.View'), 'The progress segment moves while the SQLite setup is busy.');
+  assert.equal(gate.byType('Modal'), undefined, 'The loading state is not a blocking overlay.');
+
   const calls = [];
   const suggestionCalls = [];
   const screen = mount('../app/(tabs)/dictionary.tsx', {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { DICTIONARY, type DictionaryStage } from '@/domain/dictionary';
 import { useColors } from '@/hooks/useColors';
@@ -15,7 +15,7 @@ const STAGE_TEXT: Record<DictionaryStage, string> = {
   'awaiting-consent': 'Tải kho từ điển về máy?',
   downloading: `Đang tải kho từ điển (${(DICTIONARY.bytes / 1048576).toFixed(1)} MiB). Chỉ tải một lần, cần có mạng.`,
   verifying: 'Đang kiểm tra tính toàn vẹn của tệp…',
-  importing: 'Đã tải xong. Đang mở dữ liệu từ điển…',
+  importing: 'Đang mở dữ liệu từ điển trên máy…',
   'validating-import': 'Đang kiểm tra dữ liệu SQLite…',
   'updating-content': 'Đang cập nhật ví dụ và từ khóa học…',
   saving: 'Đang lưu từ điển vào bộ nhớ trên máy…',
@@ -27,11 +27,16 @@ export function DictionaryGate({ stage, error, retry, approveDownload }: { stage
   const c = useColors();
   const bottom = useBottomPad();
   const sound = useSoundEffects();
+  const { width } = useWindowDimensions();
   const mounted = useRef(true);
   const approving = useRef(false);
-  const stageStartedAt = useRef(Date.now());
-  const [stageElapsedSeconds, setStageElapsedSeconds] = useState(0);
+  const attemptStartedAt = useRef(Date.now());
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const needsConsent = stage === 'awaiting-consent';
+  const isBusy = !needsConsent && !error && stage !== 'ready';
+  const trackWidth = Math.max(0, width - 72);
+  const segmentWidth = Math.min(84, trackWidth * 0.3);
+  const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     mounted.current = true;
@@ -42,21 +47,38 @@ export function DictionaryGate({ stage, error, retry, approveDownload }: { stage
   }, [sound.stopLoop]);
 
   useEffect(() => {
-    stageStartedAt.current = Date.now();
-    setStageElapsedSeconds(0);
-    if (needsConsent || stage === 'ready') return;
+    if (needsConsent || stage === 'ready' || error) return;
     const timer = setInterval(
-      () => setStageElapsedSeconds(Math.floor((Date.now() - stageStartedAt.current) / 1000)),
+      () => setElapsedSeconds(Math.floor((Date.now() - attemptStartedAt.current) / 1000)),
       1000,
     );
     return () => clearInterval(timer);
-  }, [needsConsent, stage]);
+  }, [error, needsConsent, stage]);
+
+  useEffect(() => {
+    if (!isBusy) return;
+    const animation = Animated.loop(
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 1250,
+        useNativeDriver: true,
+      }),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [isBusy, progress]);
+
+  const resetElapsed = () => {
+    attemptStartedAt.current = Date.now();
+    setElapsedSeconds(0);
+  };
 
   const startDownload = () => {
     if (approving.current) return;
     approving.current = true;
+    resetElapsed();
     sound.unlockFromGesture();
-  void withSoundLoop(
+    void withSoundLoop(
       () => sound.startLoop(DICTIONARY_LOOP_KEY, soundCueFor('dictionaryProcessing')),
       approveDownload,
       () => sound.stopLoop(DICTIONARY_LOOP_KEY),
@@ -79,11 +101,52 @@ export function DictionaryGate({ stage, error, retry, approveDownload }: { stage
             {!needsConsent ? <ActivityIndicator color={c.primary} /> : null}
             <Text style={{ flex: 1, fontFamily: F.s, fontSize: 15, lineHeight: 21, color: c.foreground }}>
               {STAGE_TEXT[stage]}
-              {!needsConsent && stage !== 'ready' && stageElapsedSeconds > 0
-                ? ` (${stageElapsedSeconds} giây)`
+              {!needsConsent && stage !== 'ready' && elapsedSeconds > 0
+                ? ` (${elapsedSeconds} giây)`
                 : ''}
             </Text>
           </View>
+          {isBusy ? (
+            <>
+              <View
+                testID="dictionary-initialization-progress"
+                accessibilityRole="progressbar"
+                accessibilityLabel="Đang nạp kho từ điển"
+                accessibilityState={{ busy: true }}
+                pointerEvents="none"
+                style={{
+                  height: 7,
+                  overflow: 'hidden',
+                  borderRadius: 4,
+                  backgroundColor: c.reviewTrack,
+                }}
+              >
+                <Animated.View
+                  testID="dictionary-initialization-progress-indicator"
+                  style={{
+                    width: segmentWidth,
+                    height: 7,
+                    borderRadius: 4,
+                    backgroundColor: c.primary,
+                    transform: [
+                      {
+                        translateX: progress.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [-segmentWidth, trackWidth],
+                        }),
+                      },
+                    ],
+                  }}
+                />
+              </View>
+              <Text
+                testID="dictionary-switch-tab-hint"
+                style={{ fontFamily: F.r, fontSize: 13, lineHeight: 19, color: c.mutedForeground }}
+              >
+                Bạn có thể chuyển tab khác; quá trình nạp vẫn tiếp tục.
+              </Text>
+            </>
+          ) : null}
           <Text style={{ fontFamily: F.r, fontSize: 14, lineHeight: 20, color: c.mutedForeground }}>
             {Platform.OS === 'android'
               ? `Bộ ${DICTIONARY.uniqueTermCount.toLocaleString('vi-VN')} từ/cụm từ đã được nhúng trong APK. Lần đầu ứng dụng sao chép và kiểm tra dữ liệu trên máy, cần đủ dung lượng trống nhưng không cần mạng.`
@@ -101,7 +164,7 @@ export function DictionaryGate({ stage, error, retry, approveDownload }: { stage
           ) : null}
         </View>
       ) : null}
-      {error && !needsConsent ? <Button testID="dictionary-retry" label="Kiểm tra lại" icon="refresh-cw" onPress={retry} /> : null}
+      {error && !needsConsent ? <Button testID="dictionary-retry" label="Kiểm tra lại" icon="refresh-cw" onPress={() => { resetElapsed(); retry(); }} /> : null}
     </ScrollView>
   );
 }

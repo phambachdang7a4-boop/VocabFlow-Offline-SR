@@ -56,6 +56,16 @@ const filename = `vocabflow-dictionary-${DICTIONARY.sha256.slice(0, 16)}.db`;
 const bundledDictionaryAsset = require("../assets/offline/vocabflow-dictionary.db");
 const DICTIONARY_DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024;
 
+async function publishDictionaryStage(
+  onStage: ((stage: DictionaryStage) => void) | undefined,
+  stage: DictionaryStage,
+): Promise<void> {
+  onStage?.(stage);
+  // Let React Native paint the current stage and process navigation input
+  // before the next SQLite or bundled-asset operation begins.
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
+}
+
 function dictionaryContentRevision(
   courseIndex: DictionaryCourseIndex | null,
 ): string {
@@ -76,7 +86,7 @@ async function applyInstalledCourseIndex(
   const toeicEntries = courseBundle.courses.find(
     (course) => course.id === TOEIC_TOPIC_COURSE_ID,
   )?.entriesByTerm;
-  onStage?.("indexing-courses");
+  await publishDictionaryStage(onStage, "indexing-courses");
   await applyCourseDictionaryIndex(
     db,
     courseBundle.dictionaryIndex,
@@ -270,7 +280,7 @@ async function initialize(
   allowDownload = false,
   onProgress?: (bytesWritten: number, totalBytes: number) => void,
 ): Promise<SQLiteDatabase> {
-  onStage?.("checking");
+  await publishDictionaryStage(onStage, "checking");
   let db = await openDatabaseSafely(() => openDatabaseAsync(filename));
   if (Platform.OS === "android" && bundledDictionaryAsset != null) {
     const wordsTable = await db.getFirstAsync<{ name: string }>(
@@ -278,7 +288,7 @@ async function initialize(
     );
     if (!wordsTable) {
       await db.closeAsync();
-      onStage?.("importing");
+      await publishDictionaryStage(onStage, "importing");
       await importDatabaseFromAssetAsync(filename, {
         assetId: bundledDictionaryAsset,
         forceOverwrite: true,
@@ -287,6 +297,7 @@ async function initialize(
       db = await openDatabaseSafely(() => openDatabaseAsync(filename));
     }
   }
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
   const courseBundle = await getOfflineCourseBundle().catch(() => null);
   const courseIndex = courseBundle?.dictionaryIndex ?? null;
   const contentRevision = dictionaryContentRevision(courseIndex);
@@ -333,13 +344,13 @@ async function initialize(
       // A new Android install copied this exact, build-verified SQLite asset
       // from the APK. Finish local migrations without requiring a network.
       deleteCacheOnFailure = true;
-      onStage?.("validating-import");
+      await publishDictionaryStage(onStage, "validating-import");
       const check = await db.getFirstAsync<{ quick_check: string }>(
         "PRAGMA quick_check",
       );
       if (check?.quick_check !== "ok")
         throw new Error("Kho từ điển trong APK bị lỗi.");
-      onStage?.("updating-content");
+      await publishDictionaryStage(onStage, "updating-content");
       await applyExampleUpdates(db);
       await applyLocalDictionaryAdditions(db);
       await applyDictionaryPronunciationCorrections(db);
@@ -368,10 +379,10 @@ async function initialize(
       deleteCacheOnFailure = false;
     } else if (cached?.source_hash !== DICTIONARY.sha256) {
       if (!allowDownload) {
-        onStage?.("awaiting-consent");
+        await publishDictionaryStage(onStage, "awaiting-consent");
         throw new DictionaryDownloadConsentRequired();
       }
-      onStage?.("downloading");
+      await publishDictionaryStage(onStage, "downloading");
       let buffer: Uint8Array;
       let hash: string;
       if (Platform.OS === "web") {
@@ -380,7 +391,7 @@ async function initialize(
           async (chunk, offset) => buffer.set(chunk, offset),
           onProgress,
         );
-        onStage?.("verifying");
+        await publishDictionaryStage(onStage, "verifying");
         hash = sha256Hex(buffer);
       } else {
         const downloadFile = new File(Paths.cache, `${filename}.download`);
@@ -401,7 +412,7 @@ async function initialize(
               "Tệp từ điển chưa tải đủ. Hãy thử lại khi có mạng ổn định.",
             );
           }
-          onStage?.("verifying");
+          await publishDictionaryStage(onStage, "verifying");
           hash = await downloadFile.digest("SHA-256");
           const readHandle = downloadFile.open(FileMode.ReadOnly);
           try {
@@ -421,12 +432,12 @@ async function initialize(
         throw new Error(
           "Tệp từ điển không đúng phiên bản hoặc bị hỏng. Hãy tải lại.",
         );
-      onStage?.("importing");
+      await publishDictionaryStage(onStage, "importing");
       const imported = await deserializeDatabaseAsync(
         dictionaryImportBytes(buffer, { copy: false }),
       );
       try {
-        onStage?.("validating-import");
+        await publishDictionaryStage(onStage, "validating-import");
         const check = await imported.getFirstAsync<{ quick_check: string }>(
           "PRAGMA quick_check",
         );
@@ -434,12 +445,12 @@ async function initialize(
           throw new Error("Kho từ điển bị lỗi. Hãy tải lại.");
         // The pinned SHA-256 verifies the exact source bytes. Avoid scanning
         // the full words table here; the final installed count is checked below.
-        onStage?.("updating-content");
+        await publishDictionaryStage(onStage, "updating-content");
         await applyExampleUpdates(imported);
         await applyLocalDictionaryAdditions(imported);
         await applyDictionaryPronunciationCorrections(imported);
         deleteCacheOnFailure = !hasExistingWords;
-        onStage?.("saving");
+        await publishDictionaryStage(onStage, "saving");
         await backupDatabaseAsync({
           sourceDatabase: imported,
           destDatabase: db,
@@ -513,7 +524,7 @@ async function initialize(
     await db.execAsync("PRAGMA query_only = ON;");
     // A persisted marker alone is insufficient if the file has become unreadable.
     await db.getFirstAsync("SELECT id FROM words LIMIT 1");
-    onStage?.("ready");
+    await publishDictionaryStage(onStage, "ready");
     return db;
   } catch (failure) {
     try {
