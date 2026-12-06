@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build installable APK
+    name: Build side-by-side VocabFlow test APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -49,19 +49,65 @@ jobs:
         env:
           CI: "1"
 
+      - name: Isolate test app from installed VocabFlow data
+        working-directory: artifacts/vocabflow/android/app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle_file = Path("build.gradle")
+          source = gradle_file.read_text()
+          pattern = re.compile(
+              r"(?m)^(\s*applicationId\s+)(['\"])com\.vocabflow\.app\2\s*$"
+          )
+          updated, count = pattern.subn(
+              lambda match: (
+                  match.group(1)
+                  + match.group(2)
+                  + "com.vocabflow.app.test"
+                  + match.group(2)
+              ),
+              source,
+          )
+          if count != 1:
+              raise SystemExit(
+                  f"Expected exactly one VocabFlow applicationId, found {count}"
+              )
+          gradle_file.write_text(updated)
+
+          debug_strings = Path("src/debug/res/values/strings.xml")
+          debug_strings.parent.mkdir(parents=True, exist_ok=True)
+          debug_strings.write_text(
+              "<resources>\n"
+              '  <string name="app_name">VocabFlow Test</string>\n'
+              "</resources>\n"
+          )
+          PY
+
       - name: Cache Gradle dependencies
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
+      - name: Build side-by-side test APK
         working-directory: artifacts/vocabflow/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleDebug
 
+      - name: Verify APK package and display name
+        working-directory: artifacts/vocabflow/android
+        run: |
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          aapt="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$aapt"
+          badging="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$badging" | grep -F "package: name='com.vocabflow.app.test'"
+          printf '%s\n' "$badging" | grep -F "application-label:'VocabFlow Test'"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: vocabflow-debug-apk
+          name: vocabflow-side-by-side-test-apk
           path: artifacts/vocabflow/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
