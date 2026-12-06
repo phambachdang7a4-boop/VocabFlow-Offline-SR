@@ -58,16 +58,22 @@ function showSpeechError() {
   );
 }
 
-function showOfflineAudioError() {
+function showOfflineAudioError(detail?: string) {
+  const diagnostic = detail?.trim();
   Alert.alert(
     "Không phát được âm thanh ngoại tuyến",
-    "Giọng neural không phát được từ này. App không dùng Android TTS làm dự phòng.",
+    [
+      "Giọng neural không phát được từ này. App không dùng Android TTS làm dự phòng.",
+      diagnostic ? `Chi tiết: ${diagnostic.slice(0, 300)}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
   );
 }
 
 export type SpeechTextCallbacks = {
   onDone?: () => void;
-  onError?: () => void;
+  onError?: (message?: string) => void;
 };
 
 export async function stopSpeaking(): Promise<void> {
@@ -97,18 +103,24 @@ export async function speakText(
     if (request !== activeRequest) return;
 
     if (Platform.OS === "android") {
-      const started = await speakNeuralWord(
+      let neuralStarted = false;
+      let immediateError: string | undefined;
+      neuralStarted = await speakNeuralWord(
         normalizedText,
         voice,
         slowRead ? 0.75 : 1,
-        () => {
-          if (request === activeRequest) callbacks.onError?.();
+        (message) => {
+          if (request !== activeRequest) return;
+          if (neuralStarted) callbacks.onError?.(message);
+          else immediateError = message;
         },
         () => {
           if (request === activeRequest) callbacks.onDone?.();
         },
       );
-      if (!started && request === activeRequest) callbacks.onError?.();
+      if (!neuralStarted && request === activeRequest) {
+        callbacks.onError?.(immediateError);
+      }
       return;
     }
 
@@ -160,14 +172,19 @@ export async function speakWord(
     if (request !== activeRequest) return;
 
     if (Platform.OS === "android") {
+      let neuralStarted = false;
+      let immediateError: string | undefined;
       const played = await speakNeuralWord(
         text,
         voice,
         slowRead ? 0.75 : 1,
-        () => {
-          if (request === activeRequest) showOfflineAudioError();
+        (message) => {
+          if (request !== activeRequest) return;
+          if (neuralStarted) showOfflineAudioError(message);
+          else immediateError = message;
         },
       );
+      neuralStarted = played;
       if (request !== activeRequest || played) return;
 
       if (
@@ -180,7 +197,7 @@ export async function speakWord(
         return;
       }
       if (request !== activeRequest) return;
-      showOfflineAudioError();
+      showOfflineAudioError(immediateError);
       return;
     }
 

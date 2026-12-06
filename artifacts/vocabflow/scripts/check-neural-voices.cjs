@@ -108,6 +108,11 @@ assert.ok(packageJson.dependencies["@dr.pogodin/react-native-fs"]);
 
 const neuralTts = read("domain/neural-tts.ts");
 assert.match(neuralTts, /await import\("react-native-sherpa-onnx\/tts"\)/);
+assert.match(neuralTts, /resolveVerifiedVoiceDirectory/);
+assert.match(neuralTts, /file\.digest\("SHA-256"\)/);
+assert.match(neuralTts, /MODEL_READY_MARKER/);
+assert.match(neuralTts, /playerReady,/);
+assert.match(neuralTts, /PLAYER_LOAD_TIMEOUT_MS/);
 assert.match(neuralTts, /generateSpeech\(text\.trim\(\), \{ speed \}\)/);
 assert.match(neuralTts, /provider: "cpu"/);
 assert.match(neuralTts, /createWav\(/);

@@ -14,18 +14,60 @@ const VOICE_ASSET_PATH: Record<NeuralVoice, string> = {
   uk: "models/vits-piper-en-gb-northern-male",
 };
 
+type VoiceManifest = { files: Record<string, string> };
+const usVoiceManifest = require(
+  "../assets/offline/sherpa-tts-kristin/manifest.json",
+) as VoiceManifest;
+const ukVoiceManifest = require(
+  "../assets/offline/sherpa-tts-en-gb-male/manifest.json",
+) as VoiceManifest;
+
 let engine: TtsEngine | null = null;
 let engineVoice: NeuralVoice | null = null;
 let engineQueue: Promise<void> = Promise.resolve();
 let playbackGeneration = 0;
 let activePlayer: AudioPlayer | null = null;
 let activeAudioFile: File | null = null;
+let activePlayerSubscription: { remove: () => void } | null = null;
+
+const MODEL_ASSET_VALIDATION: Record<
+  NeuralVoice,
+  {
+    files: Record<string, string>;
+  }
+> = {
+  us: {
+    files: {
+      "model.onnx": usVoiceManifest.files["en_US-kristin-medium.onnx"],
+      "tokens.txt": usVoiceManifest.files["tokens.txt"],
+      "lexicon.txt": usVoiceManifest.files["lexicon-en-us.txt"],
+    },
+  },
+  uk: {
+    files: {
+      "model.onnx":
+        ukVoiceManifest.files["en_GB-northern_english_male-medium.onnx"],
+      "tokens.txt": ukVoiceManifest.files["tokens.txt"],
+      "lexicon.txt": ukVoiceManifest.files["lexicon-en-gb.txt"],
+    },
+  },
+};
+
+const MODEL_READY_MARKER = ".vocabflow-model-ready";
+const PLAYER_LOAD_TIMEOUT_MS = 15_000;
 
 function releaseActivePlayer(): void {
   const player = activePlayer;
   const audioFile = activeAudioFile;
+  const subscription = activePlayerSubscription;
   activePlayer = null;
   activeAudioFile = null;
+  activePlayerSubscription = null;
+  try {
+    subscription?.remove();
+  } catch {
+    // A player may already have removed its event subscription.
+  }
   if (player) {
     try {
       player.pause();
@@ -35,6 +77,67 @@ function releaseActivePlayer(): void {
     }
   }
   if (audioFile?.exists) audioFile.delete();
+}
+
+function asFileUri(path: string): string {
+  if (path.startsWith("file://")) return path;
+  if (path.startsWith("/")) return `file://${path}`;
+  throw new Error("Sherpa trả về đường dẫn model không hợp lệ.");
+}
+
+async function validateExtractedVoiceDirectory(
+  directory: Directory,
+  voice: NeuralVoice,
+): Promise<boolean> {
+  const expected = MODEL_ASSET_VALIDATION[voice];
+  const expectedMarker = JSON.stringify(expected.files);
+  const marker = new File(directory, MODEL_READY_MARKER);
+  if (marker.exists && (await marker.text()) === expectedMarker) {
+    return true;
+  }
+
+  for (const [name, expectedFile] of Object.entries(expected.files)) {
+    const file = new File(directory, name);
+    if (
+      !file.exists ||
+      file.size === null ||
+      file.size <= 0 ||
+      (await file.digest("SHA-256")).toLowerCase() !== expectedFile
+    ) {
+      return false;
+    }
+  }
+
+  if (!marker.exists) {
+    marker.create({ intermediates: true, overwrite: true });
+  }
+  await marker.write(expectedMarker);
+  return true;
+}
+
+async function resolveVerifiedVoiceDirectory(
+  voice: NeuralVoice,
+): Promise<void> {
+  const { resolveModelPath } = await import("react-native-sherpa-onnx");
+  const modelPath = { type: "asset" as const, path: VOICE_ASSET_PATH[voice] };
+  let resolvedPath = await resolveModelPath(modelPath);
+  let directory = new Directory(asFileUri(resolvedPath));
+
+  if (await validateExtractedVoiceDirectory(directory, voice)) return;
+
+  console.warn(
+    `[VocabFlow][NeuralAudio] repairing incomplete extracted voice=${voice}`,
+  );
+  if (directory.exists) directory.delete();
+  resolvedPath = await resolveModelPath(modelPath);
+  directory = new Directory(asFileUri(resolvedPath));
+
+  if (!(await validateExtractedVoiceDirectory(directory, voice))) {
+    if (directory.exists) directory.delete();
+    throw new Error(
+      `Không thể khôi phục tệp model/lexicon của giọng ${voice.toUpperCase()} từ APK.`,
+    );
+  }
 }
 
 function enqueue<T>(work: () => Promise<T>): Promise<T> {
@@ -58,6 +161,7 @@ async function loadEngine(voice: NeuralVoice): Promise<TtsEngine> {
   // Keep the native module out of web runtime evaluation. The APK contains it;
   // browser preview never attempts to load an Android TurboModule.
   console.info(`[VocabFlow][NeuralAudio] initializing voice=${voice}`);
+  await resolveVerifiedVoiceDirectory(voice);
   const { createTTS } = await import("react-native-sherpa-onnx/tts");
   const loaded = await createTTS({
     modelPath: { type: "asset", path: VOICE_ASSET_PATH[voice] },
@@ -134,7 +238,7 @@ export async function speakNeuralWord(
   text: string,
   voice: NeuralVoice,
   speed: number,
-  onPlaybackError?: () => void,
+  onPlaybackError?: (message: string) => void,
   onPlaybackDone?: () => void,
 ): Promise<boolean> {
   if (Platform.OS !== "android" || !text.trim()) return false;
@@ -144,6 +248,12 @@ export async function speakNeuralWord(
   return enqueue(async () => {
     if (request !== playbackGeneration) return false;
     let generatedFile: File | null = null;
+    let errorReported = false;
+    const reportError = (message: string) => {
+      if (errorReported) return;
+      errorReported = true;
+      onPlaybackError?.(message);
+    };
     try {
       const tts = await loadEngine(voice);
       if (request !== playbackGeneration) return false;
@@ -184,35 +294,79 @@ export async function speakNeuralWord(
       activePlayer = player;
       activeAudioFile = audioFile;
       let loggedReadyState = false;
-      player.addListener("playbackStatusUpdate", (status) => {
-        if (!loggedReadyState && (status.isLoaded || status.error)) {
-          loggedReadyState = true;
-          console.info(
-            `[VocabFlow][NeuralAudio] player status loaded=${status.isLoaded} playing=${status.playing} muted=${status.mute} error=${status.error ?? "none"}`,
-          );
+      let resolvePlayerReady: (() => void) | undefined;
+      let rejectPlayerReady: ((error: Error) => void) | undefined;
+      const playerReady = player.isLoaded
+        ? Promise.resolve()
+        : new Promise<void>((resolve, reject) => {
+            resolvePlayerReady = resolve;
+            rejectPlayerReady = reject;
+          });
+      activePlayerSubscription = player.addListener(
+        "playbackStatusUpdate",
+        (status) => {
+          if (status.error) {
+            rejectPlayerReady?.(new Error(status.error));
+            rejectPlayerReady = undefined;
+          } else if (status.isLoaded) {
+            resolvePlayerReady?.();
+            resolvePlayerReady = undefined;
+          }
+          if (!loggedReadyState && (status.isLoaded || status.error)) {
+            loggedReadyState = true;
+            console.info(
+              `[VocabFlow][NeuralAudio] player status loaded=${status.isLoaded} playing=${status.playing} muted=${status.mute} error=${status.error ?? "none"}`,
+            );
+          }
+          if (status.error && activePlayer === player) {
+            console.error(
+              `[VocabFlow][NeuralAudio] player error: ${status.error}`,
+            );
+            reportError(status.error);
+            releaseActivePlayer();
+            return;
+          }
+          if (status.didJustFinish && activePlayer === player) {
+            releaseActivePlayer();
+            onPlaybackDone?.();
+          }
+        },
+      );
+      if (!player.isLoaded) {
+        let timeout: ReturnType<typeof setTimeout> | undefined;
+        try {
+          await Promise.race([
+            playerReady,
+            new Promise<never>((_, reject) => {
+              timeout = setTimeout(
+                () =>
+                  reject(
+                    new Error("Hết thời gian chờ bộ phát nạp tệp WAV."),
+                  ),
+                PLAYER_LOAD_TIMEOUT_MS,
+              );
+            }),
+          ]);
+        } finally {
+          if (timeout) clearTimeout(timeout);
         }
-        if (status.error && activePlayer === player) {
-          console.error(
-            `[VocabFlow][NeuralAudio] player error: ${status.error}`,
-          );
-          releaseActivePlayer();
-          onPlaybackError?.();
-          return;
-        }
-        if (status.didJustFinish && activePlayer === player) {
-          releaseActivePlayer();
-          onPlaybackDone?.();
-        }
-      });
+      }
+      if (request !== playbackGeneration) {
+        releaseActivePlayer();
+        return false;
+      }
       player.play();
       console.info(
         `[VocabFlow][NeuralAudio] play requested loaded=${player.isLoaded} playing=${player.playing} volume=${player.volume}`,
       );
       return true;
     } catch (error) {
+      const message =
+        error instanceof Error ? error.message : String(error);
       console.error(
-        `[VocabFlow][NeuralAudio] playback failed: ${error instanceof Error ? error.message : String(error)}`,
+        `[VocabFlow][NeuralAudio] playback failed: ${message}`,
       );
+      reportError(message);
       if (generatedFile?.exists && activeAudioFile !== generatedFile) {
         generatedFile.delete();
       }

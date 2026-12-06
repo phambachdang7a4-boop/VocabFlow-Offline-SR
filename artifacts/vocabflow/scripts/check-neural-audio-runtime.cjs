@@ -1,13 +1,59 @@
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
 const { join } = require("node:path");
 const { loadTs } = require("./test-support.cjs");
 
 const files = new Map();
 const directories = new Set();
 const operations = [];
+const modelResolveCalls = [];
 const engineOptions = [];
 const engineInstances = [];
 const players = [];
+const voiceAssets = {
+  us: {
+    path: "models/vits-piper-en-us-kristin",
+    directory: "file:///models/vits-piper-en-us-kristin",
+    files: {
+      "model.onnx": {
+        size: 19_349_786,
+        sha256: require("../assets/offline/sherpa-tts-kristin/manifest.json")
+          .files["en_US-kristin-medium.onnx"],
+      },
+      "tokens.txt": {
+        size: 940,
+        sha256: require("../assets/offline/sherpa-tts-kristin/manifest.json")
+          .files["tokens.txt"],
+      },
+      "lexicon.txt": {
+        size: 6_086_575,
+        sha256: require("../assets/offline/sherpa-tts-kristin/manifest.json")
+          .files["lexicon-en-us.txt"],
+      },
+    },
+  },
+  uk: {
+    path: "models/vits-piper-en-gb-northern-male",
+    directory: "file:///models/vits-piper-en-gb-northern-male",
+    files: {
+      "model.onnx": {
+        size: 18_681_752,
+        sha256: require("../assets/offline/sherpa-tts-en-gb-male/manifest.json")
+          .files["en_GB-northern_english_male-medium.onnx"],
+      },
+      "tokens.txt": {
+        size: 907,
+        sha256: require("../assets/offline/sherpa-tts-en-gb-male/manifest.json")
+          .files["tokens.txt"],
+      },
+      "lexicon.txt": {
+        size: 4_637_877,
+        sha256: require("../assets/offline/sherpa-tts-en-gb-male/manifest.json")
+          .files["lexicon-en-gb.txt"],
+      },
+    },
+  },
+};
 let platformOS = "android";
 let generateSpeech = async () => ({
   samples: [0, -0.5, 0.5, 1],
@@ -16,7 +62,8 @@ let generateSpeech = async () => ({
 
 class Directory {
   constructor(parent, name) {
-    this.uri = `${parent}/${name}`;
+    const parentUri = typeof parent === "string" ? parent : parent.uri;
+    this.uri = name ? `${parentUri}/${name}` : parentUri;
   }
 
   get exists() {
@@ -26,23 +73,52 @@ class Directory {
   create() {
     directories.add(this.uri);
   }
+
+  delete() {
+    directories.delete(this.uri);
+    for (const uri of [...directories]) {
+      if (uri.startsWith(`${this.uri}/`)) directories.delete(uri);
+    }
+    for (const uri of [...files.keys()]) {
+      if (uri.startsWith(`${this.uri}/`)) files.delete(uri);
+    }
+  }
 }
 
 class File {
   constructor(directory, name) {
-    this.uri = `${directory.uri}/${name}`;
+    const parentUri = typeof directory === "string" ? directory : directory.uri;
+    this.uri = name ? `${parentUri}/${name}` : parentUri;
   }
 
   get exists() {
     return files.has(this.uri);
   }
 
+  get size() {
+    const value = files.get(this.uri);
+    return value instanceof Uint8Array ? value.byteLength : value?.size ?? null;
+  }
+
   create() {
     files.set(this.uri, new Uint8Array());
   }
 
-  async write(bytes) {
-    files.set(this.uri, Uint8Array.from(bytes));
+  async write(value) {
+    files.set(
+      this.uri,
+      typeof value === "string" ? value : Uint8Array.from(value),
+    );
+  }
+
+  async text() {
+    return String(files.get(this.uri));
+  }
+
+  async digest() {
+    const value = files.get(this.uri);
+    if (value?.sha256) return value.sha256;
+    return createHash("sha256").update(value).digest("hex");
   }
 
   delete() {
@@ -55,7 +131,7 @@ class FakePlayer {
     this.source = source;
     this.options = options;
     this.volume = 0.4;
-    this.isLoaded = true;
+    this.isLoaded = false;
     this.playing = false;
     this.listeners = [];
     this.playCalls = 0;
@@ -70,8 +146,10 @@ class FakePlayer {
   }
 
   play() {
+    assert.equal(this.isLoaded, true, "Playback waits until the WAV is loaded.");
     this.playCalls += 1;
     this.playing = true;
+    operations.push(["player-play"]);
   }
 
   pause() {
@@ -97,11 +175,17 @@ const audio = {
     assert.ok(files.has(source.uri), "The WAV file exists before playback starts.");
     const player = new FakePlayer(source, options);
     players.push(player);
+    setImmediate(() => {
+      player.isLoaded = true;
+      player.emit({ isLoaded: true, playing: false, isMuted: false });
+    });
     return player;
   },
 };
 
 const tts = loadTs(join(__dirname, "../domain/neural-tts.ts"), {
+  "../assets/offline/sherpa-tts-kristin/manifest.json": require("../assets/offline/sherpa-tts-kristin/manifest.json"),
+  "../assets/offline/sherpa-tts-en-gb-male/manifest.json": require("../assets/offline/sherpa-tts-en-gb-male/manifest.json"),
   "expo-audio": audio,
   "expo-file-system": {
     Directory,
@@ -109,6 +193,22 @@ const tts = loadTs(join(__dirname, "../domain/neural-tts.ts"), {
     Paths: { cache: "file:///cache" },
   },
   "react-native": { Platform: { get OS() { return platformOS; } } },
+  "react-native-sherpa-onnx": {
+    resolveModelPath: async ({ path }) => {
+      const voice = Object.values(voiceAssets).find(
+        (asset) => asset.path === path,
+      );
+      assert.ok(voice, `Unexpected bundled model asset path: ${path}`);
+      modelResolveCalls.push(path);
+      if (!directories.has(voice.directory)) {
+        directories.add(voice.directory);
+        for (const [name, metadata] of Object.entries(voice.files)) {
+          files.set(`${voice.directory}/${name}`, metadata);
+        }
+      }
+      return voice.directory;
+    },
+  },
   "react-native-sherpa-onnx/tts": {
     createTTS: async (options) => {
       engineOptions.push(options);
@@ -141,6 +241,13 @@ function fileBytes(uri) {
   assert.equal(engineOptions.length, 0, "Unsupported platforms never load native TTS.");
   platformOS = "android";
 
+  const interruptedUsDirectory = voiceAssets.us.directory;
+  directories.add(interruptedUsDirectory);
+  files.set(`${interruptedUsDirectory}/model.onnx`, {
+    size: 23,
+    sha256: "interrupted-copy",
+  });
+
   let completed = 0;
   const startedUS = await tts.speakNeuralWord(
     "  amend  ",
@@ -152,6 +259,18 @@ function fileBytes(uri) {
     },
   );
   assert.equal(startedUS, true);
+  assert.deepEqual(
+    modelResolveCalls,
+    [
+      voiceAssets.us.path,
+      voiceAssets.us.path,
+    ],
+    "An incomplete cached model directory is deleted and extracted again.",
+  );
+  assert.ok(
+    files.has(`${interruptedUsDirectory}/.vocabflow-model-ready`),
+    "Only a hash-verified extracted model directory receives the ready marker.",
+  );
   assert.deepEqual(engineOptions[0], {
     modelPath: {
       type: "asset",
@@ -162,10 +281,12 @@ function fileBytes(uri) {
     numThreads: 2,
   });
   assert.deepEqual(
-    operations.filter(([kind]) => ["mode", "createPlayer"].includes(kind))
+    operations.filter(([kind]) =>
+      ["mode", "createPlayer", "player-play"].includes(kind),
+    )
       .map(([kind]) => kind),
-    ["mode", "createPlayer"],
-    "Audio routing is set before the player is created.",
+    ["mode", "createPlayer", "player-play"],
+    "Audio routing and WAV loading finish before playback starts.",
   );
   const audioMode = operations.find(([kind]) => kind === "mode")[1];
   assert.equal(audioMode.shouldRouteThroughEarpiece, false);
@@ -199,9 +320,16 @@ function fileBytes(uri) {
   assert.equal(files.has(players[0].source.uri), false);
 
   let playbackError = 0;
-  const startedUK = await tts.speakNeuralWord("water", "uk", 0.75, () => {
-    playbackError += 1;
-  });
+  let playbackErrorMessage;
+  const startedUK = await tts.speakNeuralWord(
+    "water",
+    "uk",
+    0.75,
+    (message) => {
+      playbackError += 1;
+      playbackErrorMessage = message;
+    },
+  );
   assert.equal(startedUK, true);
   assert.deepEqual(engineOptions[1], {
     modelPath: {
@@ -220,6 +348,7 @@ function fileBytes(uri) {
   ]);
   players[1].emit({ isLoaded: true, error: "decoder failed" });
   assert.equal(playbackError, 1);
+  assert.equal(playbackErrorMessage, "decoder failed");
   assert.equal(players[1].removeCalls, 1);
   assert.equal(files.has(players[1].source.uri), false);
 

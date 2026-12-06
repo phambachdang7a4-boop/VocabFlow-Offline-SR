@@ -31,7 +31,9 @@ export function DictionaryGate({ stage, error, retry, approveDownload }: { stage
   const mounted = useRef(true);
   const approving = useRef(false);
   const attemptStartedAt = useRef(Date.now());
+  const stageStartedAt = useRef(Date.now());
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [stageElapsedSeconds, setStageElapsedSeconds] = useState(0);
   const needsConsent = stage === 'awaiting-consent';
   const isBusy = !needsConsent && !error && stage !== 'ready';
   const trackWidth = Math.max(0, width - 72);
@@ -49,11 +51,22 @@ export function DictionaryGate({ stage, error, retry, approveDownload }: { stage
   useEffect(() => {
     if (needsConsent || stage === 'ready' || error) return;
     const timer = setInterval(
-      () => setElapsedSeconds(Math.floor((Date.now() - attemptStartedAt.current) / 1000)),
+      () => {
+        const now = Date.now();
+        setElapsedSeconds(Math.floor((now - attemptStartedAt.current) / 1000));
+        setStageElapsedSeconds(
+          Math.floor((now - stageStartedAt.current) / 1000),
+        );
+      },
       1000,
     );
     return () => clearInterval(timer);
   }, [error, needsConsent, stage]);
+
+  useEffect(() => {
+    stageStartedAt.current = Date.now();
+    setStageElapsedSeconds(0);
+  }, [stage]);
 
   useEffect(() => {
     if (!isBusy) return;
@@ -102,7 +115,7 @@ export function DictionaryGate({ stage, error, retry, approveDownload }: { stage
             <Text style={{ flex: 1, fontFamily: F.s, fontSize: 15, lineHeight: 21, color: c.foreground }}>
               {STAGE_TEXT[stage]}
               {!needsConsent && stage !== 'ready' && elapsedSeconds > 0
-                ? ` (${elapsedSeconds} giây)`
+                ? ` (${elapsedSeconds} giây tổng; bước này ${stageElapsedSeconds} giây)`
                 : ''}
             </Text>
           </View>
