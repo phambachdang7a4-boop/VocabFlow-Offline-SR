@@ -164,11 +164,19 @@ function adapter(filename, readOnly = false) {
   assert.equal(auditSessionReport.status, "in_progress");
   assert.equal(auditSessionReport.sourceSha256, DICTIONARY.sha256);
   assert.equal(auditSessionReport.termCount, auditSessionOne.termCount);
+  assert.equal(auditSessionReport.fieldReview.definitions.correctedSenses, 4);
+  assert.equal(auditSessionReport.fieldReview.examples.correctedExamples, 15);
+  assert.equal(auditSessionReport.fieldReview.pronunciations.correctedRecords, 0);
+  assert.equal(auditSessionReport.pronunciationSourceReproduction.mismatches, 0);
   assert.deepEqual(
-    auditSessionReport.changedTerms.map((entry) => entry.term).sort(),
-    reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.map(
-      (entry) => entry.term,
-    ).sort(),
+    [...new Set(auditSessionReport.changedTerms.map((entry) => entry.term))].sort(),
+    [
+      ...new Set(
+        reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.map(
+          (entry) => entry.term,
+        ),
+      ),
+    ].sort(),
     "The session report and app correction layer must list the same reviewed terms.",
   );
   const publicUrl =
@@ -283,7 +291,7 @@ function adapter(filename, readOnly = false) {
   }
   assert.equal(
     reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.length,
-    2,
+    15,
   );
   for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
     const source = reference.handle
@@ -316,6 +324,11 @@ function adapter(filename, readOnly = false) {
     assert.ok(
       correction.sourceUrl.startsWith("https://"),
       `Bản sửa ${correction.term} phải ghi nguồn kiểm chứng.`,
+    );
+    assert.equal(
+      correction.exampleProvenance,
+      "authored",
+      `Ví dụ mới của ${correction.term} phải do chúng tôi tự viết.`,
     );
   }
   const result = await queries.searchInDictionary(reference, "  HELLO ");

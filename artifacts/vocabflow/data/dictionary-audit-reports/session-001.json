@@ -12,13 +12,13 @@
       "totalSenses": 213,
       "termsComparedWithOpenEnglishWordNet": 174,
       "termsWithoutThatIndependentGloss": 27,
-      "correctedSenses": 2,
+      "correctedSenses": 4,
       "state": "partial"
     },
     "examples": {
       "totalExistingExamples": 39,
-      "correctedExamples": 2,
-      "state": "partial"
+      "correctedExamples": 15,
+      "state": "reviewed for sense fit; unsupported source examples replaced with original examples"
     },
     "pronunciations": {
       "totalRegionalRecords": 402,
@@ -34,42 +34,221 @@
           "base": 13
         }
       },
-      "state": "not independently verified"
+      "state": "source outputs reproduced; phonetic suitability review pending"
     }
+  },
+  "pronunciationSourceReproduction": {
+    "us": {
+      "espeak-ng": { "matches": 199, "total": 199 },
+      "ipa-dict-us": { "matches": 1, "total": 1 },
+      "base": { "matches": 1, "total": 1 }
+    },
+    "uk": {
+      "espeak-ng": { "matches": 188, "total": 188 },
+      "base": { "matches": 13, "total": 13 }
+    },
+    "mismatches": 0,
+    "scope": "The pinned outputs reproduce their recorded sources; this does not independently confirm phonetic correctness."
   },
   "changedTerms": [
     {
+      "term": "'gainst",
+      "wordId": 219282,
+      "wordDefinitionIds": [427420],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "The old form 'gainst appears in poetry.",
+          "newExample": "He leaned 'gainst the wall to rest."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "'midst",
+      "wordId": 363680,
+      "wordDefinitionIds": [625807],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "The old form 'midst appears in poetry.",
+          "newExample": "She waited 'midst the crowd."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
       "term": "'tween",
       "wordId": 219283,
-      "wordDefinitionId": 427421,
-      "changedFields": [
-        "definition",
-        "example"
+      "wordDefinitionIds": [427421],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": ".",
+          "newDefinition": "Dạng tỉnh lược của “between”; chỉ vị trí ở giữa.",
+          "oldExample": "The old form 'tween appears in poetry.",
+          "newExample": "The cottage stood 'tween two hills."
+        }
       ],
-      "oldDefinition": ".",
-      "newDefinition": "Dạng tỉnh lược của “between”; chỉ vị trí ở giữa.",
-      "oldExample": "The old form 'tween appears in poetry.",
-      "newExample": "The cottage stood 'tween two hills.",
-      "source": "https://github.com/globalwordnet/english-wordnet"
+      "source": "https://github.com/globalwordnet/english-wordnet",
+      "exampleProvenance": "newly authored"
     },
     {
       "term": "'twixt",
       "wordId": 219284,
-      "wordDefinitionId": 427422,
-      "changedFields": [
-        "definition",
-        "example"
+      "wordDefinitionIds": [427422],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": ".",
+          "newDefinition": "Dạng cổ của “betwixt”; chỉ vị trí ở giữa hoặc trong khoảng giữa.",
+          "oldExample": "The old form 'twixt appears in poetry.",
+          "newExample": "A narrow path ran 'twixt the river and the road."
+        }
       ],
-      "oldDefinition": ".",
-      "newDefinition": "Dạng cổ của “betwixt”; chỉ vị trí ở giữa hoặc trong khoảng giữa.",
-      "oldExample": "The old form 'twixt appears in poetry.",
-      "newExample": "A narrow path ran 'twixt the river and the road.",
-      "source": "https://github.com/globalwordnet/english-wordnet"
+      "source": "https://github.com/globalwordnet/english-wordnet",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "'twill",
+      "wordId": 214024,
+      "wordDefinitionIds": [419493],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Của it will.",
+          "newDefinition": "Dạng rút gọn của “it will”, thường gặp trong văn phong cổ hoặc thi ca.",
+          "oldExample": "The old form 'twill appears in poetry.",
+          "newExample": "I hope 'twill be sunny tomorrow."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "-ment",
+      "wordId": 219291,
+      "wordDefinitionIds": [427435],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "The suffix -ment changes many words.",
+          "newExample": "Their agreement ended the argument."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "-n't",
+      "wordId": 279897,
+      "wordDefinitionIds": [520062],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Viết tắt của \"not\" được thêm vào cuối những động từ \"did\", \"will\", \"does\", v.v và v.v.",
+          "newDefinition": "Dạng rút gọn của “not”, kết hợp với một số trợ động từ để tạo dạng phủ định.",
+          "oldExample": "The abbreviation -n’t stands for not\" được thêm vào cuối những động từ \"did\", \"will\", \"does\", v.v và v.v.",
+          "newExample": "She didn't notice the sign."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "-ology",
+      "wordId": 173793,
+      "wordDefinitionIds": [360644],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "The suffix -ology changes many words.",
+          "newExample": "Geology is the study of the Earth."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "-th",
+      "wordId": 221500,
+      "wordDefinitionIds": [434080],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "The suffix -th changes many words.",
+          "newExample": "The width of the river surprised us."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "16-bit",
+      "wordId": 64266,
+      "wordDefinitionIds": [137237, 137238, 137239],
+      "changedFields": ["examples"],
+      "changes": [
+        {
+          "wordDefinitionId": 137237,
+          "oldExample": "The 16-bit option was chosen.",
+          "newExample": "The processor uses a 16-bit architecture."
+        },
+        {
+          "wordDefinitionId": 137238,
+          "oldExample": "The room felt 16-bit after cleaning.",
+          "newExample": "The display supports 16-bit color."
+        },
+        {
+          "wordDefinitionId": 137239,
+          "oldExample": "The room felt 16-bit after cleaning.",
+          "newExample": "This 16-bit computer processes data in 16-bit units."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "4x4",
+      "wordId": 254621,
+      "wordDefinitionIds": [484410],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "I prefer a 4x4 car for offload trips.",
+          "newExample": "I prefer a 4x4 for off-road trips."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "64-bit",
+      "wordId": 64267,
+      "wordDefinitionIds": [137240, 137241],
+      "changedFields": ["examples"],
+      "changes": [
+        {
+          "wordDefinitionId": 137240,
+          "oldExample": "The 64-bit option was chosen.",
+          "newExample": "The server runs on a 64-bit processor."
+        },
+        {
+          "wordDefinitionId": 137241,
+          "oldExample": "The 64-bit option was chosen.",
+          "newExample": "The graphics adapter uses a 64-bit data bus."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
     }
   ],
   "limitations": [
     "The review is not complete: 27 terms lack a separate Open English WordNet gloss in this batch.",
-    "The English Wiktionary API rate-limited the batch; regional IPA has not been independently checked.",
-    "The original SQLite dictionary asset was not modified; these two verified changes are applied through versioned local corrections."
+    "The English Wiktionary API rate-limited the batch; IPA outputs match their recorded sources but still need independent phonetic review.",
+    "The original SQLite dictionary asset was not modified; corrections are applied through versioned local overlays.",
+    "The Vietnamese sense for “-ment” and several old technical senses remain pending independent source review."
   ]
 }
