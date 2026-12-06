@@ -1,0 +1,75 @@
+{
+  "session": 1,
+  "status": "in_progress",
+  "sourceSha256": "d929267024136f760194a707c55b1637ff3f20d055b7ca97e8125638c2dbc5d8",
+  "termRange": {
+    "first": "'gainst",
+    "last": "8 may 1945"
+  },
+  "termCount": 201,
+  "fieldReview": {
+    "definitions": {
+      "totalSenses": 213,
+      "termsComparedWithOpenEnglishWordNet": 174,
+      "termsWithoutThatIndependentGloss": 27,
+      "correctedSenses": 2,
+      "state": "partial"
+    },
+    "examples": {
+      "totalExistingExamples": 39,
+      "correctedExamples": 2,
+      "state": "partial"
+    },
+    "pronunciations": {
+      "totalRegionalRecords": 402,
+      "correctedRecords": 0,
+      "sourceBreakdown": {
+        "us": {
+          "espeak-ng": 199,
+          "ipa-dict-us": 1,
+          "base": 1
+        },
+        "uk": {
+          "espeak-ng": 188,
+          "base": 13
+        }
+      },
+      "state": "not independently verified"
+    }
+  },
+  "changedTerms": [
+    {
+      "term": "'tween",
+      "wordId": 219283,
+      "wordDefinitionId": 427421,
+      "changedFields": [
+        "definition",
+        "example"
+      ],
+      "oldDefinition": ".",
+      "newDefinition": "Dạng tỉnh lược của “between”; chỉ vị trí ở giữa.",
+      "oldExample": "The old form 'tween appears in poetry.",
+      "newExample": "The cottage stood 'tween two hills.",
+      "source": "https://github.com/globalwordnet/english-wordnet"
+    },
+    {
+      "term": "'twixt",
+      "wordId": 219284,
+      "wordDefinitionId": 427422,
+      "changedFields": [
+        "definition",
+        "example"
+      ],
+      "oldDefinition": ".",
+      "newDefinition": "Dạng cổ của “betwixt”; chỉ vị trí ở giữa hoặc trong khoảng giữa.",
+      "oldExample": "The old form 'twixt appears in poetry.",
+      "newExample": "A narrow path ran 'twixt the river and the road.",
+      "source": "https://github.com/globalwordnet/english-wordnet"
+    }
+  ],
+  "limitations": [
+    "The review is not complete: 27 terms lack a separate Open English WordNet gloss in this batch.",
+    "The English Wiktionary API rate-limited the batch; regional IPA has not been independently checked.",
+    "The original SQLite dictionary asset was not modified; these two verified changes are applied through versioned local corrections."
+  ]
+}

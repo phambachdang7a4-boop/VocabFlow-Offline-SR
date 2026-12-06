@@ -31,8 +31,14 @@ import {
   DICTIONARY_PRONUNCIATION_CORRECTION_REVISION,
 } from "../domain/dictionary-pronunciation-corrections";
 import {
+  DICTIONARY_REVIEWED_CORRECTIONS_REVISION,
+} from "../domain/dictionary-reviewed-corrections";
+import {
   applyDictionaryPronunciationCorrections,
 } from "./dictionary-pronunciation-corrections";
+import {
+  applyDictionaryReviewedCorrections,
+} from "./dictionary-reviewed-corrections";
 import {
   applyCourseDictionaryIndex,
   courseDictionaryIndexRevision,
@@ -99,6 +105,7 @@ function dictionaryContentRevision(
     DICTIONARY_EXAMPLE_REVISION,
     LOCAL_DICTIONARY_ADDITIONS_REVISION,
     DICTIONARY_PRONUNCIATION_CORRECTION_REVISION,
+    DICTIONARY_REVIEWED_CORRECTIONS_REVISION,
     courseIndexRevision ?? "course-index-not-installed",
   ].join("+");
 }
@@ -450,6 +457,7 @@ async function initialize(
       await applyExampleUpdates(db);
       await applyLocalDictionaryAdditions(db);
       await applyDictionaryPronunciationCorrections(db);
+      await applyDictionaryReviewedCorrections(db);
       await applyInstalledCourseIndex(db, courseBundle ?? null, onStage);
       await db.execAsync(
         "CREATE INDEX IF NOT EXISTS idx_vocabflow_words_nocase ON words(word COLLATE NOCASE, id);",
@@ -570,6 +578,7 @@ async function initialize(
         await applyExampleUpdates(imported);
         await applyLocalDictionaryAdditions(imported);
         await applyDictionaryPronunciationCorrections(imported);
+        await applyDictionaryReviewedCorrections(imported);
         deleteCacheOnFailure = !hasExistingWords;
         await publishDictionaryStage(onStage, "saving");
         await backupDatabaseAsync({
@@ -622,6 +631,7 @@ async function initialize(
       await applyExampleUpdates(db);
       await applyLocalDictionaryAdditions(db);
       await applyDictionaryPronunciationCorrections(db);
+      await applyDictionaryReviewedCorrections(db);
       await applyInstalledCourseIndex(db, courseBundle ?? null, onStage);
       const count = await db.getFirstAsync<{ count: number }>(
         "SELECT COUNT(*) AS count FROM words",

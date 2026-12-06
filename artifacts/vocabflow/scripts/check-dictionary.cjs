@@ -105,11 +105,20 @@ function adapter(filename, readOnly = false) {
   const pronunciationCorrectionData = loadTs(
     join(__dirname, "../domain/dictionary-pronunciation-corrections.ts"),
   );
+  const reviewedCorrectionData = loadTs(
+    join(__dirname, "../domain/dictionary-reviewed-corrections.ts"),
+  );
   const pronunciationCorrections = loadTs(
     join(__dirname, "../data/dictionary-pronunciation-corrections.ts"),
     {
       "../domain/dictionary-pronunciation-corrections":
         pronunciationCorrectionData,
+    },
+  );
+  const reviewedCorrections = loadTs(
+    join(__dirname, "../data/dictionary-reviewed-corrections.ts"),
+    {
+      "../domain/dictionary-reviewed-corrections": reviewedCorrectionData,
     },
   );
   const courseIndexData = require("../domain/course-dictionary-index.json");
@@ -135,6 +144,33 @@ function adapter(filename, readOnly = false) {
       spelling.SPELLING_VARIANT_LIMIT,
   );
   const { DICTIONARY, DICTIONARY_PAGE_SIZE } = domain;
+  const auditSessionIndex = JSON.parse(
+    readFileSync(
+      join(__dirname, "../data/dictionary-audit-sessions.json"),
+      "utf8",
+    ),
+  );
+  const auditSessionOne = auditSessionIndex.sessions[0];
+  const auditSessionReport = JSON.parse(
+    readFileSync(
+      join(__dirname, "../data/dictionary-audit-reports/session-001.json"),
+      "utf8",
+    ),
+  );
+  assert.equal(auditSessionIndex.sessionCount, 1000);
+  assert.equal(auditSessionIndex.sourceSha256, DICTIONARY.sha256);
+  assert.equal(auditSessionOne.session, 1);
+  assert.equal(auditSessionOne.termCount, 201);
+  assert.equal(auditSessionReport.status, "in_progress");
+  assert.equal(auditSessionReport.sourceSha256, DICTIONARY.sha256);
+  assert.equal(auditSessionReport.termCount, auditSessionOne.termCount);
+  assert.deepEqual(
+    auditSessionReport.changedTerms.map((entry) => entry.term).sort(),
+    reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.map(
+      (entry) => entry.term,
+    ).sort(),
+    "The session report and app correction layer must list the same reviewed terms.",
+  );
   const publicUrl =
     `https://vocabflow.test/api/dictionary/asset?v=${DICTIONARY.sha256}`;
   assert.equal(
@@ -243,6 +279,43 @@ function adapter(filename, readOnly = false) {
       source?.term,
       update.term,
       `Không tìm thấy đúng mục gốc cho ${update.term}.`,
+    );
+  }
+  assert.equal(
+    reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.length,
+    2,
+  );
+  for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
+    const source = reference.handle
+      .prepare(
+        `SELECT w.word AS term, d.definition, d.pos, d.sub_pos AS subPos,
+                wd.example, wd.definition_id AS definitionId
+         FROM words w
+         JOIN word_definitions wd ON wd.word_id = w.id
+         JOIN definitions d ON d.id = wd.definition_id
+         WHERE wd.id = ? AND wd.word_id = ?`,
+      )
+      .get(correction.wordDefinitionId, correction.wordId);
+    assert.deepEqual(
+      source && {
+        term: source.term,
+        definition: source.definition,
+        pos: source.pos,
+        subPos: source.subPos,
+        example: source.example,
+      },
+      {
+        term: correction.term,
+        definition: correction.originalDefinition,
+        pos: correction.originalPos,
+        subPos: correction.originalSubPos,
+        example: correction.originalExample,
+      },
+      `Nguồn từ điển của ${correction.term} phải giữ nguyên trước khi áp dụng bản sửa.`,
+    );
+    assert.ok(
+      correction.sourceUrl.startsWith("https://"),
+      `Bản sửa ${correction.term} phải ghi nguồn kiểm chứng.`,
     );
   }
   const result = await queries.searchInDictionary(reference, "  HELLO ");
@@ -845,6 +918,9 @@ function adapter(filename, readOnly = false) {
         "../domain/dictionary-pronunciation-corrections":
           pronunciationCorrectionData,
         "./dictionary-pronunciation-corrections": pronunciationCorrections,
+        "../domain/dictionary-reviewed-corrections":
+          reviewedCorrectionData,
+        "./dictionary-reviewed-corrections": reviewedCorrections,
         "./dictionary-course-index": courseIndexModule,
         "./offline-course-data": {
           getOfflineCourseBundle: async () => {
@@ -942,6 +1018,40 @@ function adapter(filename, readOnly = false) {
   );
   const reopenedEmbeddedDb = await reopenedEmbeddedRepo.openDictionary();
   await reopenedEmbeddedRepo.searchDictionary("amend");
+  for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
+    const applied = await reopenedEmbeddedDb.getFirstAsync(
+      `SELECT d.definition, wd.example
+       FROM word_definitions wd
+       JOIN definitions d ON d.id = wd.definition_id
+       WHERE wd.id = ? AND wd.word_id = ?`,
+      correction.wordDefinitionId,
+      correction.wordId,
+    );
+    assert.equal(
+      applied?.definition,
+      correction.correctedDefinition,
+      `Nghĩa sửa của ${correction.term} phải được áp dụng khi cài từ điển offline.`,
+    );
+    assert.equal(
+      applied?.example,
+      correction.correctedExample,
+      `Ví dụ sửa của ${correction.term} phải được áp dụng khi cài từ điển offline.`,
+    );
+    const original = reference.handle
+      .prepare(
+        "SELECT definition_id FROM word_definitions WHERE id = ? AND word_id = ?",
+      )
+      .get(correction.wordDefinitionId, correction.wordId);
+    const originalDefinition = await reopenedEmbeddedDb.getFirstAsync(
+      "SELECT definition FROM definitions WHERE id = ?",
+      original.definition_id,
+    );
+    assert.equal(
+      originalDefinition?.definition,
+      correction.originalDefinition,
+      `Không được sửa trực tiếp nghĩa dùng chung của ${correction.term}.`,
+    );
+  }
   assert.equal(
     (
       await reopenedEmbeddedDb.getFirstAsync("PRAGMA user_version")
@@ -1060,6 +1170,26 @@ function adapter(filename, readOnly = false) {
       stored?.example,
       update.example,
       `Ví dụ ${update.term} phải được lưu trong từ điển offline.`,
+    );
+  }
+  for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
+    const applied = await loaded.getFirstAsync(
+      `SELECT d.definition, wd.example
+       FROM word_definitions wd
+       JOIN definitions d ON d.id = wd.definition_id
+       WHERE wd.id = ? AND wd.word_id = ?`,
+      correction.wordDefinitionId,
+      correction.wordId,
+    );
+    assert.equal(
+      applied?.definition,
+      correction.correctedDefinition,
+      `Nghĩa sửa của ${correction.term} phải xuất hiện trong kho từ điển offline.`,
+    );
+    assert.equal(
+      applied?.example,
+      correction.correctedExample,
+      `Ví dụ sửa của ${correction.term} phải xuất hiện trong kho từ điển offline.`,
     );
   }
   for (const [typo, expected] of [
@@ -1258,6 +1388,22 @@ function adapter(filename, readOnly = false) {
       .get(update.senseId, update.entryId);
     restoreOriginal.run(sourceExample.example, update.senseId, update.entryId);
   }
+  const restoreReviewed = oldCache.prepare(
+    "UPDATE word_definitions SET definition_id = ?, example = ? WHERE id = ? AND word_id = ?",
+  );
+  for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
+    const original = reference.handle
+      .prepare(
+        "SELECT definition_id FROM word_definitions WHERE id = ? AND word_id = ?",
+      )
+      .get(correction.wordDefinitionId, correction.wordId);
+    restoreReviewed.run(
+      original.definition_id,
+      correction.originalExample,
+      correction.wordDefinitionId,
+      correction.wordId,
+    );
+  }
   oldCache.close();
 
   repo = repository(async () => {
@@ -1298,12 +1444,32 @@ function adapter(filename, readOnly = false) {
       update.example,
     );
   }
+  for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
+    const applied = await reopened.getFirstAsync(
+      `SELECT d.definition, wd.example
+       FROM word_definitions wd
+       JOIN definitions d ON d.id = wd.definition_id
+       WHERE wd.id = ? AND wd.word_id = ?`,
+      correction.wordDefinitionId,
+      correction.wordId,
+    );
+    assert.equal(
+      applied?.definition,
+      correction.correctedDefinition,
+      `Nghĩa sửa của ${correction.term} phải được nâng cấp trên kho đã có.`,
+    );
+    assert.equal(
+      applied?.example,
+      correction.correctedExample,
+      `Ví dụ sửa của ${correction.term} phải được nâng cấp trên kho đã có.`,
+    );
+  }
   const revision = await reopened.getFirstAsync(
     "SELECT example_revision FROM vocabflow_dictionary_meta LIMIT 1",
   );
   assert.equal(
     revision.example_revision,
-    `${exampleUpdates.DICTIONARY_EXAMPLE_REVISION}+${localAdditionData.LOCAL_DICTIONARY_ADDITIONS_REVISION}+${pronunciationCorrectionData.DICTIONARY_PRONUNCIATION_CORRECTION_REVISION}+${courseIndexData.contentSha256}`,
+    `${exampleUpdates.DICTIONARY_EXAMPLE_REVISION}+${localAdditionData.LOCAL_DICTIONARY_ADDITIONS_REVISION}+${pronunciationCorrectionData.DICTIONARY_PRONUNCIATION_CORRECTION_REVISION}+${reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS_REVISION}+${courseIndexData.contentSha256}`,
   );
   for (const entry of localAdditionData.ALL_LOCAL_DICTIONARY_ADDITIONS) {
     const result = await repo.searchDictionary(entry.term);

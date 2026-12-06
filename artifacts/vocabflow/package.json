@@ -11,6 +11,8 @@
     "lint:architecture": "eslint \"app/**/*.{ts,tsx}\" \"components/**/*.{ts,tsx}\" \"contexts/**/*.{ts,tsx}\" \"data/**/*.{ts,tsx}\" \"domain/**/*.{ts,tsx}\" \"hooks/**/*.{ts,tsx}\"",
     "verify:critical": "node scripts/run-regression-gate.cjs",
     "check:android-release-startup": "node scripts/check-android-release-stability.cjs",
+    "dictionary:audit-sessions": "python3 scripts/build-dictionary-audit-sessions.py",
+    "check:dictionary-audit-sessions": "python3 scripts/build-dictionary-audit-sessions.py --check",
     "check:expanded-dictionary-inputs": "node scripts/check-expanded-dictionary-inputs.mjs",
     "check:embedded-dictionary": "node scripts/check-embedded-dictionary.cjs",
     "build:expanded-dictionary": "python3 scripts/build-expanded-dictionary.py",
