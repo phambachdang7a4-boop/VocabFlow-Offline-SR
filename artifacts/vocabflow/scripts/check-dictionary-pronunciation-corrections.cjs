@@ -40,12 +40,52 @@ database.exec(`
     ipa TEXT NOT NULL,
     region TEXT
   );
-  INSERT INTO words VALUES (1, 'race', 'en'), (2, 'grace', 'en');
+  CREATE UNIQUE INDEX idx_pronunciations_unique
+    ON pronunciations (word_id, ipa, region);
+  INSERT INTO words VALUES
+    (1, 'race', 'en'),
+    (2, 'grace', 'en'),
+    (3, '-th', 'en'),
+    (4, '-n''t', 'en'),
+    (5, '-merous', 'en'),
+    (6, '-trix', 'en'),
+    (7, '-logy', 'en'),
+    (8, '4x4', 'en'),
+    (9, '''s', 'en'),
+    (10, '8-bit', 'en'),
+    (11, 'a fortiori', 'en'),
+    (12, 'abandoner', 'en'),
+    (13, '85th', 'en'),
+    (14, '90th', 'en');
   INSERT INTO pronunciations VALUES
     (1, 1, '/reɪs/', 'UK'),
     (2, 1, '/ɹˈeɪs/', 'UK'),
     (3, 1, '/ˈɹeɪs/', 'US'),
-    (4, 2, '/ɹˈeɪs/', 'UK');
+    (4, 2, '/ɹˈeɪs/', 'UK'),
+    (5, 3, '/tˌiːˈeɪtʃ/', 'UK'),
+    (6, 3, '/tˌiːˈeɪtʃ/', 'US'),
+    (7, 4, '/ˈɛnt/', 'UK'),
+    (8, 4, '/ˈɛnt/', 'US'),
+    (9, 5, '/-mərəs/', 'UK'),
+    (10, 5, '/mˈɛɹəs/', 'US'),
+    (11, 6, '/-trɪks/', 'UK'),
+    (12, 6, '/tɹˈɪks/', 'US'),
+    (13, 7, '/lˈɒɡi/', 'UK'),
+    (14, 7, '/lˈɔɡi/', 'US'),
+    (15, 8, '/fˈɔːɹ ˈɛks fˈɔː/', 'UK'),
+    (16, 8, '/fˈoːɹ ˈɛks fˈoːɹ/', 'US'),
+    (17, 9, '/ˈɛs/', 'UK'),
+    (18, 9, '/ˈɛs/', 'US'),
+    (19, 10, '/ˈeɪtbˈɪt/', 'UK'),
+    (20, 10, '/ˈeɪtbˈɪt/', 'US'),
+    (21, 11, '/ɐ fˈɔːtiəɹi/', 'UK'),
+    (22, 11, '/ɐ fˈɔːɹɾɪɹi/', 'US'),
+    (23, 12, '/ɐbˈandəʊnə/', 'UK'),
+    (24, 12, '/ɐbˈændoʊnɚ/', 'US'),
+    (25, 13, '/ˈeɪti fˈɪfθ/', 'UK'),
+    (26, 13, '/ˈeɪɾi fˈɪfθ/', 'US'),
+    (27, 14, '/nˈaɪntiəθ/', 'UK'),
+    (28, 14, '/nˈaɪntiəθ/', 'US');
 `);
 const db = {
   withTransactionAsync: async (callback) => {
@@ -90,7 +130,97 @@ const db = {
     domain.DICTIONARY_PRONUNCIATION_CORRECTIONS[0].keepIpa,
     "/reɪs/",
   );
+  const expectedIpa = new Map([
+    ["-th", "/-θ/"],
+    ["-n't", "/(ə)nt/"],
+    ["-merous", "/-məɹəs/"],
+    ["-trix", "/-tɹɪks/"],
+    ["-logy", "/-lə.d͡ʒi/"],
+    ["4x4", "/ˌfɔː(ɹ)baɪˈfɔː(ɹ)/"],
+    ["8-bit", "/ˌeɪtˈbɪt/"],
+  ]);
+  for (const [wordId, term, ipa] of [
+    [3, "-th", "/-θ/"],
+    [4, "-n't", "/(ə)nt/"],
+    [5, "-merous", "/-məɹəs/"],
+    [6, "-trix", "/-tɹɪks/"],
+    [7, "-logy", "/-lə.d͡ʒi/"],
+    [8, "4x4", "/ˌfɔː(ɹ)baɪˈfɔː(ɹ)/"],
+    [10, "8-bit", "/ˌeɪtˈbɪt/"],
+  ]) {
+    const rows = database
+      .prepare(
+        `SELECT ipa, region FROM pronunciations
+         WHERE word_id = ? ORDER BY region`,
+      )
+      .all(wordId)
+      .map((row) => ({ ipa: row.ipa, region: row.region }));
+    assert.deepEqual(rows, [
+      { ipa, region: "UK" },
+      { ipa, region: "US" },
+    ]);
+    assert.equal(expectedIpa.get(term), ipa);
+  }
+  for (const [wordId, term, byRegion] of [
+    [11, "a fortiori", { UK: "/ˌeɪ ˌfɔːtiˈɔːɹaɪ/", US: "/ˌeɪ ˌfoɹʃiˈoɹˌaɪ/" }],
+    [12, "abandoner", { UK: "/əˈbændənə/", US: "/əˈbændənɚ/" }],
+    [13, "85th", { UK: "/ˌeɪti ˈfɪfθ/", US: "/ˌeɪti ˈfɪfθ/" }],
+    [14, "90th", { UK: "/ˈnaɪntiəθ/", US: "/ˈnaɪntiəθ/" }],
+  ]) {
+    const rows = database
+      .prepare(
+        `SELECT ipa, region FROM pronunciations
+         WHERE word_id = ? ORDER BY region`,
+      )
+      .all(wordId);
+    assert.deepEqual(
+      Object.fromEntries(rows.map((row) => [row.region, row.ipa])),
+      byRegion,
+    );
+    assert.equal(
+      domain.DICTIONARY_PRONUNCIATION_CORRECTIONS.filter(
+        (entry) => entry.session === 2 && entry.term === term,
+      ).length,
+      2,
+    );
+  }
+  const cliticIpa = database
+    .prepare(
+      `SELECT ipa, region FROM pronunciations
+       WHERE word_id = 9 ORDER BY region, ipa`,
+    )
+    .all();
+  assert.deepEqual(
+    cliticIpa
+      .filter((row) => row.region === "UK")
+      .map((row) => row.ipa)
+      .sort(),
+    ["/s/", "/ɪz/", "/z/"].sort(),
+  );
+  assert.deepEqual(
+    cliticIpa
+      .filter((row) => row.region === "US")
+      .map((row) => row.ipa)
+      .sort(),
+    ["/s/", "/ɪz/", "/əz/", "/z/"].sort(),
+  );
+  const ipaCorrectionRows =
+    domain.DICTIONARY_PRONUNCIATION_CORRECTIONS.filter(
+      (entry) => "addIpa" in entry,
+    );
+  assert.equal(
+    ipaCorrectionRows.filter((entry) => entry.session !== 2).length,
+    19,
+  );
+  assert.equal(
+    ipaCorrectionRows.filter((entry) => entry.session === 2).length,
+    10,
+  );
+  assert.ok(
+    ipaCorrectionRows
+      .every((entry) => entry.sourceUrl.startsWith("https://")),
+  );
   console.log(
-    "PASS: duplicate UK IPA is removed once, while the verified UK and US pronunciations remain.",
+    "PASS: verified IPA replacements are added once, source-guarded pronunciations remain, and unrelated headwords are untouched.",
   );
 })().finally(() => database.close());

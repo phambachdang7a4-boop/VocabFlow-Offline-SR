@@ -1,0 +1,598 @@
+{
+  "session": 2,
+  "status": "in_progress",
+  "sourceSha256": "d929267024136f760194a707c55b1637ff3f20d055b7ca97e8125638c2dbc5d8",
+  "termRange": {
+    "first": "8-bit",
+    "last": "abase"
+  },
+  "termCount": 201,
+  "fieldReview": {
+    "definitions": {
+      "totalSenses": 295,
+      "termsCrossCheckedWithWiktionaryDirect": 19,
+      "termsCrossCheckedWithWikipedia": 1,
+      "termsCrossCheckedWithJPL": 1,
+      "termsNotYetIndependentlyReviewed": 181,
+      "correctedSenses": 14,
+      "state": "partial"
+    },
+    "examples": {
+      "totalExistingExamples": 213,
+      "correctedExamples": 13,
+      "addedExamples": 7,
+      "reviewedAndRetained": 1,
+      "examplesRemainingToReview": 199,
+      "totalExamplesAfterOverlay": 220,
+      "state": "13 examples corrected, 7 added for entries without examples, and 1 checked and retained; other existing examples are not yet individually reviewed"
+    },
+    "pronunciations": {
+      "totalRegionalRecords": 409,
+      "correctedRecords": 10,
+      "newPronunciationRows": 10,
+      "resultingRegionalRecords": 409,
+      "state": "Ten UK/US records for 8-bit, a fortiori, abandoner, 85th, and 90th were corrected from verified pronunciation sources; remaining IPA rows still need source checks."
+    }
+  },
+  "sourceChecks": [
+    {
+      "term": "8-bit",
+      "source": "https://en.wiktionary.org/wiki/8-bit",
+      "finding": "Confirms the computing sense and /ˌeɪtˈbɪt/ pronunciation."
+    },
+    {
+      "term": "8-bit color depth",
+      "source": "https://en.wikipedia.org/wiki/Color_depth",
+      "finding": "An 8-bit indexed pixel can represent up to 256 palette values."
+    },
+    {
+      "term": "a bit",
+      "source": "https://en.wiktionary.org/wiki/a_bit",
+      "finding": "Confirms the informal degree-adverb sense; the stored example did not show that use."
+    },
+    {
+      "term": "a fortiori",
+      "source": "https://en.wiktionary.org/wiki/a_fortiori",
+      "finding": "Confirms adjective and adverb uses in logic and rhetoric, with RP and General American IPA variants."
+    },
+    {
+      "term": "A-bomb",
+      "source": "https://en.wiktionary.org/wiki/A-bomb",
+      "finding": "Confirms the abbreviation of atomic bomb."
+    },
+    {
+      "term": "aard-wolf",
+      "source": "https://en.wiktionary.org/wiki/aard-wolf",
+      "finding": "Confirms that the hyphenated form is an archaic form of aardwolf."
+    },
+    {
+      "term": "aardwolf",
+      "source": "https://en.wiktionary.org/wiki/aardwolf",
+      "finding": "Identifies the animal as a termite-eating relative of hyenas native to southern and eastern Africa."
+    },
+    {
+      "term": "abacist",
+      "source": "https://en.wiktionary.org/wiki/abacist",
+      "finding": "Means a person who uses an abacus to calculate accounts."
+    },
+    {
+      "term": "abandon",
+      "source": "https://en.wiktionary.org/wiki/abandon",
+      "finding": "Supports the corrected give-up, relinquish, and yield senses."
+    },
+    {
+      "term": "abandoner",
+      "source": "https://en.wiktionary.org/wiki/abandoner",
+      "finding": "Means a person who abandons someone or something; confirms RP /əˈbændənə/ and General American /əˈbændənɚ/."
+    },
+    {
+      "term": "abarticular",
+      "source": "https://en.wiktionary.org/wiki/abarticular",
+      "finding": "Medical adjective meaning away from or not pertaining to joints."
+    },
+    {
+      "term": "a-road",
+      "source": "https://en.wiktionary.org/wiki/A_road",
+      "finding": "British category for major roads, many of which are dual carriageways between cities."
+    },
+    {
+      "term": "a-",
+      "source": "https://en.wiktionary.org/wiki/a-",
+      "finding": "Prefix senses were inspected; the large multi-sense headword still needs a separate full review."
+    },
+    {
+      "term": "a-plenty",
+      "source": "https://en.wiktionary.org/wiki/a-plenty",
+      "finding": "Confirms it is an alternative form of aplenty; no correction was needed."
+    },
+    {
+      "term": "80th",
+      "source": "https://en.wiktionary.org/wiki/80th",
+      "additionalSource": "https://en.wiktionary.org/wiki/eightieth",
+      "finding": "Confirms the ordinal form; its UK/US records agree with the base ordinal's pronunciation."
+    },
+    {
+      "term": "85th",
+      "source": "https://en.wiktionary.org/wiki/85th",
+      "additionalSource": "https://en.wiktionary.org/wiki/eighty-fifth",
+      "finding": "Confirms the ordinal sense and stress pattern; the stored UK/US stress marks did not match."
+    },
+    {
+      "term": "8th",
+      "source": "https://en.wiktionary.org/wiki/8th",
+      "finding": "Confirms it is an abbreviation of eighth and records /eɪtθ/ with an additional General American variant /eɪθ/."
+    },
+    {
+      "term": "8vo",
+      "source": "https://en.wiktionary.org/wiki/8vo",
+      "additionalSource": "https://en.wiktionary.org/wiki/octavo",
+      "finding": "Confirms 8vo as a paper/book-size abbreviation for octavo, with a sheet folded three times into eight leaves."
+    },
+    {
+      "term": "9-to-5",
+      "source": "https://en.wiktionary.org/wiki/9-to-5",
+      "additionalSource": "https://en.wiktionary.org/wiki/nine_to_five",
+      "finding": "Confirms the working-hours period, the corresponding job sense, and that it does not inherently mean every job is full-time."
+    },
+    {
+      "term": "90th",
+      "source": "https://en.wiktionary.org/wiki/90th",
+      "additionalSource": "https://en.wiktionary.org/wiki/ninetieth",
+      "finding": "Confirms the ordinal sense and base-word stress pattern."
+    },
+    {
+      "term": "90377 Sedna",
+      "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=90377",
+      "finding": "JPL identifies it as a trans-Neptunian object 90377 Sedna (2003 VB12), with semimajor axis about 543.7 AU."
+    },
+    {
+      "term": "880 yards conversion",
+      "source": "https://en.wiktionary.org/wiki/mile",
+      "finding": "The international mile is 1,760 yards, so 880 yards is exactly half a mile."
+    },
+    {
+      "term": "8-membered and 9-membered",
+      "source": "https://en.wiktionary.org/wiki/membered",
+      "finding": "The chemistry use means having a specified number of members; exact compound pages were unavailable, so their entries remain unchanged and pending a direct chemistry-source check."
+    }
+  ],
+  "pronunciationCorrections": [
+    {
+      "term": "8-bit",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/ˈeɪtbˈɪt/",
+        "US": "/ˈeɪtbˈɪt/"
+      },
+      "newIpa": {
+        "UK": "/ˌeɪtˈbɪt/",
+        "US": "/ˌeɪtˈbɪt/"
+      },
+      "source": "https://en.wiktionary.org/wiki/8-bit",
+      "reason": "The source marks secondary stress on “eight” and primary stress on “bit”."
+    },
+    {
+      "term": "a fortiori",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/ɐ fˈɔːtiəɹi/",
+        "US": "/ɐ fˈɔːɹɾɪɹi/"
+      },
+      "newIpa": {
+        "UK": "/ˌeɪ ˌfɔːtiˈɔːɹaɪ/",
+        "US": "/ˌeɪ ˌfoɹʃiˈoɹˌaɪ/"
+      },
+      "source": "https://en.wiktionary.org/wiki/a_fortiori",
+      "reason": "The linked entry provides distinct RP and General American variants."
+    },
+    {
+      "term": "abandoner",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/ɐbˈandəʊnə/",
+        "US": "/ɐbˈændoʊnɚ/"
+      },
+      "newIpa": {
+        "UK": "/əˈbændənə/",
+        "US": "/əˈbændənɚ/"
+      },
+      "source": "https://en.wiktionary.org/wiki/abandoner",
+      "reason": "The linked entry labels the replacements RP and General American."
+    },
+    {
+      "term": "85th",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/ˈeɪti fˈɪfθ/",
+        "US": "/ˈeɪɾi fˈɪfθ/"
+      },
+      "newIpa": {
+        "UK": "/ˌeɪti ˈfɪfθ/",
+        "US": "/ˌeɪti ˈfɪfθ/"
+      },
+      "source": "https://en.wiktionary.org/wiki/eighty-fifth",
+      "reason": "The source shows secondary stress on eighty and primary stress on fifth."
+    },
+    {
+      "term": "90th",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/nˈaɪntiəθ/",
+        "US": "/nˈaɪntiəθ/"
+      },
+      "newIpa": {
+        "UK": "/ˈnaɪntiəθ/",
+        "US": "/ˈnaɪntiəθ/"
+      },
+      "source": "https://en.wiktionary.org/wiki/ninetieth",
+      "reason": "The source places primary stress before the initial syllable."
+    }
+  ],
+  "pendingComplexEntries": [
+    {
+      "term": "a",
+      "wordId": 240189,
+      "senseCount": 35,
+      "exampleCount": 35,
+      "reason": "The entry combines article, letter, abbreviation, and historical senses with several questionable translations and examples. Review these sense-by-sense rather than applying a broad rewrite."
+    }
+  ],
+  "pendingSourceReview": [
+    {
+      "term": "8-membered",
+      "wordId": 375252,
+      "reason": "The definition is plausible, but an exact chemistry source for the ring-member count and an IPA source were not available; no change was made."
+    },
+    {
+      "term": "9-membered",
+      "wordId": 375258,
+      "reason": "The definition is plausible, but an exact chemistry source for the ring-member count and an IPA source were not available; no change was made."
+    },
+    {
+      "term": "880 yards",
+      "wordId": 375255,
+      "reason": "The half-mile conversion was verified; the phrase-level UK/US IPA still needs a direct pronunciation source."
+    },
+    {
+      "term": "8vo",
+      "wordId": 375257,
+      "reason": "The octavo meaning was verified, but the spoken abbreviation's IPA was not."
+    },
+    {
+      "term": "9-to-5",
+      "wordId": 373490,
+      "reason": "The meaning and existing example were reviewed; phrase-level UK/US IPA was not verified."
+    },
+    {
+      "term": "90377 sedna",
+      "wordId": 375259,
+      "reason": "JPL verified the object and orbit; pronunciation of the full numeral-plus-name headword remains unchecked."
+    }
+  ],
+  "changedTerms": [
+    {
+      "term": "8-bit",
+      "wordId": 64265,
+      "wordDefinitionIds": [137235, 137236],
+      "changedFields": ["definitions", "examples"],
+      "changes": [
+        {
+          "wordDefinitionId": 137235,
+          "oldDefinition": "Dùng để mô tả cấp độ thiết kế của CPU như là trong các kiểu cũ của hãng IBM kiểu thiết kế Micro Channel Architechture dùng 32-bit cho bus dữ liệu, với 8-bit hay 16-bit các đường dữ liệu. Các máy mới ngày nay không còn dùng kênh 8-bit mà là 64-bit. Các chíp hỗ trợ 8-bit nay có thể còn dùng trong các thiết bị điện tử cỡ nhỏ hay trong các phòng thí nghiệm.",
+          "newDefinition": "Trong điện toán, chỉ dữ liệu hoặc số nguyên rộng 8 bit (1 byte); cũng dùng để mô tả kiến trúc máy tính 8-bit.",
+          "oldExample": "Her answer seemed 8-bit to me.",
+          "newExample": "The file stores each value as an 8-bit integer."
+        },
+        {
+          "wordDefinitionId": 137236,
+          "oldDefinition": "Đối với các bộ điều hợp hình, độ rộng của đường dừ liệu cũng thường xác định số lượng tối đa các màu mà bộ điều hợp này có thể hiển thị. Một bộ điều hợp hình (video adapter) 8-bit chỉ hiển thị được 2⁸ = 256 màu. Hầu hết các bộ điều hợp hình ngày nay đều hỗ trợ ít nhất là 24-bit màu ứng với 16 triệu màu khác nhau.",
+          "newDefinition": "Trong đồ họa, độ sâu màu 8 bit trên mỗi điểm ảnh có thể biểu diễn tối đa 256 giá trị màu.",
+          "oldExample": "The 8-bit option was chosen.",
+          "newExample": "The game uses 8-bit graphics with a limited color palette."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/8-bit",
+      "additionalSource": "https://en.wikipedia.org/wiki/Color_depth",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "a bit",
+      "wordId": 278762,
+      "wordDefinitionIds": [518387],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "She answered a bit and smiled.",
+          "newExample": "The soup was a bit too salty."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/a_bit",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "a fortiori",
+      "wordId": 276606,
+      "wordDefinitionIds": [513861, 513862],
+      "changedFields": ["definitions", "examples", "partOfSpeech"],
+      "changes": [
+        {
+          "wordDefinitionId": 513861,
+          "oldDefinition": "Huống hồ, huống là.",
+          "newDefinition": "Trong lập luận, chỉ kết luận càng có cơ sở hơn khi tiền đề đã được chấp nhận.",
+          "oldExample": "His voice stayed a fortiori all night.",
+          "newExample": "The lawyer offered an a fortiori argument for extending the protection.",
+          "oldPartOfSpeech": "A",
+          "newPartOfSpeech": "A"
+        },
+        {
+          "wordDefinitionId": 513862,
+          "oldDefinition": "Lại càng.",
+          "newDefinition": "Càng có lý do hơn; huống hồ (dùng để suy ra điều còn đúng hơn từ một tiền đề đã có).",
+          "oldExample": "His voice stayed a fortiori all night.",
+          "newExample": "If she cannot lift ten kilograms, a fortiori she cannot lift twenty.",
+          "oldPartOfSpeech": "A",
+          "newPartOfSpeech": "D"
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/a_fortiori",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "a-bomb",
+      "wordId": 146501,
+      "wordDefinitionIds": [311771],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "She saw the a-bomb yesterday.",
+          "newExample": "The documentary described the destructive power of an A-bomb."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/A-bomb",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "aard-wolf",
+      "wordId": 192640,
+      "wordDefinitionIds": [388508],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Chó sói đất (Nam Phi).",
+          "newDefinition": "Dạng cổ của “aardwolf”, loài thú ăn mối thuộc họ linh cẩu ở miền nam châu Phi.",
+          "oldExample": "The hard-wolf searched quietly for insects.",
+          "newExample": "The aard-wolf searched the grassland for termites after dark."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/aard-wolf",
+      "additionalSource": "https://en.wiktionary.org/wiki/aardwolf",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "abacist",
+      "wordId": 160619,
+      "wordDefinitionIds": [343409],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Người gãy bàn phím.",
+          "newDefinition": "Người sử dụng bàn tính để tính toán; người tính sổ bằng bàn tính.",
+          "oldExample": "An abacist keeps careful records for the shop.",
+          "newExample": "The abacist used an abacus to calculate the total."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/abacist",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "abandon",
+      "wordId": 90280,
+      "wordDefinitionIds": [195238, 195239],
+      "changedFields": ["definitions", "examples"],
+      "changes": [
+        {
+          "wordDefinitionId": 195238,
+          "oldDefinition": "Bộm (nhiếp ảnh)",
+          "newDefinition": "Từ bỏ hoặc nhượng quyền kiểm soát; buông xuôi hoặc phó mặc bản thân cho cảm xúc.",
+          "oldExample": "They abandon the old plan at dawn.",
+          "newExample": "She abandoned herself to grief after the loss."
+        },
+        {
+          "wordDefinitionId": 195239,
+          "oldDefinition": "từ bỏ; bỏ rơi, ruồng bỏ.",
+          "newDefinition": "Dừng theo đuổi, thực hành hoặc duy trì điều gì; từ bỏ.",
+          "oldExample": "Do not abandon your dreams of success.",
+          "newExample": "They abandoned the old plan after reviewing the risks."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/abandon",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "abandoner",
+      "wordId": 155909,
+      "wordDefinitionIds": [334316],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Người rút đơn.",
+          "newDefinition": "Người từ bỏ hoặc bỏ mặc ai đó hay điều gì.",
+          "oldExample": "The abandoner left the claim after new evidence appeared.",
+          "newExample": "The abandoner left the project before it was finished."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/abandoner",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "abarticular",
+      "wordId": 160636,
+      "wordDefinitionIds": [343430],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Học ngoài khớp; trật khớp.",
+          "newDefinition": "Không thuộc về hoặc không liên quan đến khớp.",
+          "oldExample": "The fall left him with an abarticular pain.",
+          "newExample": "The report described the tissue as abarticular, not part of the joint."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/abarticular",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "a-road",
+      "wordId": 192638,
+      "wordDefinitionIds": [388506],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Đường lớn, không quan trọng bằng xa lộ, nhưng rộng và thẳng hơn đường loại B.",
+          "newDefinition": "Ở Anh, một trong các tuyến đường chính; nhiều tuyến là đường đôi nối các thành phố.",
+          "oldExample": "We took the a-road to the next town.",
+          "newExample": "We took the A-road to the next town."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/A_road",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "80th",
+      "wordId": 375253,
+      "wordDefinitionIds": [639858],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "số thứ tự tám mươi trong thứ tự đếm",
+          "newDefinition": "Vị trí thứ tự 80; chỉ người hoặc vật đứng ở vị trí thứ tám mươi.",
+          "oldExample": null,
+          "newExample": "It was the 80th anniversary of the club."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/80th",
+      "additionalSource": "https://en.wiktionary.org/wiki/eightieth",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "85th",
+      "wordId": 375254,
+      "wordDefinitionIds": [639859],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "số thứ tự tám mươi lăm trong thứ tự đếm",
+          "newDefinition": "Vị trí thứ tự 85; chỉ người hoặc vật đứng ở vị trí thứ tám mươi lăm.",
+          "oldExample": null,
+          "newExample": "The runner finished in 85th place."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/85th",
+      "additionalSource": "https://en.wiktionary.org/wiki/eighty-fifth",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "880 yards",
+      "wordId": 375255,
+      "wordDefinitionIds": [639860],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "đơn vị độ dài bằng nửa dặm",
+          "newDefinition": "Khoảng cách 880 yard, tương đương nửa dặm.",
+          "oldExample": null,
+          "newExample": "The race covered 880 yards, or half a mile."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/mile",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "8th",
+      "wordId": 375256,
+      "wordDefinitionIds": [639861],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "đứng sau thứ bảy và ngay trước thứ chín",
+          "newDefinition": "Vị trí thứ tự thứ tám; đứng sau thứ bảy và trước thứ chín.",
+          "oldExample": null,
+          "newExample": "Their office is on the 8th floor."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/8th",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "8vo",
+      "wordId": 375257,
+      "wordDefinitionIds": [639862],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "khổ sách có các trang được tạo ra bằng cách gấp một tờ giấy ba lần để thành tám lá",
+          "newDefinition": "Khổ octavo (viết tắt 8vo): tờ giấy được gấp ba lần thành tám lá (16 trang), hoặc quyển sách in theo khổ ấy.",
+          "oldExample": null,
+          "newExample": "The library catalog lists the book as 8vo."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/8vo",
+      "additionalSource": "https://en.wiktionary.org/wiki/octavo",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "9-to-5",
+      "wordId": 373490,
+      "wordDefinitionIds": [638067],
+      "changedFields": ["definition"],
+      "changes": [
+        {
+          "oldDefinition": "Giờ làm việc hành chính; công việc toàn thời gian (thường từ 9 giờ sáng đến 5 giờ chiều).",
+          "newDefinition": "Giờ làm việc điển hình từ 9 giờ sáng đến 5 giờ chiều; cũng chỉ công việc theo khung giờ đó.",
+          "example": "I’m tired of the 9-to-5 grind and want a more flexible schedule.",
+          "exampleReview": "retained"
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/9-to-5",
+      "additionalSource": "https://en.wiktionary.org/wiki/nine_to_five",
+      "exampleProvenance": "retained"
+    },
+    {
+      "term": "90377 sedna",
+      "wordId": 375259,
+      "wordDefinitionIds": [639864],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "một tiểu hành tinh bằng đá và băng, có kích thước khoảng ba phần tư Sao Diêm Vương, được phát hiện năm 2003; vật thể xa Mặt Trời nhất được biết là quay quanh Mặt Trời",
+          "newDefinition": "Thiên thể ngoài Sao Hải Vương (90377 Sedna; định danh 2003 VB12) có quỹ đạo rất lệch tâm, với bán trục lớn khoảng 544 đơn vị thiên văn.",
+          "oldExample": null,
+          "newExample": "JPL lists 90377 Sedna as a trans-Neptunian object."
+        }
+      ],
+      "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=90377",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "90th",
+      "wordId": 375260,
+      "wordDefinitionIds": [639865],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "số thứ tự chín mươi trong thứ tự đếm",
+          "newDefinition": "Vị trí thứ tự 90; chỉ người hoặc vật đứng ở vị trí thứ chín mươi.",
+          "oldExample": null,
+          "newExample": "Their team celebrated its 90th anniversary."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/90th",
+      "additionalSource": "https://en.wiktionary.org/wiki/ninetieth",
+      "exampleProvenance": "newly authored"
+    }
+  ],
+  "limitations": [
+    "This report is still partial: 20 of the 201 session terms have recorded direct independent source checks.",
+    "The entry “a” alone has 35 linked senses and examples and needs separate sense-by-sense review; no broad rewrite was applied.",
+    "The original SQLite dictionary asset remains unchanged; all content edits use versioned local overlays."
+  ]
+}

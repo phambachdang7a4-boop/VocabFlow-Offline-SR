@@ -8,6 +8,10 @@ export async function applyDictionaryReviewedCorrections(
 ): Promise<void> {
   await db.withTransactionAsync(async () => {
     for (const correction of DICTIONARY_REVIEWED_CORRECTIONS) {
+      const correctedPos =
+        "correctedPos" in correction
+          ? correction.correctedPos
+          : correction.originalPos;
       const current = await db.getFirstAsync<{
         term: string;
         definitionId: number;
@@ -35,7 +39,9 @@ export async function applyDictionaryReviewedCorrections(
       }
       if (
         current.definition === correction.correctedDefinition &&
-        current.example === correction.correctedExample
+        current.example === correction.correctedExample &&
+        current.pos === correctedPos &&
+        current.subPos === correction.originalSubPos
       ) {
         continue;
       }
@@ -55,7 +61,7 @@ export async function applyDictionaryReviewedCorrections(
          WHERE definition = ? AND pos IS ? AND sub_pos IS ?
          LIMIT 1`,
         correction.correctedDefinition,
-        correction.originalPos,
+        correctedPos,
         correction.originalSubPos,
       );
       if (!correctedDefinition) {
@@ -63,7 +69,7 @@ export async function applyDictionaryReviewedCorrections(
           `INSERT INTO definitions (definition, pos, sub_pos, definition_lang)
            VALUES (?, ?, ?, 'vi')`,
           correction.correctedDefinition,
-          correction.originalPos,
+          correctedPos,
           correction.originalSubPos,
         );
         correctedDefinition = { id: inserted.lastInsertRowId };
@@ -72,7 +78,7 @@ export async function applyDictionaryReviewedCorrections(
       const update = await db.runAsync(
         `UPDATE word_definitions
          SET definition_id = ?, example = ?
-         WHERE id = ? AND word_id = ? AND definition_id = ? AND example = ?`,
+         WHERE id = ? AND word_id = ? AND definition_id = ? AND example IS ?`,
         correctedDefinition.id,
         correction.correctedExample,
         correction.wordDefinitionId,

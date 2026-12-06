@@ -13,18 +13,25 @@
       "termsComparedWithOpenEnglishWordNet": 179,
       "termsWithoutThatIndependentGloss": 22,
       "termsCrossCheckedWithWiktionaryMirror": 7,
-      "termsStillWithoutIndependentGloss": 15,
-      "correctedSenses": 19,
+      "termsCrossCheckedWithWiktionaryDirect": 10,
+      "termsCrossCheckedWithWikipedia": 2,
+      "termsStillWithoutIndependentGloss": 3,
+      "correctedSenses": 25,
       "state": "partial"
     },
     "examples": {
       "totalExistingExamples": 39,
-      "correctedExamples": 27,
-      "state": "reviewed for sense fit; unsupported source examples replaced with original examples"
+      "correctedExamples": 30,
+      "remainingExamples": 9,
+      "retainedAfterSenseReview": 4,
+      "pendingSourceReview": 5,
+      "state": "30 examples rewritten; 9 retained for now, with -li and -ussi still pending source review"
     },
     "pronunciations": {
       "totalRegionalRecords": 402,
-      "correctedRecords": 0,
+      "correctedRecords": 14,
+      "newPronunciationRows": 19,
+      "resultingRegionalRecords": 407,
       "sourceBreakdown": {
         "us": {
           "espeak-ng": 199,
@@ -36,7 +43,7 @@
           "base": 13
         }
       },
-      "state": "source outputs reproduced; phonetic suitability review pending"
+      "state": "14 original regional IPA records replaced from Wiktionary; 19 pronunciation rows now cover seven terms"
     }
   },
   "pronunciationSourceReproduction": {
@@ -64,6 +71,182 @@
       "sourceIpa": "/ʌn/",
       "source": "https://en.wiktionary.org/wiki/'un",
       "result": "Matches stored US/UK segments; only stress notation differs."
+    },
+    {
+      "term": "'twill",
+      "sourceIpa": "/twɪl/",
+      "source": "https://en.wiktionary.org/wiki/%27twill",
+      "result": "Stored UK segments match; US differs only in stress notation."
+    },
+    {
+      "term": "-ology",
+      "sourceIpa": ["UK /ˈɒləd͡ʒi/", "US /ˈɑləd͡ʒi/"],
+      "source": "https://en.wiktionary.org/wiki/-ology",
+      "result": "Stored US/UK segments match; no correction made."
+    }
+  ],
+  "pronunciationCorrections": [
+    {
+      "term": "-th",
+      "regions": ["UK", "US"],
+      "oldIpa": "/tˌiːˈeɪtʃ/",
+      "newIpa": "/-θ/",
+      "source": "https://en.wiktionary.org/wiki/-th",
+      "reason": "The source lists the suffix phoneme, not the spoken letter names “T H”."
+    },
+    {
+      "term": "-n't",
+      "regions": ["UK", "US"],
+      "oldIpa": "/ˈɛnt/",
+      "newIpa": "/(ə)nt/",
+      "source": "https://en.wiktionary.org/wiki/-%27nt",
+      "reason": "The source gives the unstressed suffix pronunciation."
+    },
+    {
+      "term": "-merous",
+      "regions": ["UK", "US"],
+      "oldIpa": ["UK /-mərəs/", "US /mˈɛɹəs/"],
+      "newIpa": "/-məɹəs/",
+      "source": "https://en.wiktionary.org/wiki/-merous",
+      "reason": "The linked entry gives RP and US pronunciations."
+    },
+    {
+      "term": "-trix",
+      "regions": ["UK", "US"],
+      "oldIpa": ["UK /-trɪks/", "US /tɹˈɪks/"],
+      "newIpa": "/-tɹɪks/",
+      "source": "https://en.wiktionary.org/wiki/-trix",
+      "reason": "The linked entry gives RP and General American pronunciations."
+    },
+    {
+      "term": "-logy",
+      "regions": ["UK", "US"],
+      "oldIpa": ["UK /lˈɒɡi/", "US /lˈɔɡi/"],
+      "newIpa": "/-lə.d͡ʒi/",
+      "source": "https://en.wiktionary.org/wiki/-logy",
+      "reason": "The suffix entry gives /-lə.d͡ʒi/, not the letter-sequence-like stored pronunciations."
+    },
+    {
+      "term": "4x4",
+      "regions": ["UK", "US"],
+      "oldIpa": ["UK /fˈɔːɹ ˈɛks fˈɔː/", "US /fˈoːɹ ˈɛks fˈoːɹ/"],
+      "newIpa": "/ˌfɔː(ɹ)baɪˈfɔː(ɹ)/",
+      "source": "https://en.wiktionary.org/wiki/4x4",
+      "reason": "The automotive entry is pronounced “four by four”, not “four ex four”."
+    },
+    {
+      "term": "'s",
+      "regions": ["UK", "US"],
+      "oldIpa": "/ˈɛs/",
+      "newIpa": {
+        "UK": ["/s/", "/ɪz/", "/z/"],
+        "US": ["/s/", "/ɪz/", "/əz/", "/z/"]
+      },
+      "source": "https://en.wiktionary.org/wiki/%27s",
+      "reason": "The clitic has context-dependent allophones, unlike the spoken letter name “S”."
+    }
+  ],
+  "pendingPronunciationReview": [
+    {
+      "term": "-li",
+      "storedUsUk": "/lˈaɪ/",
+      "concern": "This reads like the letter name “lie”; the entry meanings describe suffix uses matching -ly, while Wiktionary has no English -li suffix entry."
+    },
+    {
+      "term": "-ussi",
+      "storedUsUk": "/ˈʌsi/",
+      "concern": "Wiktionary documents -ussy, not -ussi; do not transfer that pronunciation until the headword spelling is resolved."
+    }
+  ],
+  "pendingHeadwordIdentityReview": [
+    {
+      "term": "'nuther",
+      "source": "https://en.wiktionary.org/wiki/%27nother",
+      "finding": "Wiktionary documents ’nother as a contraction of “another” and an alternative spelling of “nother”, but not the exact ’nuther spelling; left the project headword unchanged."
+    },
+    {
+      "term": "-li",
+      "source": "https://en.wiktionary.org/wiki/-ly",
+      "finding": "The source senses describe adverb/adjective formation, matching -ly; no English suffix entry was found for -li. Likely source spelling issue; headword left unchanged."
+    },
+    {
+      "term": "-ussi",
+      "source": "https://en.wiktionary.org/wiki/-ussy",
+      "finding": "The documented internet-slang suffix is -ussy; the project entry -ussi is not independently confirmed. Likely source spelling issue; headword left unchanged."
+    }
+  ],
+  "remainingExampleReview": [
+    {
+      "term": "'nuther",
+      "wordId": 254661,
+      "wordDefinitionId": 484457,
+      "status": "retained_after_sense_review",
+      "example": "That is a whole 'nuther story for another day.",
+      "reason": "The example demonstrates the informal “a whole other story” usage; the spelling uncertainty is tracked separately."
+    },
+    {
+      "term": "'s",
+      "wordId": 253885,
+      "wordDefinitionId": 483246,
+      "status": "retained_after_sense_review",
+      "example": "The cat bit the dog’s tail and ran.",
+      "reason": "Clearly demonstrates the possessive clitic."
+    },
+    {
+      "term": "'s",
+      "wordId": 253885,
+      "wordDefinitionId": 483247,
+      "status": "retained_after_sense_review",
+      "example": "We’re going to Luigi’s for dinner tonight.",
+      "reason": "Clearly demonstrates a place associated with a named person."
+    },
+    {
+      "term": "'s",
+      "wordId": 253885,
+      "wordDefinitionId": 483248,
+      "status": "retained_after_sense_review",
+      "example": "There are four 3’s in my phone number.",
+      "reason": "Clearly demonstrates pluralizing a numeral."
+    },
+    {
+      "term": "-li",
+      "wordId": 154763,
+      "wordDefinitionId": 332245,
+      "status": "pending_headword_source",
+      "example": "The suffix -li makes an adverb.",
+      "reason": "Do not author a replacement until the likely -li/-ly headword mismatch is resolved."
+    },
+    {
+      "term": "-li",
+      "wordId": 154763,
+      "wordDefinitionId": 332246,
+      "status": "pending_headword_source",
+      "example": "The suffix -li forms descriptive adjectives.",
+      "reason": "Do not author a replacement until the likely -li/-ly headword mismatch is resolved."
+    },
+    {
+      "term": "-ussi",
+      "wordId": 369768,
+      "wordDefinitionId": 632324,
+      "status": "pending_headword_source",
+      "example": "The suffix -ussi changes many words.",
+      "reason": "The headword may be -ussy; do not attach examples from a different spelling."
+    },
+    {
+      "term": "-ussi",
+      "wordId": 369768,
+      "wordDefinitionId": 632325,
+      "status": "pending_headword_source",
+      "example": "The suffix -ussi changes many words.",
+      "reason": "The headword may be -ussy; do not attach examples from a different spelling."
+    },
+    {
+      "term": "-ussi",
+      "wordId": 369768,
+      "wordDefinitionId": 632326,
+      "status": "pending_headword_source",
+      "example": "The suffix -ussi changes many words.",
+      "reason": "The headword may be -ussy; do not attach examples from a different spelling."
     }
   ],
   "changedTerms": [
@@ -144,7 +327,7 @@
           "newExample": "I hope 'twill be sunny tomorrow."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/%27twill",
       "exampleProvenance": "newly authored"
     },
     {
@@ -155,12 +338,12 @@
       "changes": [
         {
           "oldDefinition": "Sự quá trình, thái độ, tình trạng, sản phẩm, kết quả, nơi.",
-          "newDefinition": "Hậu tố tạo danh từ chỉ hành động, quá trình, thái độ, trạng thái, kết quả hoặc sản phẩm; một số từ còn chỉ nơi chốn.",
+          "newDefinition": "Hậu tố gắn vào động từ để tạo danh từ chỉ hành động hoặc kết quả của hành động đó.",
           "oldExample": "The suffix -ment changes many words.",
           "newExample": "Their agreement ended the argument."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/-ment",
       "exampleProvenance": "newly authored"
     },
     {
@@ -176,62 +359,96 @@
           "newExample": "She didn't notice the sign."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/-%27nt",
       "exampleProvenance": "newly authored"
     },
     {
       "term": "-ology",
       "wordId": 173793,
-      "wordDefinitionIds": [360644],
-      "changedFields": ["example"],
+      "wordDefinitionIds": [360643, 360644],
+      "changedFields": ["definition", "examples"],
       "changes": [
         {
+          "wordDefinitionId": 360643,
+          "oldExample": "The entry -ology points to -logy.",
+          "newExample": "Zoology is the study of animals."
+        },
+        {
+          "wordDefinitionId": 360644,
+          "oldDefinition": "Gắn vào từ tiếng Anh thường để tạo ra tên của một môn học (có thể không tồn tại).",
+          "newDefinition": "Hậu tố tạo tên môn học hoặc lĩnh vực nghiên cứu; đôi khi được gắn đùa vào từ thường để tạo tên lĩnh vực không có thật.",
           "oldExample": "The suffix -ology changes many words.",
           "newExample": "Geology is the study of the Earth."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/-ology",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "-logy",
+      "wordId": 173960,
+      "wordDefinitionIds": [360880],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "The suffix -logy denotes a subject.",
+          "newExample": "Biology is the study of living things."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/-logy",
       "exampleProvenance": "newly authored"
     },
     {
       "term": "-th",
       "wordId": 221500,
-      "wordDefinitionIds": [434080],
+      "wordDefinitionIds": [434080, 434083],
       "changedFields": ["definition", "example"],
       "changes": [
         {
           "oldDefinition": "Hình thái ở một số danh từ gốc động từ hay tính từ chỉ:",
-          "newDefinition": "Hậu tố tạo một số danh từ từ tính từ hoặc động từ, chỉ tính chất, trạng thái hoặc kết quả liên quan.",
+      "newDefinition": "Hậu tố nay hầu như không còn tạo từ mới: tạo danh từ chỉ hành động từ động từ hoặc tính chất từ tính từ (grow → growth, wide → width).",
           "oldExample": "The suffix -th changes many words.",
           "newExample": "The width of the river surprised us."
+        },
+        {
+          "wordDefinitionId": 434083,
+          "oldExample": "The -th suffix indicates a specific ordinal position.",
+          "newExample": "Her apartment is on the 5th floor."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/-th",
       "exampleProvenance": "newly authored"
     },
     {
       "term": "16-bit",
       "wordId": 64266,
       "wordDefinitionIds": [137237, 137238, 137239],
-      "changedFields": ["examples"],
+      "changedFields": ["definitions", "examples"],
       "changes": [
         {
           "wordDefinitionId": 137237,
+          "oldDefinition": "Từ kép dùng rộng rãi thường dùng để mô tả cấp độ thiết kế của CPU như là trong các kiểu cũ của hãng IBM kiểu thiết kế Micro Channel Architechture dùng 32-bit cho bus dữ liệu, với 8-bit hay 16-bit các đường dữ liệu. Các máy mới ngày nay không còn dùng kênh 8-bit mà là 64-bit. Các chíp hỗ trợ 8-bit nay có thể còn dùng trong các thiết bị điện tử cỡ nhỏ hay trong các phòng thí nghiệm.",
+          "newDefinition": "Trong kiến trúc máy tính, chỉ đơn vị dữ liệu hoặc địa chỉ rộng 16 bit; bộ xử lý 16-bit có thanh ghi, bus địa chỉ hoặc bus dữ liệu 16 bit.",
           "oldExample": "The 16-bit option was chosen.",
           "newExample": "The processor uses a 16-bit architecture."
         },
         {
           "wordDefinitionId": 137238,
+          "oldDefinition": "Đối với các bộ điều hợp hình, độ rộng của đường dừ liệu cũng thường xác định số lượng tối đa các màu mà bộ điều hợp này có thể hiển thị. Một bộ điều hợp hình (video adapter) 16-bit chỉ hiển thị được 2¹⁶ khoảng 65.000 màu. Hầu hết các bộ điều hợp hình ngày nay đều hỗ trợ ít nhất là 24-bit màu ứng với 16 triệu màu khác nhau.",
+          "newDefinition": "Trong đồ họa, mô tả độ sâu màu 16 bit trên mỗi pixel; có thể biểu diễn 65.536 giá trị màu.",
           "oldExample": "The room felt 16-bit after cleaning.",
           "newExample": "The display supports 16-bit color."
         },
         {
           "wordDefinitionId": 137239,
+          "oldDefinition": "Dùng trong từ kép 16-bit machine là một loại máy vi tính kiểu cũ làm việc trên các nhóm 16 bit một lúc. Mô tả của một máy tính 16-bit có thể dùng để chỉ độ lớn của một từ (word) ứng với 2 byte là 16 bit của bộ vi xử lý hay, thông thường hơn, dùng để chỉ số lượng bit chuyển vận trên bus dữ liệu của máy tính. Các máy Intel có kiến trúc CPU kiểu 8088 làm việc trên các từ với độ lớn 16-bit nhưng chỉ có 8-bit bus dữ liệu.",
+          "newDefinition": "Máy tính dùng vi xử lý 16 bit; tùy kiến trúc, bus dữ liệu có thể không rộng 16 bit.",
           "oldExample": "The room felt 16-bit after cleaning.",
           "newExample": "This 16-bit computer processes data in 16-bit units."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wikipedia.org/wiki/16-bit_computing",
+      "additionalSource": "https://en.wikipedia.org/wiki/Color_depth",
       "exampleProvenance": "newly authored"
     },
     {
@@ -245,27 +462,32 @@
           "newExample": "I prefer a 4x4 for off-road trips."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/4x4",
       "exampleProvenance": "newly authored"
     },
     {
       "term": "64-bit",
       "wordId": 64267,
       "wordDefinitionIds": [137240, 137241],
-      "changedFields": ["examples"],
+      "changedFields": ["definitions", "examples"],
       "changes": [
         {
           "wordDefinitionId": 137240,
+          "oldDefinition": "Dùng để mô tả cấp độ thiết kế của CPU như là trong các kiểu thiết kế mói của hãng Intel kiểu thiết kế Itanium có thể dùng 64-bit cho bus dữ liệu, với 64-bit hay 32-bit các đường dữ liệu. Các chíp hỗ trợ 64-bit thường có thêm kiến trúc song lõi (dual core).",
+          "newDefinition": "Trong kiến trúc máy tính, chỉ dữ liệu hoặc địa chỉ rộng 64 bit, hoặc bộ xử lý có thanh ghi, bus địa chỉ hay bus dữ liệu 64 bit.",
           "oldExample": "The 64-bit option was chosen.",
           "newExample": "The server runs on a 64-bit processor."
         },
         {
           "wordDefinitionId": 137241,
+          "oldDefinition": "Đối với các bộ điều hợp hình, độ rộng của đường dữ liệu cũng thường xác định số lượng tối đa các màu mà bộ điều hợp này có thể hiển thị. Một số bộ điều hợp hình (video adapter) mới có khả năng hỗ trợ 64-bit được chia thành hai nhóm mỗi nhóm hiển thị được 2³² màu.",
           "oldExample": "The 64-bit option was chosen.",
-          "newExample": "The graphics adapter uses a 64-bit data bus."
+          "newDefinition": "Trong đồ họa, mô tả độ sâu màu 64 bit; số bit có thể tính trên mỗi pixel hoặc mỗi kênh, tùy định dạng.",
+          "newExample": "The image uses a 64-bit color format."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wikipedia.org/wiki/64-bit_computing",
+      "additionalSource": "https://en.wikipedia.org/wiki/Color_depth",
       "exampleProvenance": "newly authored"
     },
     {
@@ -402,12 +624,12 @@
       "changes": [
         {
           "oldDefinition": "Hình thái ghép tạo tính từ có nghĩa: có một số bộ phận nhất định.",
-          "newDefinition": "Hậu tố ghép trong tính từ, chỉ cấu tạo có số lượng bộ phận xác định.",
+          "newDefinition": "Hậu tố tạo tính từ chỉ các bộ phận có đặc điểm hoặc số lượng xác định.",
           "oldExample": "The suffix -merous changes many words.",
           "newExample": "A pentamerous flower has parts in groups of five."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/-merous",
       "exampleProvenance": "newly authored"
     },
     {
@@ -418,12 +640,12 @@
       "changes": [
         {
           "oldDefinition": "Nữ.",
-          "newDefinition": "Hậu tố trong một số danh từ chỉ phụ nữ thực hiện một công việc hoặc giữ vai trò tương ứng.",
+          "newDefinition": "Hậu tố đã lỗi thời, thường tạo danh từ chỉ phụ nữ thực hiện một vai trò hoặc công việc.",
           "oldExample": "The -trix ending is used for female titles.",
           "newExample": "The executrix filed the estate documents."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/-trix",
       "exampleProvenance": "newly authored"
     },
     {
@@ -447,14 +669,15 @@
           "newExample": "The shop sign says “apple's,” but that apostrophe is incorrect."
         }
       ],
-      "source": "https://en.wiktionary.org/wiki/'s",
+      "source": "https://en.wiktionary.org/wiki/%27s",
+      "additionalSource": "https://github.com/skypediacode/english-vietnamese-dictionary",
       "exampleProvenance": "newly authored"
     }
   ],
   "limitations": [
     "The review is not complete: 22 terms lack a separate Open English WordNet gloss in this batch.",
-    "The English Wiktionary API rate-limited the batch; IPA outputs match their recorded sources but still need independent phonetic review.",
+    "The initial Wiktionary API request was rate-limited; direct Wiktionary entries were recovered for ten terms. Most pronunciations still need phonetic review.",
     "The original SQLite dictionary asset was not modified; corrections are applied through versioned local overlays.",
-    "Fifteen entries still lack an independently accessible source gloss; several suffix and technical senses need further source review."
+    "Three entries still lack an independently accessible source gloss: “'nuther”, “-li”, and “-ussi”. The exact spelling of “'nuther” is not independently documented; “-li” and “-ussi” remain likely headword spelling issues. Five examples still need source review."
   ]
 }

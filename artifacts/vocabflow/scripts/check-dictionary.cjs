@@ -151,9 +151,16 @@ function adapter(filename, readOnly = false) {
     ),
   );
   const auditSessionOne = auditSessionIndex.sessions[0];
+  const auditSessionTwo = auditSessionIndex.sessions[1];
   const auditSessionReport = JSON.parse(
     readFileSync(
       join(__dirname, "../data/dictionary-audit-reports/session-001.json"),
+      "utf8",
+    ),
+  );
+  const auditSessionTwoReport = JSON.parse(
+    readFileSync(
+      join(__dirname, "../data/dictionary-audit-reports/session-002.json"),
       "utf8",
     ),
   );
@@ -164,20 +171,86 @@ function adapter(filename, readOnly = false) {
   assert.equal(auditSessionReport.status, "in_progress");
   assert.equal(auditSessionReport.sourceSha256, DICTIONARY.sha256);
   assert.equal(auditSessionReport.termCount, auditSessionOne.termCount);
-  assert.equal(auditSessionReport.fieldReview.definitions.correctedSenses, 19);
-  assert.equal(auditSessionReport.fieldReview.examples.correctedExamples, 27);
-  assert.equal(auditSessionReport.fieldReview.pronunciations.correctedRecords, 0);
+  assert.equal(auditSessionTwo.session, 2);
+  assert.equal(auditSessionTwo.termCount, 201);
+  assert.equal(auditSessionTwo.firstTerm, "8-bit");
+  assert.equal(auditSessionTwo.lastTerm, "abase");
+  assert.equal(auditSessionTwoReport.status, "in_progress");
+  assert.equal(auditSessionTwoReport.sourceSha256, DICTIONARY.sha256);
+  assert.equal(auditSessionTwoReport.termCount, auditSessionTwo.termCount);
+  assert.equal(auditSessionTwoReport.fieldReview.definitions.correctedSenses, 14);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.correctedExamples, 13);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.addedExamples, 7);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.reviewedAndRetained, 1);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.examplesRemainingToReview, 199);
+  assert.equal(
+    auditSessionTwoReport.fieldReview.pronunciations.correctedRecords,
+    10,
+  );
+  assert.equal(
+    auditSessionTwoReport.fieldReview.definitions
+      .termsCrossCheckedWithWiktionaryDirect,
+    19,
+  );
+  assert.equal(
+    auditSessionTwoReport.fieldReview.definitions.termsCrossCheckedWithJPL,
+    1,
+  );
+  assert.equal(
+    auditSessionTwoReport.fieldReview.definitions
+      .termsNotYetIndependentlyReviewed,
+    181,
+  );
+  assert.equal(auditSessionReport.fieldReview.definitions.correctedSenses, 25);
+  assert.equal(
+    auditSessionReport.fieldReview.definitions.termsStillWithoutIndependentGloss,
+    3,
+  );
+  assert.equal(auditSessionReport.fieldReview.examples.correctedExamples, 30);
+  assert.equal(auditSessionReport.fieldReview.examples.remainingExamples, 9);
+  assert.equal(auditSessionReport.fieldReview.pronunciations.correctedRecords, 14);
+  assert.equal(
+    auditSessionReport.fieldReview.pronunciations.newPronunciationRows,
+    19,
+  );
+  assert.equal(auditSessionReport.pendingHeadwordIdentityReview.length, 3);
+  assert.equal(auditSessionReport.pendingPronunciationReview.length, 2);
+  assert.equal(
+    auditSessionReport.remainingExampleReview.filter(
+      (entry) => entry.status === "retained_after_sense_review",
+    ).length,
+    4,
+  );
+  assert.equal(
+    auditSessionReport.remainingExampleReview.filter(
+      (entry) => entry.status === "pending_headword_source",
+    ).length,
+    5,
+  );
   assert.equal(auditSessionReport.pronunciationSourceReproduction.mismatches, 0);
+  const reviewedCorrectionEntries =
+    reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS;
   assert.deepEqual(
     [...new Set(auditSessionReport.changedTerms.map((entry) => entry.term))].sort(),
     [
       ...new Set(
-        reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.map(
-          (entry) => entry.term,
-        ),
+        reviewedCorrectionEntries
+          .filter((entry) => entry.session !== 2)
+          .map((entry) => entry.term),
       ),
     ].sort(),
     "The session report and app correction layer must list the same reviewed terms.",
+  );
+  assert.deepEqual(
+    [...new Set(auditSessionTwoReport.changedTerms.map((entry) => entry.term))].sort(),
+    [
+      ...new Set(
+        reviewedCorrectionEntries
+          .filter((entry) => entry.session === 2)
+          .map((entry) => entry.term),
+      ),
+    ].sort(),
+    "The second-session report and app correction layer must list the same reviewed terms.",
   );
   const publicUrl =
     `https://vocabflow.test/api/dictionary/asset?v=${DICTIONARY.sha256}`;
@@ -291,7 +364,7 @@ function adapter(filename, readOnly = false) {
   }
   assert.equal(
     reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.length,
-    27,
+    51,
   );
   for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
     const source = reference.handle
@@ -327,8 +400,10 @@ function adapter(filename, readOnly = false) {
     );
     assert.equal(
       correction.exampleProvenance,
-      "authored",
-      `Ví dụ mới của ${correction.term} phải do chúng tôi tự viết.`,
+      correction.originalExample === correction.correctedExample
+        ? "retained"
+        : "authored",
+      `Nguồn gốc ví dụ của ${correction.term} phải được ghi chính xác.`,
     );
   }
   const result = await queries.searchInDictionary(reference, "  HELLO ");
@@ -1033,12 +1108,17 @@ function adapter(filename, readOnly = false) {
   await reopenedEmbeddedRepo.searchDictionary("amend");
   for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
     const applied = await reopenedEmbeddedDb.getFirstAsync(
-      `SELECT d.definition, wd.example
+      `SELECT d.definition, d.pos, wd.example
        FROM word_definitions wd
        JOIN definitions d ON d.id = wd.definition_id
        WHERE wd.id = ? AND wd.word_id = ?`,
       correction.wordDefinitionId,
       correction.wordId,
+    );
+    assert.equal(
+      applied?.pos,
+      correction.correctedPos ?? correction.originalPos,
+      `Từ loại của ${correction.term} phải khớp với bản sửa đã duyệt.`,
     );
     assert.equal(
       applied?.definition,
