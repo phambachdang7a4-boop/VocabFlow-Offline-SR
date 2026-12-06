@@ -164,8 +164,8 @@ function adapter(filename, readOnly = false) {
   assert.equal(auditSessionReport.status, "in_progress");
   assert.equal(auditSessionReport.sourceSha256, DICTIONARY.sha256);
   assert.equal(auditSessionReport.termCount, auditSessionOne.termCount);
-  assert.equal(auditSessionReport.fieldReview.definitions.correctedSenses, 4);
-  assert.equal(auditSessionReport.fieldReview.examples.correctedExamples, 15);
+  assert.equal(auditSessionReport.fieldReview.definitions.correctedSenses, 19);
+  assert.equal(auditSessionReport.fieldReview.examples.correctedExamples, 27);
   assert.equal(auditSessionReport.fieldReview.pronunciations.correctedRecords, 0);
   assert.equal(auditSessionReport.pronunciationSourceReproduction.mismatches, 0);
   assert.deepEqual(
@@ -291,7 +291,7 @@ function adapter(filename, readOnly = false) {
   }
   assert.equal(
     reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.length,
-    15,
+    27,
   );
   for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
     const source = reference.handle

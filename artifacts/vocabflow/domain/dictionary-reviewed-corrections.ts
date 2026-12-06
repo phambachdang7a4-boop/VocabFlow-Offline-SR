@@ -1,4 +1,4 @@
-export const DICTIONARY_REVIEWED_CORRECTIONS_REVISION = "audit-session-001-v2";
+export const DICTIONARY_REVIEWED_CORRECTIONS_REVISION = "audit-session-001-v5";
 
 export const DICTIONARY_REVIEWED_CORRECTIONS = [
   {
@@ -41,12 +41,12 @@ export const DICTIONARY_REVIEWED_CORRECTIONS = [
     originalPos: "E",
     originalSubPos: null,
     originalExample: "The old form 'gainst appears in poetry.",
-    correctedDefinition: "(như) against.",
+    correctedDefinition: "Dạng rút gọn của “against”.",
     correctedExample: "He leaned 'gainst the wall to rest.",
     exampleProvenance: "authored",
-    sourceUrl: "https://github.com/skypediacode/english-vietnamese-dictionary",
+    sourceUrl: "https://en.wiktionary.org/wiki/'gainst",
     sourceNote:
-      "The source sense is retained; this usage example was newly authored.",
+      "The sense is clarified from the linked entry; this usage example was newly authored.",
   },
   {
     term: "'midst",
@@ -56,12 +56,13 @@ export const DICTIONARY_REVIEWED_CORRECTIONS = [
     originalPos: "E",
     originalSubPos: null,
     originalExample: "The old form 'midst appears in poetry.",
-    correctedDefinition: "(thơ ca) Dạng thay thế của amidst.",
+    correctedDefinition:
+      "(thơ ca) Dạng thay thế của “amidst”, chỉ vị trí ở giữa hoặc được bao quanh bởi.",
     correctedExample: "She waited 'midst the crowd.",
     exampleProvenance: "authored",
-    sourceUrl: "https://github.com/skypediacode/english-vietnamese-dictionary",
+    sourceUrl: "https://en.wiktionary.org/wiki/'midst",
     sourceNote:
-      "The source sense is retained; this usage example was newly authored.",
+      "The sense is clarified from the linked entry; this usage example was newly authored.",
   },
   {
     term: "'twill",
@@ -87,7 +88,8 @@ export const DICTIONARY_REVIEWED_CORRECTIONS = [
     originalPos: "Z",
     originalSubPos: null,
     originalExample: "The suffix -ment changes many words.",
-    correctedDefinition: "Sự quá trình, thái độ, tình trạng, sản phẩm, kết quả, nơi.",
+    correctedDefinition:
+      "Hậu tố tạo danh từ chỉ hành động, quá trình, thái độ, trạng thái, kết quả hoặc sản phẩm; một số từ còn chỉ nơi chốn.",
     correctedExample: "Their agreement ended the argument.",
     exampleProvenance: "authored",
     sourceUrl: "https://github.com/skypediacode/english-vietnamese-dictionary",
@@ -139,12 +141,45 @@ export const DICTIONARY_REVIEWED_CORRECTIONS = [
     originalSubPos: null,
     originalExample: "The suffix -th changes many words.",
     correctedDefinition:
-      "Hình thái ở một số danh từ gốc động từ hay tính từ chỉ:",
+      "Hậu tố tạo một số danh từ từ tính từ hoặc động từ, chỉ tính chất, trạng thái hoặc kết quả liên quan.",
     correctedExample: "The width of the river surprised us.",
     exampleProvenance: "authored",
     sourceUrl: "https://github.com/skypediacode/english-vietnamese-dictionary",
     sourceNote:
-      "The source sense is retained; this newly authored sentence illustrates wide becoming width.",
+      "The incomplete source wording is clarified; the example uses the related noun “width”.",
+  },
+  {
+    term: "-merous",
+    wordId: 204410,
+    wordDefinitionId: 405496,
+    originalDefinition:
+      "Hình thái ghép tạo tính từ có nghĩa: có một số bộ phận nhất định.",
+    originalPos: "Z",
+    originalSubPos: null,
+    originalExample: "The suffix -merous changes many words.",
+    correctedDefinition:
+      "Hậu tố ghép trong tính từ, chỉ cấu tạo có số lượng bộ phận xác định.",
+    correctedExample: "A pentamerous flower has parts in groups of five.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://github.com/skypediacode/english-vietnamese-dictionary",
+    sourceNote:
+      "The source definition is clarified; “pentamerous” is checked in the pinned dictionary and the sentence was newly authored.",
+  },
+  {
+    term: "-trix",
+    wordId: 221501,
+    wordDefinitionId: 434084,
+    originalDefinition: "Nữ.",
+    originalPos: "Z",
+    originalSubPos: null,
+    originalExample: "The -trix ending is used for female titles.",
+    correctedDefinition:
+      "Hậu tố trong một số danh từ chỉ phụ nữ thực hiện một công việc hoặc giữ vai trò tương ứng.",
+    correctedExample: "The executrix filed the estate documents.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://github.com/skypediacode/english-vietnamese-dictionary",
+    sourceNote:
+      "The source definition is clarified; “executrix” is checked in the pinned dictionary and the sentence was newly authored.",
   },
   {
     term: "16-bit",
@@ -245,5 +280,166 @@ export const DICTIONARY_REVIEWED_CORRECTIONS = [
     sourceUrl: "https://github.com/skypediacode/english-vietnamese-dictionary",
     sourceNote:
       "The source sense is retained; this newly authored sentence identifies the data-bus meaning.",
+  },
+  {
+    term: "1st",
+    wordId: 328723,
+    wordDefinitionId: 589213,
+    originalDefinition: "Dạng viết tắt của first.",
+    originalPos: "A",
+    originalSubPos: null,
+    originalExample: "The abbreviation 1st stands for first.",
+    correctedDefinition:
+      "Cách viết số thứ tự “first” bằng chữ số; chỉ vị trí đứng đầu.",
+    correctedExample: "She finished in 1st place.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://github.com/globalwordnet/english-wordnet",
+    sourceNote:
+      "The ordinal sense is checked against Open English WordNet; the example was newly authored.",
+  },
+  {
+    term: "16th",
+    wordId: 328981,
+    wordDefinitionId: 589489,
+    originalDefinition: "Dạng viết tắt của sixteenth.",
+    originalPos: "A",
+    originalSubPos: null,
+    originalExample: "The abbreviation 16th stands for sixteenth.",
+    correctedDefinition:
+      "Cách viết số thứ tự “sixteenth” bằng chữ số; chỉ vị trí thứ mười sáu.",
+    correctedExample: "My office is on the 16th floor.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://github.com/globalwordnet/english-wordnet",
+    sourceNote:
+      "The ordinal sense is checked against Open English WordNet; the example was newly authored.",
+  },
+  {
+    term: "20th",
+    wordId: 328985,
+    wordDefinitionId: 589493,
+    originalDefinition: "Dạng viết tắt của twentieth.",
+    originalPos: "A",
+    originalSubPos: null,
+    originalExample: "The abbreviation 20th stands for twentieth.",
+    correctedDefinition:
+      "Cách viết số thứ tự “twentieth” bằng chữ số; chỉ vị trí thứ hai mươi.",
+    correctedExample: "The rent is due on the 20th of each month.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://github.com/globalwordnet/english-wordnet",
+    sourceNote:
+      "The ordinal sense is checked against Open English WordNet; the example was newly authored.",
+  },
+  {
+    term: "2nd",
+    wordId: 328728,
+    wordDefinitionId: 589219,
+    originalDefinition: "Dạng viết tắt của second.",
+    originalPos: "A",
+    originalSubPos: null,
+    originalExample: "The abbreviation 2nd stands for second.",
+    correctedDefinition:
+      "Cách viết số thứ tự “second” bằng chữ số; chỉ vị trí thứ hai.",
+    correctedExample: "He finished 2nd in the race.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://github.com/globalwordnet/english-wordnet",
+    sourceNote:
+      "The ordinal sense is checked against Open English WordNet; the example was newly authored.",
+  },
+  {
+    term: "'roid",
+    wordId: 273032,
+    wordDefinitionId: 504513,
+    originalDefinition: "Dạng viết khác của roid.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "The word ’roid is another spelling of roid.",
+    correctedDefinition:
+      "Tiếng lóng chỉ steroid; đôi khi cũng dùng để chỉ bệnh trĩ.",
+    correctedExample: "He called the drug a 'roid.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/'roid",
+    sourceNote:
+      "The definition is cross-checked against the linked entry; the example was newly authored.",
+  },
+  {
+    term: "'roids",
+    wordId: 272997,
+    wordDefinitionId: 504477,
+    originalDefinition: "Số nhiều của 'roid",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "The word ’roids is the plural of roid.",
+    correctedDefinition:
+      "Số nhiều của “'roid”; tiếng lóng chỉ steroid hoặc bệnh trĩ.",
+    correctedExample: "The athlete denied taking 'roids to improve his performance.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/'roids",
+    sourceNote:
+      "The plural senses are cross-checked against the linked entry; the example was newly authored.",
+  },
+  {
+    term: "'roos",
+    wordId: 279966,
+    wordDefinitionId: 520159,
+    originalDefinition: "Số nhiều của 'roo",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "The word ’roos is the plural of roo.",
+    correctedDefinition: "Số nhiều của “'roo”.",
+    correctedExample: "We saw several 'roos grazing beside the road.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/'roos",
+    sourceNote:
+      "The linked entry confirms this is the plural form of “'roo”; the example was newly authored.",
+  },
+  {
+    term: "'un",
+    wordId: 221773,
+    wordDefinitionId: 434417,
+    originalDefinition: "Một.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "The old form ’un appears in poetry.",
+    correctedDefinition:
+      "Dạng khẩu ngữ của “one”, chỉ một người hoặc một vật.",
+    correctedExample: "That's a good 'un.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/'un",
+    sourceNote:
+      "The sense is cross-checked against the linked entry; the example was newly authored.",
+  },
+  {
+    term: "'s",
+    wordId: 253885,
+    wordDefinitionId: 483245,
+    originalDefinition:
+      "Dùng để tạo nên dạng số nhiều cho ngôi thứ nhất ở dạng câu mệnh lệnh.",
+    originalPos: "Z",
+    originalSubPos: null,
+    originalExample: "The old form ’s appears in poetry.",
+    correctedDefinition:
+      "Dạng rút gọn của “us” trong lời đề nghị hoặc mệnh lệnh ở ngôi thứ nhất số nhiều; thường gặp trong “let’s” (let us).",
+    correctedExample: "Let's start the meeting.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/'s",
+    sourceNote:
+      "The source sense is clarified with its “let us” use; the example was newly authored.",
+  },
+  {
+    term: "'s",
+    wordId: 253885,
+    wordDefinitionId: 483249,
+    originalDefinition:
+      "Dùng để tạo ra dạng số nhiều của các danh từ chỉ có một chữ s ở dạng số nhiều. Xem greengrocer’s apostrophe",
+    originalPos: "Z",
+    originalSubPos: null,
+    originalExample: "The 's is incorrectly used for plural apples.",
+    correctedDefinition:
+      "Dấu nháy đơn bị dùng sai để tạo số nhiều cho danh từ; xem “greengrocer’s apostrophe”.",
+    correctedExample: "The shop sign says “apple's,” but that apostrophe is incorrect.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/'s",
+    sourceNote:
+      "The source sense is clarified; the example was newly authored.",
   },
 ] as const;

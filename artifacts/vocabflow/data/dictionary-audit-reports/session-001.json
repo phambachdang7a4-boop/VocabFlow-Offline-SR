@@ -10,14 +10,16 @@
   "fieldReview": {
     "definitions": {
       "totalSenses": 213,
-      "termsComparedWithOpenEnglishWordNet": 174,
-      "termsWithoutThatIndependentGloss": 27,
-      "correctedSenses": 4,
+      "termsComparedWithOpenEnglishWordNet": 179,
+      "termsWithoutThatIndependentGloss": 22,
+      "termsCrossCheckedWithWiktionaryMirror": 7,
+      "termsStillWithoutIndependentGloss": 15,
+      "correctedSenses": 19,
       "state": "partial"
     },
     "examples": {
       "totalExistingExamples": 39,
-      "correctedExamples": 15,
+      "correctedExamples": 27,
       "state": "reviewed for sense fit; unsupported source examples replaced with original examples"
     },
     "pronunciations": {
@@ -50,33 +52,51 @@
     "mismatches": 0,
     "scope": "The pinned outputs reproduce their recorded sources; this does not independently confirm phonetic correctness."
   },
+  "phoneticSpotChecks": [
+    {
+      "term": "'twixt",
+      "sourceIpa": "/twɪkst/",
+      "source": "https://en.wiktionary.org/wiki/'twixt",
+      "result": "Matches the stored UK segments and the US segments; no regional correction made."
+    },
+    {
+      "term": "'un",
+      "sourceIpa": "/ʌn/",
+      "source": "https://en.wiktionary.org/wiki/'un",
+      "result": "Matches stored US/UK segments; only stress notation differs."
+    }
+  ],
   "changedTerms": [
     {
       "term": "'gainst",
       "wordId": 219282,
       "wordDefinitionIds": [427420],
-      "changedFields": ["example"],
+      "changedFields": ["definition", "example"],
       "changes": [
         {
+          "oldDefinition": "(như) against.",
+          "newDefinition": "Dạng rút gọn của “against”.",
           "oldExample": "The old form 'gainst appears in poetry.",
           "newExample": "He leaned 'gainst the wall to rest."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/'gainst",
       "exampleProvenance": "newly authored"
     },
     {
       "term": "'midst",
       "wordId": 363680,
       "wordDefinitionIds": [625807],
-      "changedFields": ["example"],
+      "changedFields": ["definition", "example"],
       "changes": [
         {
+          "oldDefinition": "(thơ ca) Dạng thay thế của amidst.",
+          "newDefinition": "(thơ ca) Dạng thay thế của “amidst”, chỉ vị trí ở giữa hoặc được bao quanh bởi.",
           "oldExample": "The old form 'midst appears in poetry.",
           "newExample": "She waited 'midst the crowd."
         }
       ],
-      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "source": "https://en.wiktionary.org/wiki/'midst",
       "exampleProvenance": "newly authored"
     },
     {
@@ -131,9 +151,11 @@
       "term": "-ment",
       "wordId": 219291,
       "wordDefinitionIds": [427435],
-      "changedFields": ["example"],
+      "changedFields": ["definition", "example"],
       "changes": [
         {
+          "oldDefinition": "Sự quá trình, thái độ, tình trạng, sản phẩm, kết quả, nơi.",
+          "newDefinition": "Hậu tố tạo danh từ chỉ hành động, quá trình, thái độ, trạng thái, kết quả hoặc sản phẩm; một số từ còn chỉ nơi chốn.",
           "oldExample": "The suffix -ment changes many words.",
           "newExample": "Their agreement ended the argument."
         }
@@ -175,9 +197,11 @@
       "term": "-th",
       "wordId": 221500,
       "wordDefinitionIds": [434080],
-      "changedFields": ["example"],
+      "changedFields": ["definition", "example"],
       "changes": [
         {
+          "oldDefinition": "Hình thái ở một số danh từ gốc động từ hay tính từ chỉ:",
+          "newDefinition": "Hậu tố tạo một số danh từ từ tính từ hoặc động từ, chỉ tính chất, trạng thái hoặc kết quả liên quan.",
           "oldExample": "The suffix -th changes many words.",
           "newExample": "The width of the river surprised us."
         }
@@ -243,12 +267,194 @@
       ],
       "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
       "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "1st",
+      "wordId": 328723,
+      "wordDefinitionIds": [589213],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Dạng viết tắt của first.",
+          "newDefinition": "Cách viết số thứ tự “first” bằng chữ số; chỉ vị trí đứng đầu.",
+          "oldExample": "The abbreviation 1st stands for first.",
+          "newExample": "She finished in 1st place."
+        }
+      ],
+      "source": "https://github.com/globalwordnet/english-wordnet",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "16th",
+      "wordId": 328981,
+      "wordDefinitionIds": [589489],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Dạng viết tắt của sixteenth.",
+          "newDefinition": "Cách viết số thứ tự “sixteenth” bằng chữ số; chỉ vị trí thứ mười sáu.",
+          "oldExample": "The abbreviation 16th stands for sixteenth.",
+          "newExample": "My office is on the 16th floor."
+        }
+      ],
+      "source": "https://github.com/globalwordnet/english-wordnet",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "20th",
+      "wordId": 328985,
+      "wordDefinitionIds": [589493],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Dạng viết tắt của twentieth.",
+          "newDefinition": "Cách viết số thứ tự “twentieth” bằng chữ số; chỉ vị trí thứ hai mươi.",
+          "oldExample": "The abbreviation 20th stands for twentieth.",
+          "newExample": "The rent is due on the 20th of each month."
+        }
+      ],
+      "source": "https://github.com/globalwordnet/english-wordnet",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "2nd",
+      "wordId": 328728,
+      "wordDefinitionIds": [589219],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Dạng viết tắt của second.",
+          "newDefinition": "Cách viết số thứ tự “second” bằng chữ số; chỉ vị trí thứ hai.",
+          "oldExample": "The abbreviation 2nd stands for second.",
+          "newExample": "He finished 2nd in the race."
+        }
+      ],
+      "source": "https://github.com/globalwordnet/english-wordnet",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "'roid",
+      "wordId": 273032,
+      "wordDefinitionIds": [504513],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Dạng viết khác của roid.",
+          "newDefinition": "Tiếng lóng chỉ steroid; đôi khi cũng dùng để chỉ bệnh trĩ.",
+          "oldExample": "The word ’roid is another spelling of roid.",
+          "newExample": "He called the drug a 'roid."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/'roid",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "'roids",
+      "wordId": 272997,
+      "wordDefinitionIds": [504477],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Số nhiều của 'roid",
+          "newDefinition": "Số nhiều của “'roid”; tiếng lóng chỉ steroid hoặc bệnh trĩ.",
+          "oldExample": "The word ’roids is the plural of roid.",
+          "newExample": "The athlete denied taking 'roids to improve his performance."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/'roids",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "'roos",
+      "wordId": 279966,
+      "wordDefinitionIds": [520159],
+      "changedFields": ["example"],
+      "changes": [
+        {
+          "oldExample": "The word ’roos is the plural of roo.",
+          "newExample": "We saw several 'roos grazing beside the road."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/'roos",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "'un",
+      "wordId": 221773,
+      "wordDefinitionIds": [434417],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Một.",
+          "newDefinition": "Dạng khẩu ngữ của “one”, chỉ một người hoặc một vật.",
+          "oldExample": "The old form ’un appears in poetry.",
+          "newExample": "That's a good 'un."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/'un",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "-merous",
+      "wordId": 204410,
+      "wordDefinitionIds": [405496],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Hình thái ghép tạo tính từ có nghĩa: có một số bộ phận nhất định.",
+          "newDefinition": "Hậu tố ghép trong tính từ, chỉ cấu tạo có số lượng bộ phận xác định.",
+          "oldExample": "The suffix -merous changes many words.",
+          "newExample": "A pentamerous flower has parts in groups of five."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "-trix",
+      "wordId": 221501,
+      "wordDefinitionIds": [434084],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "Nữ.",
+          "newDefinition": "Hậu tố trong một số danh từ chỉ phụ nữ thực hiện một công việc hoặc giữ vai trò tương ứng.",
+          "oldExample": "The -trix ending is used for female titles.",
+          "newExample": "The executrix filed the estate documents."
+        }
+      ],
+      "source": "https://github.com/skypediacode/english-vietnamese-dictionary",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "'s",
+      "wordId": 253885,
+      "wordDefinitionIds": [483245, 483249],
+      "changedFields": ["definitions", "examples"],
+      "changes": [
+        {
+          "wordDefinitionId": 483245,
+          "oldDefinition": "Dùng để tạo nên dạng số nhiều cho ngôi thứ nhất ở dạng câu mệnh lệnh.",
+          "newDefinition": "Dạng rút gọn của “us” trong lời đề nghị hoặc mệnh lệnh ở ngôi thứ nhất số nhiều; thường gặp trong “let’s” (let us).",
+          "oldExample": "The old form ’s appears in poetry.",
+          "newExample": "Let's start the meeting."
+        },
+        {
+          "wordDefinitionId": 483249,
+          "oldDefinition": "Dùng để tạo ra dạng số nhiều của các danh từ chỉ có một chữ s ở dạng số nhiều. Xem greengrocer’s apostrophe",
+          "newDefinition": "Dấu nháy đơn bị dùng sai để tạo số nhiều cho danh từ; xem “greengrocer’s apostrophe”.",
+          "oldExample": "The 's is incorrectly used for plural apples.",
+          "newExample": "The shop sign says “apple's,” but that apostrophe is incorrect."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/'s",
+      "exampleProvenance": "newly authored"
     }
   ],
   "limitations": [
-    "The review is not complete: 27 terms lack a separate Open English WordNet gloss in this batch.",
+    "The review is not complete: 22 terms lack a separate Open English WordNet gloss in this batch.",
     "The English Wiktionary API rate-limited the batch; IPA outputs match their recorded sources but still need independent phonetic review.",
     "The original SQLite dictionary asset was not modified; corrections are applied through versioned local overlays.",
-    "The Vietnamese sense for “-ment” and several old technical senses remain pending independent source review."
+    "Fifteen entries still lack an independently accessible source gloss; several suffix and technical senses need further source review."
   ]
 }
