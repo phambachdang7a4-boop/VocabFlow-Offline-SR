@@ -50,6 +50,16 @@ export async function applyLocalDictionaryAdditions(
         throw new Error(`Không thể tạo mục từ điển cho "${entry.term}".`);
       }
 
+      for (const pronunciation of entry.pronunciations ?? []) {
+        await db.runAsync(
+          `INSERT OR IGNORE INTO pronunciations (word_id, ipa, region)
+           VALUES (?, ?, ?)`,
+          wordId,
+          pronunciation.ipa,
+          pronunciation.region,
+        );
+      }
+
       const existingSense = await db.getFirstAsync<{
         definitionId: number;
         exactExampleId: number | null;

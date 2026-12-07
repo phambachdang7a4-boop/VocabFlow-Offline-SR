@@ -1456,6 +1456,10 @@ const expectedStandaloneDictionaryExamplePairs = {
     "The birds have flown south for the winter.",
     "Đàn chim đã bay về phương nam để tránh mùa đông.",
   ],
+  "as a result": [
+    "The road was icy; as a result, several accidents occurred.",
+    "Đường bị đóng băng; vì vậy đã xảy ra một số vụ tai nạn.",
+  ],
 };
 
 function assertStandaloneDictionaryExamplePairs(dictionaryEntries) {
@@ -1510,6 +1514,13 @@ async function checkDictionaryOverlay() {
       word_id INTEGER NOT NULL,
       definition_id INTEGER NOT NULL,
       example TEXT
+    );
+    CREATE TABLE pronunciations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      word_id INTEGER NOT NULL,
+      ipa TEXT NOT NULL,
+      region TEXT NOT NULL,
+      UNIQUE(word_id, ipa, region)
     );
   `);
   const db = {
@@ -1570,6 +1581,20 @@ async function checkDictionaryOverlay() {
     assert.equal(row.pos, entry.pos);
     assert.equal(row.subPos, entry.subPos);
     assert.equal(row.langCode, "en");
+    for (const pronunciation of entry.pronunciations ?? []) {
+      const storedPronunciation = sqlite
+        .prepare(
+          `SELECT p.ipa, p.region
+           FROM pronunciations p
+           JOIN words w ON w.id = p.word_id
+           WHERE w.word = ? AND p.ipa = ? AND p.region = ?`,
+        )
+        .get(entry.term, pronunciation.ipa, pronunciation.region);
+      assert.ok(
+        storedPronunciation,
+        `${entry.term} includes its ${pronunciation.region} IPA.`,
+      );
+    }
   }
   assert.equal(dictionaryDomain.dictionaryPartOfSpeech("conj"), "conjunction");
   const draft = dictionaryDomain.dictionaryDraft(

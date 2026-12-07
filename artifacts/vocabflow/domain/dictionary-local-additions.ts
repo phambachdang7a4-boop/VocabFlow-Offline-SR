@@ -6,9 +6,14 @@ export interface LocalDictionaryAddition {
   pos: string;
   subPos: string | null;
   allowAdditionalSenses?: boolean;
+  pronunciations?: readonly {
+    region: "UK" | "US";
+    ipa: string;
+  }[];
+  sourceUrls?: readonly string[];
 }
 
-export const LOCAL_DICTIONARY_ADDITIONS_REVISION = "local-additions-v8";
+export const LOCAL_DICTIONARY_ADDITIONS_REVISION = "local-additions-v9";
 
 const LOCAL_DICTIONARY_ADDITION_ENTRIES: LocalDictionaryAddition[] = [
   {
@@ -383,6 +388,30 @@ export const LOCAL_DICTIONARY_WORD_ADDITIONS: LocalDictionaryAddition[] = [
     pos: "v",
     subPos: null,
     allowAdditionalSenses: true,
+  },
+  {
+    term: "as a result",
+    definition:
+      "Vì vậy; do đó; dùng để giới thiệu kết quả của sự việc vừa nêu.",
+    example:
+      "The road was icy; as a result, several accidents occurred.",
+    exampleTranslation:
+      "Đường bị đóng băng; vì vậy đã xảy ra một số vụ tai nạn.",
+    pos: "adv",
+    subPos: null,
+    allowAdditionalSenses: true,
+    pronunciations: [
+      { region: "UK", ipa: "/æz ə rɪˈzʌlt/" },
+      { region: "US", ipa: "/æz ə rɪˈzʌlt/" },
+    ],
+    sourceUrls: [
+      "https://www.merriam-webster.com/dictionary/as%20a%20result",
+      "https://dictionary.cambridge.org/dictionary/english/as-a-result-of",
+      "https://dictionary.cambridge.org/dictionary/english/as",
+      "https://dictionary.cambridge.org/dictionary/english/a",
+      "https://dictionary.cambridge.org/dictionary/english/result",
+      "https://lingolandedu.com/en/english-english-dictionary/as-a-result",
+    ],
   },
 ];
 
