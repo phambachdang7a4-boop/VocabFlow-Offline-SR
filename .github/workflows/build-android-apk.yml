@@ -41,6 +41,12 @@ jobs:
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build workspace type declarations
+        run: pnpm run typecheck:libs
+
+      - name: Prepare deterministic dictionary fixtures
+        run: node artifacts/vocabflow/scripts/prepare-regression-dictionaries.cjs
+
       - name: Run regression gate before APK build
         run: pnpm --filter @workspace/vocabflow run verify:critical
 
