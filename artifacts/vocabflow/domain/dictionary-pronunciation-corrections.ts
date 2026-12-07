@@ -1,5 +1,5 @@
 export const DICTIONARY_PRONUNCIATION_CORRECTION_REVISION =
-  "dictionary-ipa-audit-session-002-v5";
+  "dictionary-ipa-audit-session-002-v6";
 
 export const DICTIONARY_PRONUNCIATION_CORRECTIONS = [
   {
@@ -313,6 +313,36 @@ export const DICTIONARY_PRONUNCIATION_CORRECTIONS = [
       "https://dictionary.cambridge.org/dictionary/english/little",
       "https://dictionary.cambridge.org/grammar/british-grammar/a-an-and-the",
       "https://www.oxfordlearnersdictionaries.com/definition/english/bit_1",
+    ],
+  },
+  {
+    session: 2,
+    term: "A blessing in disguise",
+    region: "UK",
+    removeIpa: "/ɐ blˈɛsɪŋ ɪn dɪsɡˈaɪz/",
+    addIpa: "/ə ˈblɛsɪŋ ɪn dɪsˈɡaɪz/",
+    sourceUrl: "https://www.vocabulary.com/dictionary/a%20blessing%20in%20disguise",
+    additionalSources: [
+      "https://dictionary.cambridge.org/dictionary/english/blessing-in-disguise",
+      "https://dictionary.cambridge.org/dictionary/english/blessing",
+      "https://dictionary.cambridge.org/dictionary/english/disguise",
+      "https://dictionary.cambridge.org/dictionary/english/in",
+      "https://dictionary.cambridge.org/dictionary/english/a",
+    ],
+  },
+  {
+    session: 2,
+    term: "A blessing in disguise",
+    region: "US",
+    removeIpa: "/ɐ blˈɛsɪŋ ɪn dɪsɡˈaɪz/",
+    addIpa: "/ə ˈblɛsɪŋ ɪn dɪsˈɡaɪz/",
+    sourceUrl: "https://www.vocabulary.com/dictionary/a%20blessing%20in%20disguise",
+    additionalSources: [
+      "https://dictionary.cambridge.org/dictionary/english/blessing-in-disguise",
+      "https://dictionary.cambridge.org/dictionary/english/blessing",
+      "https://dictionary.cambridge.org/dictionary/english/disguise",
+      "https://dictionary.cambridge.org/dictionary/english/in",
+      "https://dictionary.cambridge.org/dictionary/english/a",
     ],
   },
 ] as const;

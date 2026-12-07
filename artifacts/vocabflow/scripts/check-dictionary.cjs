@@ -201,12 +201,12 @@ function adapter(filename, readOnly = false) {
   );
   assert.equal(auditSessionTwoReport.fieldReview.examples.correctedExamples, 26);
   assert.equal(auditSessionTwoReport.fieldReview.examples.addedExamples, 10);
-  assert.equal(auditSessionTwoReport.fieldReview.examples.reviewedAndRetained, 12);
-  assert.equal(auditSessionTwoReport.fieldReview.examples.examplesRemainingToReview, 175);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.reviewedAndRetained, 13);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.examplesRemainingToReview, 174);
   assert.equal(auditSessionTwoReport.fieldReview.examples.totalExamplesAfterOverlay, 223);
   assert.equal(
     auditSessionTwoReport.fieldReview.pronunciations.correctedRecords,
-    20,
+    22,
   );
   assert.equal(
     auditSessionTwoReport.fieldReview.definitions
@@ -220,12 +220,12 @@ function adapter(filename, readOnly = false) {
   assert.equal(
     auditSessionTwoReport.fieldReview.definitions
       .termsCrossCheckedWithOtherDictionaries,
-    6,
+    7,
   );
   assert.equal(
     auditSessionTwoReport.fieldReview.definitions
       .termsNotYetIndependentlyReviewed,
-    172,
+    171,
   );
   assert.equal(auditSessionReport.fieldReview.definitions.correctedSenses, 25);
   assert.equal(

@@ -13,8 +13,8 @@
       "termsCrossCheckedWithWiktionaryDirect": 22,
       "termsCrossCheckedWithWikipedia": 1,
       "termsCrossCheckedWithJPL": 1,
-      "termsCrossCheckedWithOtherDictionaries": 6,
-      "termsNotYetIndependentlyReviewed": 172,
+      "termsCrossCheckedWithOtherDictionaries": 7,
+      "termsNotYetIndependentlyReviewed": 171,
       "correctedSenses": 40,
       "state": "partial"
     },
@@ -22,17 +22,17 @@
       "totalExistingExamples": 213,
       "correctedExamples": 26,
       "addedExamples": 10,
-      "reviewedAndRetained": 12,
-      "examplesRemainingToReview": 175,
+      "reviewedAndRetained": 13,
+      "examplesRemainingToReview": 174,
       "totalExamplesAfterOverlay": 223,
-      "state": "26 examples corrected, 10 added for entries without examples, and 12 checked and retained; other existing examples are not yet individually reviewed"
+      "state": "26 examples corrected, 10 added for entries without examples, and 13 checked and retained; other existing examples are not yet individually reviewed"
     },
     "pronunciations": {
       "totalRegionalRecords": 409,
-      "correctedRecords": 20,
-      "newPronunciationRows": 20,
+      "correctedRecords": 22,
+      "newPronunciationRows": 22,
       "resultingRegionalRecords": 409,
-      "state": "Twenty UK/US records for 8-bit, a fortiori, abandoner, 85th, 90th, 95th, 9th, A bad apple, A battery, and A bit/A little bit were corrected from verified sources; remaining phrase-level IPA still needs source checks."
+      "state": "Twenty-two UK/US records for 8-bit, a fortiori, abandoner, 85th, 90th, 95th, 9th, A bad apple, A battery, A bit/A little bit, and A blessing in disguise were corrected from verified sources; remaining phrase-level IPA still needs source checks."
     }
   },
   "sourceChecks": [
@@ -192,6 +192,18 @@
       "source": "https://dictionary.cambridge.org/dictionary/english/bad-apple",
       "additionalSource": "https://www.merriam-webster.com/dictionary/bad%20apple",
       "finding": "Both entries describe a troublemaking person who negatively affects a group. The stored example matches; Cambridge's UK/US IPA supports the corrected phrase pronunciation."
+    },
+    {
+      "term": "A blessing in disguise",
+      "source": "https://dictionary.cambridge.org/dictionary/english/blessing-in-disguise",
+      "additionalSource": "https://www.vocabulary.com/dictionary/a%20blessing%20in%20disguise",
+      "additionalSources": [
+        "https://dictionary.cambridge.org/dictionary/english/blessing",
+        "https://dictionary.cambridge.org/dictionary/english/disguise",
+        "https://dictionary.cambridge.org/dictionary/english/in",
+        "https://dictionary.cambridge.org/dictionary/english/a"
+      ],
+      "finding": "Cambridge confirms the idiom means an initially bad or unlucky event that later leads to something good, and its UK example supports the stored usage. Vocabulary.com gives phrase-level IPA; Cambridge confirms the UK and US component pronunciations used for the same regional transcription."
     },
     {
       "term": "A baker’s dozen",
@@ -363,6 +375,27 @@
         "https://www.oxfordlearnersdictionaries.com/definition/english/bit_1"
       ],
       "reason": "Cambridge gives /bɪt/ in both regions and UK /ˈlɪt.əl/ versus US /ˈlɪt̬.əl/; its grammar gives the reduced article /ə/. The slash-separated headword lists alternatives, so the corrected IPA shows both pronunciations rather than pronouncing “slash”."
+    },
+    {
+      "term": "A blessing in disguise",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/ɐ blˈɛsɪŋ ɪn dɪsɡˈaɪz/",
+        "US": "/ɐ blˈɛsɪŋ ɪn dɪsɡˈaɪz/"
+      },
+      "newIpa": {
+        "UK": "/ə ˈblɛsɪŋ ɪn dɪsˈɡaɪz/",
+        "US": "/ə ˈblɛsɪŋ ɪn dɪsˈɡaɪz/"
+      },
+      "source": "https://www.vocabulary.com/dictionary/a%20blessing%20in%20disguise",
+      "additionalSources": [
+        "https://dictionary.cambridge.org/dictionary/english/blessing-in-disguise",
+        "https://dictionary.cambridge.org/dictionary/english/blessing",
+        "https://dictionary.cambridge.org/dictionary/english/disguise",
+        "https://dictionary.cambridge.org/dictionary/english/in",
+        "https://dictionary.cambridge.org/dictionary/english/a"
+      ],
+      "reason": "Vocabulary.com supplies a phrase-level transcription; Cambridge confirms the idiom and matching UK/US component pronunciations. The correction fixes stress marks that were placed after syllable onsets and replaces the nonstandard article symbol with schwa."
     }
   ],
   "pendingComplexEntries": [
@@ -984,7 +1017,7 @@
     }
   ],
   "limitations": [
-    "This report is still partial: 29 of the 201 session terms have recorded direct independent source checks.",
+    "This report is still partial: 30 of the 201 session terms have recorded direct independent source checks.",
     "The entry “a” has 35 senses; 19 were individually addressed and 16 still need review.",
     "The original SQLite dictionary asset remains unchanged; all content edits use versioned local overlays."
   ]

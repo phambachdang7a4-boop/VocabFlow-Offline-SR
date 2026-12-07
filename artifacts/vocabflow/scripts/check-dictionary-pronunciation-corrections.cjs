@@ -248,7 +248,7 @@ const db = {
   );
   assert.equal(
     ipaCorrectionRows.filter((entry) => entry.session === 2).length,
-    20,
+    22,
   );
   assert.equal(
     auditReport.fieldReview.pronunciations.correctedRecords,
