@@ -56,7 +56,11 @@ database.exec(`
     (11, 'a fortiori', 'en'),
     (12, 'abandoner', 'en'),
     (13, '85th', 'en'),
-    (14, '90th', 'en');
+    (14, '90th', 'en'),
+    (15, '95th', 'en'),
+    (16, '9th', 'en'),
+    (17, 'A bad apple', 'en'),
+    (18, 'a battery', 'en');
   INSERT INTO pronunciations VALUES
     (1, 1, '/reɪs/', 'UK'),
     (2, 1, '/ɹˈeɪs/', 'UK'),
@@ -85,7 +89,15 @@ database.exec(`
     (25, 13, '/ˈeɪti fˈɪfθ/', 'UK'),
     (26, 13, '/ˈeɪɾi fˈɪfθ/', 'US'),
     (27, 14, '/nˈaɪntiəθ/', 'UK'),
-    (28, 14, '/nˈaɪntiəθ/', 'US');
+    (28, 14, '/nˈaɪntiəθ/', 'US'),
+    (29, 15, '/nˈaɪnti fˈɪfθ/', 'UK'),
+    (30, 15, '/nˈaɪnti fˈɪfθ/', 'US'),
+    (31, 16, '/nˈaɪnθ/', 'UK'),
+    (32, 16, '/nˈaɪnθ/', 'US'),
+    (33, 17, '/ɐ bˈad ˈapəl/', 'UK'),
+    (34, 17, '/ɐ bˈæd ˈapəl/', 'US'),
+    (35, 18, '/ɐ bˈatəɹi/', 'UK'),
+    (36, 18, '/ɐ bˈæɾɚɹi/', 'US');
 `);
 const db = {
   withTransactionAsync: async (callback) => {
@@ -166,6 +178,10 @@ const db = {
     [12, "abandoner", { UK: "/əˈbændənə/", US: "/əˈbændənɚ/" }],
     [13, "85th", { UK: "/ˌeɪti ˈfɪfθ/", US: "/ˌeɪti ˈfɪfθ/" }],
     [14, "90th", { UK: "/ˈnaɪntiəθ/", US: "/ˈnaɪntiəθ/" }],
+    [15, "95th", { UK: "/ˌnaɪnti ˈfɪfθ/", US: "/ˌnaɪnti ˈfɪfθ/" }],
+    [16, "9th", { UK: "/ˈnaɪnθ/", US: "/ˈnaɪnθ/" }],
+    [17, "A bad apple", { UK: "/ə ˌbæd ˈæp.əl/", US: "/ə ˌbæd ˈæp.əl/" }],
+    [18, "a battery", { UK: "/ˈeɪ ˌbætəri/", US: "/ˈeɪ ˌbæt̬ɚi/" }],
   ]) {
     const rows = database
       .prepare(
@@ -214,7 +230,7 @@ const db = {
   );
   assert.equal(
     ipaCorrectionRows.filter((entry) => entry.session === 2).length,
-    10,
+    18,
   );
   assert.ok(
     ipaCorrectionRows

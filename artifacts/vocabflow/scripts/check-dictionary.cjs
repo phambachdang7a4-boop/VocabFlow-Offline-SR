@@ -178,19 +178,40 @@ function adapter(filename, readOnly = false) {
   assert.equal(auditSessionTwoReport.status, "in_progress");
   assert.equal(auditSessionTwoReport.sourceSha256, DICTIONARY.sha256);
   assert.equal(auditSessionTwoReport.termCount, auditSessionTwo.termCount);
-  assert.equal(auditSessionTwoReport.fieldReview.definitions.correctedSenses, 14);
-  assert.equal(auditSessionTwoReport.fieldReview.examples.correctedExamples, 13);
-  assert.equal(auditSessionTwoReport.fieldReview.examples.addedExamples, 7);
-  assert.equal(auditSessionTwoReport.fieldReview.examples.reviewedAndRetained, 1);
-  assert.equal(auditSessionTwoReport.fieldReview.examples.examplesRemainingToReview, 199);
+  assert.equal(auditSessionTwoReport.fieldReview.definitions.correctedSenses, 39);
+  assert.equal(
+    auditSessionTwoReport.changedTerms.reduce(
+      (count, entry) =>
+        count +
+        entry.changes.filter(
+          (change) =>
+            change.oldDefinition !== undefined &&
+            change.newDefinition !== undefined &&
+            change.oldDefinition !== change.newDefinition,
+        ).length,
+      0,
+    ),
+    auditSessionTwoReport.fieldReview.definitions.correctedSenses,
+    "The report's corrected-sense total must match its per-sense change records.",
+  );
+  assert.equal(
+    new Set(auditSessionTwoReport.changedTerms.map((entry) => entry.term)).size,
+    23,
+    "The report must count each changed headword once.",
+  );
+  assert.equal(auditSessionTwoReport.fieldReview.examples.correctedExamples, 26);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.addedExamples, 10);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.reviewedAndRetained, 11);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.examplesRemainingToReview, 176);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.totalExamplesAfterOverlay, 223);
   assert.equal(
     auditSessionTwoReport.fieldReview.pronunciations.correctedRecords,
-    10,
+    22,
   );
   assert.equal(
     auditSessionTwoReport.fieldReview.definitions
       .termsCrossCheckedWithWiktionaryDirect,
-    19,
+    22,
   );
   assert.equal(
     auditSessionTwoReport.fieldReview.definitions.termsCrossCheckedWithJPL,
@@ -198,8 +219,13 @@ function adapter(filename, readOnly = false) {
   );
   assert.equal(
     auditSessionTwoReport.fieldReview.definitions
+      .termsCrossCheckedWithOtherDictionaries,
+    5,
+  );
+  assert.equal(
+    auditSessionTwoReport.fieldReview.definitions
       .termsNotYetIndependentlyReviewed,
-    181,
+    173,
   );
   assert.equal(auditSessionReport.fieldReview.definitions.correctedSenses, 25);
   assert.equal(
@@ -364,7 +390,7 @@ function adapter(filename, readOnly = false) {
   }
   assert.equal(
     reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.length,
-    51,
+    74,
   );
   for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
     const source = reference.handle

@@ -1,4 +1,4 @@
-export const DICTIONARY_REVIEWED_CORRECTIONS_REVISION = "audit-session-002-v2";
+export const DICTIONARY_REVIEWED_CORRECTIONS_REVISION = "audit-session-002-v5";
 
 export const DICTIONARY_REVIEWED_CORRECTIONS = [
   {
@@ -861,5 +861,412 @@ export const DICTIONARY_REVIEWED_CORRECTIONS = [
     additionalSource: "https://en.wiktionary.org/wiki/ninetieth",
     sourceNote:
       "The ordinal and base-word pronunciation were checked against the linked entries; the example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "95th",
+    wordId: 375261,
+    wordDefinitionId: 639866,
+    originalDefinition: "số thứ tự chín mươi lăm trong thứ tự đếm",
+    originalPos: "a",
+    originalSubPos: null,
+    originalExample: null,
+    correctedDefinition:
+      "Vị trí thứ tự 95; chỉ người hoặc vật đứng ở vị trí thứ chín mươi lăm.",
+    correctedExample: "She finished in 95th place.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/95th",
+    additionalSource: "https://en.wiktionary.org/wiki/ninety-fifth",
+    sourceNote:
+      "The ordinal and base-word pronunciation were checked against the linked entries; the example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "9th",
+    wordId: 375262,
+    wordDefinitionId: 639867,
+    originalDefinition: "đứng sau thứ tám và ngay trước thứ mười",
+    originalPos: "a",
+    originalSubPos: null,
+    originalExample: null,
+    correctedDefinition:
+      "Vị trí thứ tự thứ chín; đứng sau thứ tám và trước thứ mười.",
+    correctedExample: "The 9th chapter introduces a new character.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/9th",
+    additionalSource: "https://en.wiktionary.org/wiki/ninth",
+    sourceNote:
+      "The ordinal and base-word pronunciation were checked against the linked entries; the example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 454983,
+    originalDefinition: "Trong, trên, ở, tại, vì, theo, bằng.",
+    originalPos: "E",
+    originalSubPos: null,
+    originalExample: "Torn a pieces.",
+    correctedDefinition:
+      "Vào, thành những mảnh riêng; cách dùng cổ trong cụm “torn a pieces”.",
+    correctedExample: "The old letter was torn a pieces.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/a",
+    sourceNote:
+      "The source identifies this archaic preposition with the sense “into” in the expression “torn a pieces”; the example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 454984,
+    originalDefinition: "Đang",
+    originalPos: "E",
+    originalSubPos: null,
+    originalExample: "He was a man who loved his family.",
+    correctedDefinition:
+      "Một (mạo từ bất định đứng trước danh từ đếm được số ít).",
+    correctedExample: "He was a man who loved his family.",
+    exampleProvenance: "retained",
+    sourceUrl: "https://en.wiktionary.org/wiki/a",
+    sourceNote:
+      "The stored example uses the indefinite article, not a progressive marker; the example was reviewed and retained.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481977,
+    originalDefinition:
+      "The ordinal number nhất, derived from this letter của bảng chữ cái tiếng Anh, được gọi là a viết bằng Chữ Latinh.",
+    originalPos: "X",
+    originalSubPos: null,
+    originalExample: "Item A is \"foods\", item B is \"drinks\".",
+    correctedDefinition:
+      "Chữ A dùng làm nhãn đầu tiên trong danh sách hoặc chuỗi sắp xếp theo chữ cái.",
+    correctedExample: "Item A is \"foods\", item B is \"drinks\".",
+    exampleProvenance: "retained",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The source supports the letter's first-place ordinal/label use; the existing A/B labeling example was reviewed and retained.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481982,
+    originalDefinition: "Số khối.",
+    originalPos: "X",
+    originalSubPos: null,
+    originalExample: "The mass number of an atom is a key characteristic.",
+    correctedDefinition: "Số khối.",
+    correctedExample: "In nuclear notation, A represents the mass number.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The letter A denotes mass number in nuclear notation; the replacement example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481983,
+    originalDefinition: "Một gợi ý khẳng định phổ quát.",
+    originalPos: "X",
+    originalSubPos: null,
+    originalExample: "This is a universal affirmative statement.",
+    correctedDefinition:
+      "Mệnh đề khẳng định phổ quát trong logic (dạng “Mọi S đều là P”).",
+    correctedExample:
+      "In logic, “All cats are mammals” is an A-proposition.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The logical sense is a universal affirmative proposition, not a suggestion; the replacement example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481984,
+    originalDefinition: "được sử dụng như một thương hiệu của con người.",
+    originalPos: "X",
+    originalSubPos: null,
+    originalExample:
+      "Hester Prynne, the historical character in The Scarlet Letter, was exposed and convicted by neighborhood gossip. [...] Gossip continues to brand some young ladies in small towns with this symbolic letter, but in our larger cities one rarely sees young ladies branded with an \"A\".",
+    correctedDefinition:
+      "Chữ A được dùng làm dấu hiệu kỳ thị người bị buộc tội ngoại tình, như trong The Scarlet Letter.",
+    correctedExample:
+      "In The Scarlet Letter, the A marks Hester Prynne as an adulteress.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The source labels this historical abbreviation as a human brand for adulterer or adulteress; the replacement example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481987,
+    originalDefinition: "Át. (kể cả trong các trò chơi bài).",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "He pulled a card from the deck.",
+    correctedDefinition: "Át; quân bài A.",
+    correctedExample: "The A♠ beat the king in the final trick.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The card-game noun is the ace; the replacement example uses the standard A symbol for the card.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481988,
+    originalDefinition: "Mẫu Anh.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "She followed a specific pattern for her art.",
+    correctedDefinition: "Mẫu Anh.",
+    correctedExample: "The farm covers five acres of land.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The noun abbreviation refers to an acre; the replacement example now demonstrates the area unit.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481989,
+    originalDefinition:
+      "Trưởng thành; như được sử dụng trong đánh giá phim.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "He watched a movie with his friends.",
+    correctedDefinition:
+      "Hạng A trong một số hệ thống phân loại phim, dành cho khán giả người lớn.",
+    correctedExample:
+      "The film received an A rating in that classification system.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The source labels this as an adult-film rating; the translation is limited to systems that use this classification.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481990,
+    originalDefinition: "Ampere kế.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "She used a tool to measure the current.",
+    correctedDefinition:
+      "Ampe kế; dụng cụ đo cường độ dòng điện.",
+    correctedExample: "The circuit diagram labels the ammeter “A.”",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The noun sense is an ammeter; the example uses the standard circuit-diagram label.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481992,
+    originalDefinition: "Đáp án.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "Is a correct answer on the paper?",
+    correctedDefinition: "Đáp án.",
+    correctedExample: "Mark “A” beside the answer you choose.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The abbreviation denotes an answer; the ungrammatical example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481993,
+    originalDefinition: "Một sự hỗ trợ.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "They provided a lot of aid to the poor.",
+    correctedDefinition:
+      "Pha kiến tạo trong thể thao; hành động giúp đồng đội ghi điểm.",
+    correctedExample: "She recorded two assists in the match.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The noun is specifically a sports assist, not general aid; the example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 454986,
+    originalDefinition: "Trong, vào (trước danh từ chỉ thời gian).",
+    originalPos: "E",
+    originalSubPos: null,
+    originalExample: "What time a day is it?",
+    correctedDefinition:
+      "Của (cách dùng cổ hoặc tiếng lóng, nhất là trong cụm chỉ thời gian như “time a day”).",
+    correctedExample: "What time a day is it?",
+    exampleProvenance: "retained",
+    sourceUrl: "https://en.wiktionary.org/wiki/a",
+    sourceNote:
+      "The source labels this archaic/slang preposition as “of” and gives the same “What time a day is it?” example; the example was reviewed and retained.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 454988,
+    originalDefinition:
+      "Nó, anh ấy, ông ấy...; nó, bà ấy, chị ấy, cô ấy...; cái đó, điều đó, con vật đó; chúng nó, chúng, họ.",
+    originalPos: "P",
+    originalSubPos: null,
+    originalExample: "a' brushes his hat o' mornings.",
+    correctedDefinition:
+      "Anh ấy, cô ấy hoặc họ (đại từ chủ cách ngôi thứ ba trong một số phương ngữ cổ).",
+    correctedExample: "a' brushes his hat o' mornings.",
+    exampleProvenance: "retained",
+    sourceUrl: "https://en.wiktionary.org/wiki/a",
+    sourceNote:
+      "The source separates archaic dialect senses for he, she, and they and directly cites the matching Shakespeare example; the stored spelling was reviewed and retained.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481994,
+    originalDefinition: "Vô tính.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "The letter a is the first in the alphabet.",
+    correctedDefinition:
+      "Ký hiệu A dùng để chỉ kiểu sinh sản vô tính trong một số tài liệu sinh học.",
+    correctedPos: "A",
+    correctedExample:
+      "In the model, A denotes the asexual species and S the sexual species.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The source classifies A meaning “asexual” as an adjective and cites biological notation contrasting A (asexual) with S (sexual); the stored noun part of speech and example were mismatched.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481995,
+    originalDefinition: "Lỗ đít.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "I do not know how to use a correctly.",
+    correctedDefinition:
+      "Hậu môn (từ tục; cũng dùng để xúc phạm người khác; tiếng Anh Anh, đặc biệt ở London).",
+    correctedExample: "The entry marks “A” as a vulgar London insult.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The source labels the noun as UK, chiefly London slang for “arsehole”; the definition now marks its offensive register and region.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 481996,
+    originalDefinition: "Nguyên tử.",
+    originalPos: "N",
+    originalSubPos: null,
+    originalExample: "An atom is a basic unit.",
+    correctedDefinition:
+      "Nguyên tử (dạng rút gọn A trong thuật ngữ vũ khí, như “A-bomb”).",
+    correctedExample: "The A in “A-bomb” stands for atom.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://en.wiktionary.org/wiki/A",
+    sourceNote:
+      "The source restricts the noun sense to weaponry and links it to “A-bomb”; the example now shows that context.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 454987,
+    originalDefinition: "Đã, rồi.",
+    originalPos: "V",
+    originalSubPos: null,
+    originalExample: "I have a book on that topic already.",
+    correctedDefinition:
+      "Một (mạo từ bất định trước danh từ đếm được số ít, giới thiệu một sự vật chưa được xác định).",
+    correctedPos: "E",
+    correctedExample: "I have a book on that topic already.",
+    exampleProvenance: "retained",
+    sourceUrl: "https://en.wiktionary.org/wiki/a",
+    sourceNote:
+      "The example uses a before the countable noun “book”; “already” is a separate adverb in the sentence, not the meaning of a. Reclassified as the indefinite article and retained the fitting example.",
+  },
+  {
+    session: 2,
+    term: "a",
+    wordId: 240189,
+    wordDefinitionId: 454989,
+    originalDefinition:
+      "Đã được thừa nhận, đã được công nhận, đã được chấp nhận (trên hóa đơn...) (accepted).",
+    originalPos: "X",
+    originalSubPos: null,
+    originalExample: "This award is a recognized achievement for her.",
+    correctedDefinition:
+      "Một (mạo từ bất định đứng trước cụm danh từ dùng để mô tả hoặc phân loại chủ thể).",
+    correctedPos: "E",
+    correctedExample: "This award is a recognized achievement for her.",
+    exampleProvenance: "retained",
+    sourceUrl: "https://en.wiktionary.org/wiki/a",
+    sourceNote:
+      "The example uses a as an indefinite article before the predicate noun phrase “recognized achievement”; no authoritative source confirmed an A = accepted invoice sense.",
+  },
+  {
+    session: 2,
+    term: "a battery",
+    wordId: 375263,
+    wordDefinitionId: 639868,
+    originalDefinition: "pin dùng để nung nóng các sợi đốt của đèn chân không",
+    originalPos: "n",
+    originalSubPos: null,
+    originalExample: null,
+    correctedDefinition:
+      "Pin A trong radio dùng đèn điện tử; cấp dòng điện nung nóng sợi đốt hoặc bộ nung cathode của đèn.",
+    correctedExample:
+      "The A battery supplied heating current to the radio’s vacuum-tube filaments.",
+    exampleProvenance: "authored",
+    sourceUrl: "https://www.merriam-webster.com/dictionary/A-battery",
+    additionalSource: "https://www.antiqueradio.org/bsupply.htm",
+    sourceNote:
+      "Merriam-Webster and the radio-history source define an A battery as the supply that heats vacuum-tube filaments or cathode heaters; the example was newly authored.",
+  },
+  {
+    session: 2,
+    term: "A bird in the hand is worth two in the bush",
+    wordId: 373494,
+    wordDefinitionId: 638071,
+    originalDefinition:
+      "Có còn hơn không; trân trọng những gì đang có (thay vì theo đuổi những thứ viển vông).",
+    originalPos: "idiom",
+    originalSubPos: null,
+    originalExample:
+      "You should take the job offer; remember, a bird in the hand is worth two in the bush.",
+    correctedDefinition:
+      "Điều chắc chắn đang có quý hơn cơ hội lớn hơn nhưng chưa chắc đạt được; thường dùng để khuyên không liều mất cái đang có.",
+    correctedExample:
+      "You should take the job offer; remember, a bird in the hand is worth two in the bush.",
+    exampleProvenance: "retained",
+    sourceUrl:
+      "https://dictionary.cambridge.org/dictionary/english/bird-in-the-hand-is-worth-two-in-the-bush",
+    sourceNote:
+      "Cambridge defines the saying as not risking what one already has to pursue something that only seems better; the existing job-offer example fits and was retained.",
   },
 ] as const;

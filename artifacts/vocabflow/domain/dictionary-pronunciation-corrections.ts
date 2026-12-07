@@ -1,5 +1,5 @@
 export const DICTIONARY_PRONUNCIATION_CORRECTION_REVISION =
-  "dictionary-ipa-audit-session-002-v2";
+  "dictionary-ipa-audit-session-002-v4";
 
 export const DICTIONARY_PRONUNCIATION_CORRECTIONS = [
   {
@@ -220,5 +220,73 @@ export const DICTIONARY_PRONUNCIATION_CORRECTIONS = [
     removeIpa: "/nˈaɪntiəθ/",
     addIpa: "/ˈnaɪntiəθ/",
     sourceUrl: "https://en.wiktionary.org/wiki/ninetieth",
+  },
+  {
+    session: 2,
+    term: "95th",
+    region: "UK",
+    removeIpa: "/nˈaɪnti fˈɪfθ/",
+    addIpa: "/ˌnaɪnti ˈfɪfθ/",
+    sourceUrl: "https://en.wiktionary.org/wiki/ninety-fifth",
+  },
+  {
+    session: 2,
+    term: "95th",
+    region: "US",
+    removeIpa: "/nˈaɪnti fˈɪfθ/",
+    addIpa: "/ˌnaɪnti ˈfɪfθ/",
+    sourceUrl: "https://en.wiktionary.org/wiki/ninety-fifth",
+  },
+  {
+    session: 2,
+    term: "9th",
+    region: "UK",
+    removeIpa: "/nˈaɪnθ/",
+    addIpa: "/ˈnaɪnθ/",
+    sourceUrl: "https://en.wiktionary.org/wiki/ninth",
+  },
+  {
+    session: 2,
+    term: "9th",
+    region: "US",
+    removeIpa: "/nˈaɪnθ/",
+    addIpa: "/ˈnaɪnθ/",
+    sourceUrl: "https://en.wiktionary.org/wiki/ninth",
+  },
+  {
+    session: 2,
+    term: "A bad apple",
+    region: "UK",
+    removeIpa: "/ɐ bˈad ˈapəl/",
+    addIpa: "/ə ˌbæd ˈæp.əl/",
+    sourceUrl: "https://dictionary.cambridge.org/dictionary/english/bad-apple",
+    additionalSource: "https://en.wiktionary.org/wiki/a",
+  },
+  {
+    session: 2,
+    term: "A bad apple",
+    region: "US",
+    removeIpa: "/ɐ bˈæd ˈæpəl/",
+    addIpa: "/ə ˌbæd ˈæp.əl/",
+    sourceUrl: "https://dictionary.cambridge.org/dictionary/english/bad-apple",
+    additionalSource: "https://en.wiktionary.org/wiki/a",
+  },
+  {
+    session: 2,
+    term: "a battery",
+    region: "UK",
+    removeIpa: "/ɐ bˈatəɹi/",
+    addIpa: "/ˈeɪ ˌbætəri/",
+    sourceUrl: "https://www.merriam-webster.com/dictionary/A-battery",
+    additionalSource: "https://dictionary.cambridge.org/dictionary/english/battery",
+  },
+  {
+    session: 2,
+    term: "a battery",
+    region: "US",
+    removeIpa: "/ɐ bˈæɾɚɹi/",
+    addIpa: "/ˈeɪ ˌbæt̬ɚi/",
+    sourceUrl: "https://www.merriam-webster.com/dictionary/A-battery",
+    additionalSource: "https://dictionary.cambridge.org/dictionary/english/battery",
   },
 ] as const;

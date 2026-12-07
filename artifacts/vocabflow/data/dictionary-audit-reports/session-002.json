@@ -10,28 +10,29 @@
   "fieldReview": {
     "definitions": {
       "totalSenses": 295,
-      "termsCrossCheckedWithWiktionaryDirect": 19,
+      "termsCrossCheckedWithWiktionaryDirect": 22,
       "termsCrossCheckedWithWikipedia": 1,
       "termsCrossCheckedWithJPL": 1,
-      "termsNotYetIndependentlyReviewed": 181,
-      "correctedSenses": 14,
+      "termsCrossCheckedWithOtherDictionaries": 5,
+      "termsNotYetIndependentlyReviewed": 173,
+      "correctedSenses": 39,
       "state": "partial"
     },
     "examples": {
       "totalExistingExamples": 213,
-      "correctedExamples": 13,
-      "addedExamples": 7,
-      "reviewedAndRetained": 1,
-      "examplesRemainingToReview": 199,
-      "totalExamplesAfterOverlay": 220,
-      "state": "13 examples corrected, 7 added for entries without examples, and 1 checked and retained; other existing examples are not yet individually reviewed"
+      "correctedExamples": 26,
+      "addedExamples": 10,
+      "reviewedAndRetained": 11,
+      "examplesRemainingToReview": 176,
+      "totalExamplesAfterOverlay": 223,
+      "state": "26 examples corrected, 10 added for entries without examples, and 11 checked and retained; other existing examples are not yet individually reviewed"
     },
     "pronunciations": {
       "totalRegionalRecords": 409,
-      "correctedRecords": 10,
-      "newPronunciationRows": 10,
+      "correctedRecords": 22,
+      "newPronunciationRows": 22,
       "resultingRegionalRecords": 409,
-      "state": "Ten UK/US records for 8-bit, a fortiori, abandoner, 85th, and 90th were corrected from verified pronunciation sources; remaining IPA rows still need source checks."
+      "state": "Twenty-two UK/US records for 8-bit, a fortiori, abandoner, 85th, 90th, 95th, 9th, A bad apple, and A battery were corrected from verified pronunciation sources; remaining phrase-level IPA still needs source checks."
     }
   },
   "sourceChecks": [
@@ -154,6 +155,52 @@
       "term": "8-membered and 9-membered",
       "source": "https://en.wiktionary.org/wiki/membered",
       "finding": "The chemistry use means having a specified number of members; exact compound pages were unavailable, so their entries remain unchanged and pending a direct chemistry-source check."
+    },
+    {
+      "term": "95th",
+      "source": "https://en.wiktionary.org/wiki/95th",
+      "additionalSource": "https://en.wiktionary.org/wiki/ninety-fifth",
+      "finding": "Confirms the ordinal meaning and the base phrase's /ˌnaɪnti ˈfɪ(f)θ/ stress pattern."
+    },
+    {
+      "term": "9th",
+      "source": "https://en.wiktionary.org/wiki/9th",
+      "additionalSource": "https://en.wiktionary.org/wiki/ninth",
+      "finding": "Confirms the abbreviation of ninth and its /naɪnθ/ pronunciation."
+    },
+    {
+      "term": "a",
+      "source": "https://en.wiktionary.org/wiki/a",
+      "additionalSource": "https://en.wiktionary.org/wiki/A",
+      "finding": "Checked the article, historical preposition, letter, logic, measurement, and abbreviation senses against the source; the two mismatched rows were reclassified as article uses because their examples show the article."
+    },
+    {
+      "term": "A bad apple",
+      "source": "https://dictionary.cambridge.org/dictionary/english/bad-apple",
+      "additionalSource": "https://www.merriam-webster.com/dictionary/bad%20apple",
+      "finding": "Both entries describe a troublemaking person who negatively affects a group. The stored example matches; Cambridge's UK/US IPA supports the corrected phrase pronunciation."
+    },
+    {
+      "term": "A baker’s dozen",
+      "source": "https://www.collinsdictionary.com/dictionary/english/a-bakers-dozen",
+      "additionalSource": "https://www.dictionary.com/browse/bakers-dozen",
+      "finding": "Both sources confirm thirteen; the bagel example fits and was retained. A direct UK/US phrase-level IPA source was not found, so its IPA remains pending."
+    },
+    {
+      "term": "A ballpark figure",
+      "source": "https://www.collinsdictionary.com/dictionary/english/a-ballpark-figure",
+      "finding": "Collins defines it as an approximate figure or quantity; the stored cost-estimate example fits and was retained. Phrase-level UK/US IPA remains pending."
+    },
+    {
+      "term": "a battery",
+      "source": "https://www.merriam-webster.com/dictionary/A-battery",
+      "additionalSource": "https://www.antiqueradio.org/bsupply.htm",
+      "finding": "The A battery supplies heating current to vacuum-tube filaments or cathode heaters. The definition/example were clarified; the letter-name and regional component pronunciations support corrected UK/US IPA."
+    },
+    {
+      "term": "A bird in the hand is worth two in the bush",
+      "source": "https://dictionary.cambridge.org/dictionary/english/bird-in-the-hand-is-worth-two-in-the-bush",
+      "finding": "Cambridge confirms that a certain thing should not be risked for something that only seems better. The meaning was clarified, the job-offer example fits, and phrase-level UK/US IPA remains pending."
     }
   ],
   "pronunciationCorrections": [
@@ -226,6 +273,64 @@
       },
       "source": "https://en.wiktionary.org/wiki/ninetieth",
       "reason": "The source places primary stress before the initial syllable."
+    },
+    {
+      "term": "95th",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/nˈaɪnti fˈɪfθ/",
+        "US": "/nˈaɪnti fˈɪfθ/"
+      },
+      "newIpa": {
+        "UK": "/ˌnaɪnti ˈfɪfθ/",
+        "US": "/ˌnaɪnti ˈfɪfθ/"
+      },
+      "source": "https://en.wiktionary.org/wiki/ninety-fifth",
+      "reason": "The source's unlabeled broad IPA places secondary stress on ninety and primary stress on fifth."
+    },
+    {
+      "term": "9th",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/nˈaɪnθ/",
+        "US": "/nˈaɪnθ/"
+      },
+      "newIpa": {
+        "UK": "/ˈnaɪnθ/",
+        "US": "/ˈnaɪnθ/"
+      },
+      "source": "https://en.wiktionary.org/wiki/ninth",
+      "reason": "The source gives the pronunciation without a stress mark; the stored mark was placed after the onset."
+    },
+    {
+      "term": "A bad apple",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/ɐ bˈad ˈapəl/",
+        "US": "/ɐ bˈæd ˈæpəl/"
+      },
+      "newIpa": {
+        "UK": "/ə ˌbæd ˈæp.əl/",
+        "US": "/ə ˌbæd ˈæp.əl/"
+      },
+      "source": "https://dictionary.cambridge.org/dictionary/english/bad-apple",
+      "additionalSource": "https://en.wiktionary.org/wiki/a",
+      "reason": "Cambridge gives /ˌbæd ˈæp.əl/ for bad apple in UK and US; the linked article entry supports the reduced /ə/."
+    },
+    {
+      "term": "a battery",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/ɐ bˈatəɹi/",
+        "US": "/ɐ bˈæɾɚɹi/"
+      },
+      "newIpa": {
+        "UK": "/ˈeɪ ˌbætəri/",
+        "US": "/ˈeɪ ˌbæt̬ɚi/"
+      },
+      "source": "https://www.merriam-webster.com/dictionary/A-battery",
+      "additionalSource": "https://dictionary.cambridge.org/dictionary/english/battery",
+      "reason": "Merriam-Webster identifies A battery and primary stress on the letter name; Cambridge supplies UK and US battery forms. The old article /ə/ did not match this technical term."
     }
   ],
   "pendingComplexEntries": [
@@ -234,7 +339,8 @@
       "wordId": 240189,
       "senseCount": 35,
       "exampleCount": 35,
-      "reason": "The entry combines article, letter, abbreviation, and historical senses with several questionable translations and examples. Review these sense-by-sense rather than applying a broad rewrite."
+      "reviewedSenseCount": 19,
+      "reason": "Nineteen senses have been addressed individually. Sixteen other senses in this large entry still need review; no broad rewrite was applied."
     }
   ],
   "pendingSourceReview": [
@@ -267,6 +373,21 @@
       "term": "90377 sedna",
       "wordId": 375259,
       "reason": "JPL verified the object and orbit; pronunciation of the full numeral-plus-name headword remains unchecked."
+    },
+    {
+      "term": "A baker’s dozen",
+      "wordId": 373492,
+      "reason": "Meaning and example checked against Collins and Dictionary.com; phrase-level UK/US IPA still needs a direct source."
+    },
+    {
+      "term": "A ballpark figure",
+      "wordId": 373493,
+      "reason": "Meaning and example checked against Collins; phrase-level UK/US IPA still needs a direct source."
+    },
+    {
+      "term": "A bird in the hand is worth two in the bush",
+      "wordId": 373494,
+      "reason": "Meaning and example checked against Cambridge; phrase-level UK/US IPA still needs a direct source."
     }
   ],
   "changedTerms": [
@@ -588,11 +709,231 @@
       "source": "https://en.wiktionary.org/wiki/90th",
       "additionalSource": "https://en.wiktionary.org/wiki/ninetieth",
       "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "95th",
+      "wordId": 375261,
+      "wordDefinitionIds": [639866],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "số thứ tự chín mươi lăm trong thứ tự đếm",
+          "newDefinition": "Vị trí thứ tự 95; chỉ người hoặc vật đứng ở vị trí thứ chín mươi lăm.",
+          "oldExample": null,
+          "newExample": "She finished in 95th place."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/95th",
+      "additionalSource": "https://en.wiktionary.org/wiki/ninety-fifth",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "9th",
+      "wordId": 375262,
+      "wordDefinitionIds": [639867],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "oldDefinition": "đứng sau thứ tám và ngay trước thứ mười",
+          "newDefinition": "Vị trí thứ tự thứ chín; đứng sau thứ tám và trước thứ mười.",
+          "oldExample": null,
+          "newExample": "The 9th chapter introduces a new character."
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/9th",
+      "additionalSource": "https://en.wiktionary.org/wiki/ninth",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "a",
+      "wordId": 240189,
+      "wordDefinitionIds": [
+        454983, 454984, 454986, 454987, 454988, 454989, 481977, 481982, 481983,
+        481984, 481987, 481988, 481989, 481990, 481992, 481993,
+        481994, 481995, 481996
+      ],
+      "changedFields": ["definitions", "examples", "partOfSpeech"],
+      "changes": [
+        {
+          "wordDefinitionId": 454983,
+          "oldDefinition": "Trong, trên, ở, tại, vì, theo, bằng.",
+          "newDefinition": "Vào, thành những mảnh riêng; cách dùng cổ trong cụm “torn a pieces”.",
+          "oldExample": "Torn a pieces.",
+          "newExample": "The old letter was torn a pieces."
+        },
+        {
+          "wordDefinitionId": 454984,
+          "oldDefinition": "Đang",
+          "newDefinition": "Một (mạo từ bất định đứng trước danh từ đếm được số ít).",
+          "example": "He was a man who loved his family.",
+          "exampleReview": "retained"
+        },
+        {
+          "wordDefinitionId": 481977,
+          "oldDefinition": "The ordinal number nhất, derived from this letter của bảng chữ cái tiếng Anh, được gọi là a viết bằng Chữ Latinh.",
+          "newDefinition": "Chữ A dùng làm nhãn đầu tiên trong danh sách hoặc chuỗi sắp xếp theo chữ cái.",
+          "example": "Item A is \"foods\", item B is \"drinks\".",
+          "exampleReview": "retained"
+        },
+        {
+          "wordDefinitionId": 481982,
+          "definition": "Số khối.",
+          "oldExample": "The mass number of an atom is a key characteristic.",
+          "newExample": "In nuclear notation, A represents the mass number."
+        },
+        {
+          "wordDefinitionId": 481983,
+          "oldDefinition": "Một gợi ý khẳng định phổ quát.",
+          "newDefinition": "Mệnh đề khẳng định phổ quát trong logic (dạng “Mọi S đều là P”).",
+          "oldExample": "This is a universal affirmative statement.",
+          "newExample": "In logic, “All cats are mammals” is an A-proposition."
+        },
+        {
+          "wordDefinitionId": 481984,
+          "oldDefinition": "được sử dụng như một thương hiệu của con người.",
+          "newDefinition": "Chữ A được dùng làm dấu hiệu kỳ thị người bị buộc tội ngoại tình, như trong The Scarlet Letter.",
+          "oldExample": "Hester Prynne, the historical character in The Scarlet Letter, was exposed and convicted by neighborhood gossip. [...] Gossip continues to brand some young ladies in small towns with this symbolic letter, but in our larger cities one rarely sees young ladies branded with an \"A\".",
+          "newExample": "In The Scarlet Letter, the A marks Hester Prynne as an adulteress."
+        },
+        {
+          "wordDefinitionId": 481987,
+          "oldDefinition": "Át. (kể cả trong các trò chơi bài).",
+          "newDefinition": "Át; quân bài A.",
+          "oldExample": "He pulled a card from the deck.",
+          "newExample": "The A♠ beat the king in the final trick."
+        },
+        {
+          "wordDefinitionId": 481988,
+          "definition": "Mẫu Anh.",
+          "oldExample": "She followed a specific pattern for her art.",
+          "newExample": "The farm covers five acres of land."
+        },
+        {
+          "wordDefinitionId": 481989,
+          "oldDefinition": "Trưởng thành; như được sử dụng trong đánh giá phim.",
+          "newDefinition": "Hạng A trong một số hệ thống phân loại phim, dành cho khán giả người lớn.",
+          "oldExample": "He watched a movie with his friends.",
+          "newExample": "The film received an A rating in that classification system."
+        },
+        {
+          "wordDefinitionId": 481990,
+          "oldDefinition": "Ampere kế.",
+          "newDefinition": "Ampe kế; dụng cụ đo cường độ dòng điện.",
+          "oldExample": "She used a tool to measure the current.",
+          "newExample": "The circuit diagram labels the ammeter “A.”"
+        },
+        {
+          "wordDefinitionId": 481992,
+          "definition": "Đáp án.",
+          "oldExample": "Is a correct answer on the paper?",
+          "newExample": "Mark “A” beside the answer you choose."
+        },
+        {
+          "wordDefinitionId": 481993,
+          "oldDefinition": "Một sự hỗ trợ.",
+          "newDefinition": "Pha kiến tạo trong thể thao; hành động giúp đồng đội ghi điểm.",
+          "oldExample": "They provided a lot of aid to the poor.",
+          "newExample": "She recorded two assists in the match."
+        },
+        {
+          "wordDefinitionId": 454986,
+          "oldDefinition": "Trong, vào (trước danh từ chỉ thời gian).",
+          "newDefinition": "Của (cách dùng cổ hoặc tiếng lóng, nhất là trong cụm chỉ thời gian như “time a day”).",
+          "example": "What time a day is it?",
+          "exampleReview": "retained"
+        },
+        {
+          "wordDefinitionId": 454988,
+          "oldDefinition": "Nó, anh ấy, ông ấy...; nó, bà ấy, chị ấy, cô ấy...; cái đó, điều đó, con vật đó; chúng nó, chúng, họ.",
+          "newDefinition": "Anh ấy, cô ấy hoặc họ (đại từ chủ cách ngôi thứ ba trong một số phương ngữ cổ).",
+          "example": "a' brushes his hat o' mornings.",
+          "exampleReview": "retained"
+        },
+        {
+          "wordDefinitionId": 481994,
+          "oldDefinition": "Vô tính.",
+          "newDefinition": "Ký hiệu A dùng để chỉ kiểu sinh sản vô tính trong một số tài liệu sinh học.",
+          "oldPartOfSpeech": "N",
+          "newPartOfSpeech": "A",
+          "oldExample": "The letter a is the first in the alphabet.",
+          "newExample": "In the model, A denotes the asexual species and S the sexual species."
+        },
+        {
+          "wordDefinitionId": 481995,
+          "oldDefinition": "Lỗ đít.",
+          "newDefinition": "Hậu môn (từ tục; cũng dùng để xúc phạm người khác; tiếng Anh Anh, đặc biệt ở London).",
+          "oldExample": "I do not know how to use a correctly.",
+          "newExample": "The entry marks “A” as a vulgar London insult."
+        },
+        {
+          "wordDefinitionId": 481996,
+          "oldDefinition": "Nguyên tử.",
+          "newDefinition": "Nguyên tử (dạng rút gọn A trong thuật ngữ vũ khí, như “A-bomb”).",
+          "oldExample": "An atom is a basic unit.",
+          "newExample": "The A in “A-bomb” stands for atom."
+        },
+        {
+          "wordDefinitionId": 454987,
+          "oldDefinition": "Đã, rồi.",
+          "newDefinition": "Một (mạo từ bất định trước danh từ đếm được số ít, giới thiệu một sự vật chưa được xác định).",
+          "oldPartOfSpeech": "V",
+          "newPartOfSpeech": "E",
+          "example": "I have a book on that topic already.",
+          "exampleReview": "retained"
+        },
+        {
+          "wordDefinitionId": 454989,
+          "oldDefinition": "Đã được thừa nhận, đã được công nhận, đã được chấp nhận (trên hóa đơn...) (accepted).",
+          "newDefinition": "Một (mạo từ bất định đứng trước cụm danh từ dùng để mô tả hoặc phân loại chủ thể).",
+          "oldPartOfSpeech": "X",
+          "newPartOfSpeech": "E",
+          "example": "This award is a recognized achievement for her.",
+          "exampleReview": "retained"
+        }
+      ],
+      "source": "https://en.wiktionary.org/wiki/a",
+      "additionalSource": "https://en.wiktionary.org/wiki/A",
+      "exampleProvenance": "mixed authored and retained"
+    },
+    {
+      "term": "a battery",
+      "wordId": 375263,
+      "wordDefinitionIds": [639868],
+      "changedFields": ["definition", "example"],
+      "changes": [
+        {
+          "wordDefinitionId": 639868,
+          "oldDefinition": "pin dùng để nung nóng các sợi đốt của đèn chân không",
+          "newDefinition": "Pin A trong radio dùng đèn điện tử; cấp dòng điện nung nóng sợi đốt hoặc bộ nung cathode của đèn.",
+          "oldExample": null,
+          "newExample": "The A battery supplied heating current to the radio’s vacuum-tube filaments."
+        }
+      ],
+      "source": "https://www.merriam-webster.com/dictionary/A-battery",
+      "additionalSource": "https://www.antiqueradio.org/bsupply.htm",
+      "exampleProvenance": "newly authored"
+    },
+    {
+      "term": "A bird in the hand is worth two in the bush",
+      "wordId": 373494,
+      "wordDefinitionIds": [638071],
+      "changedFields": ["definition"],
+      "changes": [
+        {
+          "wordDefinitionId": 638071,
+          "oldDefinition": "Có còn hơn không; trân trọng những gì đang có (thay vì theo đuổi những thứ viển vông).",
+          "newDefinition": "Điều chắc chắn đang có quý hơn cơ hội lớn hơn nhưng chưa chắc đạt được; thường dùng để khuyên không liều mất cái đang có.",
+          "example": "You should take the job offer; remember, a bird in the hand is worth two in the bush.",
+          "exampleReview": "retained"
+        }
+      ],
+      "source": "https://dictionary.cambridge.org/dictionary/english/bird-in-the-hand-is-worth-two-in-the-bush",
+      "exampleProvenance": "retained after review"
     }
   ],
   "limitations": [
-    "This report is still partial: 20 of the 201 session terms have recorded direct independent source checks.",
-    "The entry “a” alone has 35 linked senses and examples and needs separate sense-by-sense review; no broad rewrite was applied.",
+    "This report is still partial: 28 of the 201 session terms have recorded direct independent source checks.",
+    "The entry “a” has 35 senses; 19 were individually addressed and 16 still need review.",
     "The original SQLite dictionary asset remains unchanged; all content edits use versioned local overlays."
   ]
 }
