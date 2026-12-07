@@ -14,6 +14,12 @@ const dictionarySource = require("node:fs").readFileSync(
   join(__dirname, "../data/dictionary.ts"),
   "utf8",
 );
+const auditReport = JSON.parse(
+  require("node:fs").readFileSync(
+    join(__dirname, "../data/dictionary-audit-reports/session-002.json"),
+    "utf8",
+  ),
+);
 
 assert.match(
   dictionarySource,
@@ -60,7 +66,8 @@ database.exec(`
     (15, '95th', 'en'),
     (16, '9th', 'en'),
     (17, 'A bad apple', 'en'),
-    (18, 'a battery', 'en');
+    (18, 'a battery', 'en'),
+    (19, 'A bit/A little bit', 'en');
   INSERT INTO pronunciations VALUES
     (1, 1, '/reɪs/', 'UK'),
     (2, 1, '/ɹˈeɪs/', 'UK'),
@@ -95,9 +102,11 @@ database.exec(`
     (31, 16, '/nˈaɪnθ/', 'UK'),
     (32, 16, '/nˈaɪnθ/', 'US'),
     (33, 17, '/ɐ bˈad ˈapəl/', 'UK'),
-    (34, 17, '/ɐ bˈæd ˈapəl/', 'US'),
+    (34, 17, '/ɐ bˈæd ˈæpəl/', 'US'),
     (35, 18, '/ɐ bˈatəɹi/', 'UK'),
-    (36, 18, '/ɐ bˈæɾɚɹi/', 'US');
+    (36, 18, '/ɐ bˈæɾɚɹi/', 'US'),
+    (37, 19, '/ɐ bˈɪt slˈaʃ ɐ lˈɪtəl bˈɪt/', 'UK'),
+    (38, 19, '/ɐ bˈɪt slˈæʃ ɐ lˈɪɾəl bˈɪt/', 'US');
 `);
 const db = {
   withTransactionAsync: async (callback) => {
@@ -182,6 +191,10 @@ const db = {
     [16, "9th", { UK: "/ˈnaɪnθ/", US: "/ˈnaɪnθ/" }],
     [17, "A bad apple", { UK: "/ə ˌbæd ˈæp.əl/", US: "/ə ˌbæd ˈæp.əl/" }],
     [18, "a battery", { UK: "/ˈeɪ ˌbætəri/", US: "/ˈeɪ ˌbæt̬ɚi/" }],
+    [19, "A bit/A little bit", {
+      UK: "/ə ˈbɪt/; /ə ˌlɪt.əl ˈbɪt/",
+      US: "/ə ˈbɪt/; /ə ˌlɪt̬.əl ˈbɪt/",
+    }],
   ]) {
     const rows = database
       .prepare(
@@ -192,6 +205,11 @@ const db = {
     assert.deepEqual(
       Object.fromEntries(rows.map((row) => [row.region, row.ipa])),
       byRegion,
+    );
+    assert.equal(
+      rows.length,
+      2,
+      `Exactly one IPA row per region must remain for ${term}.`,
     );
     assert.equal(
       domain.DICTIONARY_PRONUNCIATION_CORRECTIONS.filter(
@@ -230,7 +248,16 @@ const db = {
   );
   assert.equal(
     ipaCorrectionRows.filter((entry) => entry.session === 2).length,
-    18,
+    20,
+  );
+  assert.equal(
+    auditReport.fieldReview.pronunciations.correctedRecords,
+    ipaCorrectionRows.filter((entry) => entry.session === 2).length,
+    "The audit's corrected IPA count must match the source-guarded correction rows.",
+  );
+  assert.equal(
+    auditReport.fieldReview.pronunciations.newPronunciationRows,
+    ipaCorrectionRows.filter((entry) => entry.session === 2).length,
   );
   assert.ok(
     ipaCorrectionRows

@@ -13,26 +13,26 @@
       "termsCrossCheckedWithWiktionaryDirect": 22,
       "termsCrossCheckedWithWikipedia": 1,
       "termsCrossCheckedWithJPL": 1,
-      "termsCrossCheckedWithOtherDictionaries": 5,
-      "termsNotYetIndependentlyReviewed": 173,
-      "correctedSenses": 39,
+      "termsCrossCheckedWithOtherDictionaries": 6,
+      "termsNotYetIndependentlyReviewed": 172,
+      "correctedSenses": 40,
       "state": "partial"
     },
     "examples": {
       "totalExistingExamples": 213,
       "correctedExamples": 26,
       "addedExamples": 10,
-      "reviewedAndRetained": 11,
-      "examplesRemainingToReview": 176,
+      "reviewedAndRetained": 12,
+      "examplesRemainingToReview": 175,
       "totalExamplesAfterOverlay": 223,
-      "state": "26 examples corrected, 10 added for entries without examples, and 11 checked and retained; other existing examples are not yet individually reviewed"
+      "state": "26 examples corrected, 10 added for entries without examples, and 12 checked and retained; other existing examples are not yet individually reviewed"
     },
     "pronunciations": {
       "totalRegionalRecords": 409,
-      "correctedRecords": 22,
-      "newPronunciationRows": 22,
+      "correctedRecords": 20,
+      "newPronunciationRows": 20,
       "resultingRegionalRecords": 409,
-      "state": "Twenty-two UK/US records for 8-bit, a fortiori, abandoner, 85th, 90th, 95th, 9th, A bad apple, and A battery were corrected from verified pronunciation sources; remaining phrase-level IPA still needs source checks."
+      "state": "Twenty UK/US records for 8-bit, a fortiori, abandoner, 85th, 90th, 95th, 9th, A bad apple, A battery, and A bit/A little bit were corrected from verified sources; remaining phrase-level IPA still needs source checks."
     }
   },
   "sourceChecks": [
@@ -50,6 +50,19 @@
       "term": "a bit",
       "source": "https://en.wiktionary.org/wiki/a_bit",
       "finding": "Confirms the informal degree-adverb sense; the stored example did not show that use."
+    },
+    {
+      "term": "A bit/A little bit",
+      "source": "https://www.oxfordlearnersdictionaries.com/definition/english/bit_1",
+      "additionalSource": "https://dictionary.cambridge.org/dictionary/english/little-bit",
+      "additionalSources": [
+        "https://en.wiktionary.org/wiki/a_bit",
+        "https://en.wiktionary.org/wiki/a_little_bit",
+        "https://dictionary.cambridge.org/dictionary/english/bit",
+        "https://dictionary.cambridge.org/dictionary/english/little",
+        "https://dictionary.cambridge.org/grammar/british-grammar/a-an-and-the"
+      ],
+      "finding": "Oxford treats a bit as a degree adverb meaning to some extent; Cambridge defines a little (bit) as slightly. The source headword's slash separates alternatives, not a spoken word. Its existing example fits the adverb use and was retained; UK/US IPA now lists both variants using the published component pronunciations."
     },
     {
       "term": "a fortiori",
@@ -331,6 +344,25 @@
       "source": "https://www.merriam-webster.com/dictionary/A-battery",
       "additionalSource": "https://dictionary.cambridge.org/dictionary/english/battery",
       "reason": "Merriam-Webster identifies A battery and primary stress on the letter name; Cambridge supplies UK and US battery forms. The old article /ə/ did not match this technical term."
+    },
+    {
+      "term": "A bit/A little bit",
+      "regions": ["UK", "US"],
+      "oldIpa": {
+        "UK": "/ɐ bˈɪt slˈaʃ ɐ lˈɪtəl bˈɪt/",
+        "US": "/ɐ bˈɪt slˈæʃ ɐ lˈɪɾəl bˈɪt/"
+      },
+      "newIpa": {
+        "UK": "/ə ˈbɪt/; /ə ˌlɪt.əl ˈbɪt/",
+        "US": "/ə ˈbɪt/; /ə ˌlɪt̬.əl ˈbɪt/"
+      },
+      "source": "https://dictionary.cambridge.org/dictionary/english/bit",
+      "additionalSources": [
+        "https://dictionary.cambridge.org/dictionary/english/little",
+        "https://dictionary.cambridge.org/grammar/british-grammar/a-an-and-the",
+        "https://www.oxfordlearnersdictionaries.com/definition/english/bit_1"
+      ],
+      "reason": "Cambridge gives /bɪt/ in both regions and UK /ˈlɪt.əl/ versus US /ˈlɪt̬.əl/; its grammar gives the reduced article /ə/. The slash-separated headword lists alternatives, so the corrected IPA shows both pronunciations rather than pronouncing “slash”."
     }
   ],
   "pendingComplexEntries": [
@@ -929,10 +961,30 @@
       ],
       "source": "https://dictionary.cambridge.org/dictionary/english/bird-in-the-hand-is-worth-two-in-the-bush",
       "exampleProvenance": "retained after review"
+    },
+    {
+      "term": "A bit/A little bit",
+      "wordId": 373495,
+      "wordDefinitionIds": [638072],
+      "changedFields": ["definition", "partOfSpeech"],
+      "changes": [
+        {
+          "wordDefinitionId": 638072,
+          "oldDefinition": "Một chút; hơi hơi.",
+          "newDefinition": "Một chút; hơi, ở mức độ nhỏ (dùng như trạng từ bổ nghĩa cho tính từ, trạng từ hoặc động từ).",
+          "oldPartOfSpeech": "idiom",
+          "newPartOfSpeech": "D",
+          "example": "I’m feeling a bit tired today.",
+          "exampleReview": "retained"
+        }
+      ],
+      "source": "https://www.oxfordlearnersdictionaries.com/definition/english/bit_1",
+      "additionalSource": "https://dictionary.cambridge.org/dictionary/english/little-bit",
+      "exampleProvenance": "retained after review"
     }
   ],
   "limitations": [
-    "This report is still partial: 28 of the 201 session terms have recorded direct independent source checks.",
+    "This report is still partial: 29 of the 201 session terms have recorded direct independent source checks.",
     "The entry “a” has 35 senses; 19 were individually addressed and 16 still need review.",
     "The original SQLite dictionary asset remains unchanged; all content edits use versioned local overlays."
   ]

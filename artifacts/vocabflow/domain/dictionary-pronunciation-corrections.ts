@@ -1,5 +1,5 @@
 export const DICTIONARY_PRONUNCIATION_CORRECTION_REVISION =
-  "dictionary-ipa-audit-session-002-v4";
+  "dictionary-ipa-audit-session-002-v5";
 
 export const DICTIONARY_PRONUNCIATION_CORRECTIONS = [
   {
@@ -288,5 +288,31 @@ export const DICTIONARY_PRONUNCIATION_CORRECTIONS = [
     addIpa: "/ˈeɪ ˌbæt̬ɚi/",
     sourceUrl: "https://www.merriam-webster.com/dictionary/A-battery",
     additionalSource: "https://dictionary.cambridge.org/dictionary/english/battery",
+  },
+  {
+    session: 2,
+    term: "A bit/A little bit",
+    region: "UK",
+    removeIpa: "/ɐ bˈɪt slˈaʃ ɐ lˈɪtəl bˈɪt/",
+    addIpa: "/ə ˈbɪt/; /ə ˌlɪt.əl ˈbɪt/",
+    sourceUrl: "https://dictionary.cambridge.org/dictionary/english/bit",
+    additionalSources: [
+      "https://dictionary.cambridge.org/dictionary/english/little",
+      "https://dictionary.cambridge.org/grammar/british-grammar/a-an-and-the",
+      "https://www.oxfordlearnersdictionaries.com/definition/english/bit_1",
+    ],
+  },
+  {
+    session: 2,
+    term: "A bit/A little bit",
+    region: "US",
+    removeIpa: "/ɐ bˈɪt slˈæʃ ɐ lˈɪɾəl bˈɪt/",
+    addIpa: "/ə ˈbɪt/; /ə ˌlɪt̬.əl ˈbɪt/",
+    sourceUrl: "https://dictionary.cambridge.org/dictionary/english/bit",
+    additionalSources: [
+      "https://dictionary.cambridge.org/dictionary/english/little",
+      "https://dictionary.cambridge.org/grammar/british-grammar/a-an-and-the",
+      "https://www.oxfordlearnersdictionaries.com/definition/english/bit_1",
+    ],
   },
 ] as const;

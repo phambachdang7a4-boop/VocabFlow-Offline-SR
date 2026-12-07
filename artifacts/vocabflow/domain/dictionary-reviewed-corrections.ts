@@ -1,4 +1,4 @@
-export const DICTIONARY_REVIEWED_CORRECTIONS_REVISION = "audit-session-002-v5";
+export const DICTIONARY_REVIEWED_CORRECTIONS_REVISION = "audit-session-002-v6";
 
 export const DICTIONARY_REVIEWED_CORRECTIONS = [
   {
@@ -1268,5 +1268,24 @@ export const DICTIONARY_REVIEWED_CORRECTIONS = [
       "https://dictionary.cambridge.org/dictionary/english/bird-in-the-hand-is-worth-two-in-the-bush",
     sourceNote:
       "Cambridge defines the saying as not risking what one already has to pursue something that only seems better; the existing job-offer example fits and was retained.",
+  },
+  {
+    session: 2,
+    term: "A bit/A little bit",
+    wordId: 373495,
+    wordDefinitionId: 638072,
+    originalDefinition: "Một chút; hơi hơi.",
+    originalPos: "idiom",
+    originalSubPos: null,
+    originalExample: "I’m feeling a bit tired today.",
+    correctedDefinition:
+      "Một chút; hơi, ở mức độ nhỏ (dùng như trạng từ bổ nghĩa cho tính từ, trạng từ hoặc động từ).",
+    correctedPos: "D",
+    correctedExample: "I’m feeling a bit tired today.",
+    exampleProvenance: "retained",
+    sourceUrl: "https://www.oxfordlearnersdictionaries.com/definition/english/bit_1",
+    additionalSource: "https://dictionary.cambridge.org/dictionary/english/little-bit",
+    sourceNote:
+      "Oxford labels a bit as an adverb meaning to some extent and gives a little bit as its North American variant; Cambridge defines a little (bit) as slightly. The existing tiredness example fits the degree-adverb use and was retained.",
   },
 ] as const;

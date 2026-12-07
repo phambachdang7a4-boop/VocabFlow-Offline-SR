@@ -178,7 +178,7 @@ function adapter(filename, readOnly = false) {
   assert.equal(auditSessionTwoReport.status, "in_progress");
   assert.equal(auditSessionTwoReport.sourceSha256, DICTIONARY.sha256);
   assert.equal(auditSessionTwoReport.termCount, auditSessionTwo.termCount);
-  assert.equal(auditSessionTwoReport.fieldReview.definitions.correctedSenses, 39);
+  assert.equal(auditSessionTwoReport.fieldReview.definitions.correctedSenses, 40);
   assert.equal(
     auditSessionTwoReport.changedTerms.reduce(
       (count, entry) =>
@@ -196,17 +196,17 @@ function adapter(filename, readOnly = false) {
   );
   assert.equal(
     new Set(auditSessionTwoReport.changedTerms.map((entry) => entry.term)).size,
-    23,
+    24,
     "The report must count each changed headword once.",
   );
   assert.equal(auditSessionTwoReport.fieldReview.examples.correctedExamples, 26);
   assert.equal(auditSessionTwoReport.fieldReview.examples.addedExamples, 10);
-  assert.equal(auditSessionTwoReport.fieldReview.examples.reviewedAndRetained, 11);
-  assert.equal(auditSessionTwoReport.fieldReview.examples.examplesRemainingToReview, 176);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.reviewedAndRetained, 12);
+  assert.equal(auditSessionTwoReport.fieldReview.examples.examplesRemainingToReview, 175);
   assert.equal(auditSessionTwoReport.fieldReview.examples.totalExamplesAfterOverlay, 223);
   assert.equal(
     auditSessionTwoReport.fieldReview.pronunciations.correctedRecords,
-    22,
+    20,
   );
   assert.equal(
     auditSessionTwoReport.fieldReview.definitions
@@ -220,12 +220,12 @@ function adapter(filename, readOnly = false) {
   assert.equal(
     auditSessionTwoReport.fieldReview.definitions
       .termsCrossCheckedWithOtherDictionaries,
-    5,
+    6,
   );
   assert.equal(
     auditSessionTwoReport.fieldReview.definitions
       .termsNotYetIndependentlyReviewed,
-    173,
+    172,
   );
   assert.equal(auditSessionReport.fieldReview.definitions.correctedSenses, 25);
   assert.equal(
@@ -390,7 +390,7 @@ function adapter(filename, readOnly = false) {
   }
   assert.equal(
     reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS.length,
-    74,
+    75,
   );
   for (const correction of reviewedCorrectionData.DICTIONARY_REVIEWED_CORRECTIONS) {
     const source = reference.handle
